@@ -201,6 +201,7 @@
 }
 
 html, body {
+  overflow-x: clip;
   overscroll-behavior-y: none;
   -webkit-overflow-scrolling: touch;
 }

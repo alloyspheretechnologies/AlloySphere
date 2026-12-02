@@ -1,10 +1,80 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 
+const PROTECTED_PREFIXES = [
+  '/home',
+  '/dashboard',
+  '/workspace',
+  '/onboarding',
+  '/role-selection',
+  '/profile',
+  '/investments',
+  '/feed',
+  '/applications',
+  '/settings',
+  '/pitch-requests',
+  '/admin',
+  '/investor',
+  '/messages',
+  '/startup/create',
+];
+
+const NOINDEX_PREFIXES = [
+  '/home',
+  '/dashboard',
+  '/workspace',
+  '/onboarding',
+  '/role-selection',
+  '/profile',
+  '/investments',
+  '/feed',
+  '/applications',
+  '/settings',
+  '/pitch-requests',
+  '/admin',
+  '/investor',
+  '/messages',
+  '/startup/create',
+  '/login',
+  '/api',
+];
+
+const ONBOARDING_EXCLUDED_PREFIXES = [
+  '/login',
+  '/role-selection',
+  '/onboarding',
+  '/auth',
+  '/api',
+  '/about',
+  '/contact',
+  '/insights',
+  '/discover',
+  '/opportunities',
+  '/jobs',
+  '/startup',
+  '/talent',
+  '/sitemap.xml',
+  '/robots.txt',
+  '/opengraph-image',
+];
+
+function applyNoIndexHeader(response: NextResponse, pathname: string): NextResponse {
+  const shouldNoIndex =
+    pathname === '/startup' ||
+    NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  if (shouldNoIndex && response.headers && typeof response.headers.set === 'function') {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  return response;
+}
+
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
   // If a Supabase OAuth redirect lands on the root (e.g. missing callback URL in Supabase config)
   // catch the code and forward it to our callback route to properly finish auth.
-  if (request.nextUrl.searchParams?.has('code') && !request.nextUrl.pathname.startsWith('/auth/callback')) {
+  if (request.nextUrl.searchParams?.has('code') && !pathname.startsWith('/auth/callback')) {
     const callbackUrl = request.nextUrl.clone();
     callbackUrl.pathname = '/auth/callback';
     return NextResponse.redirect(callbackUrl);
@@ -21,7 +91,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
+          cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
           supabaseResponse = NextResponse.next({ request });
@@ -37,8 +107,13 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   // Protected routes — redirect to login if not authenticated
-  const protectedPaths = ['/home', '/workspace', '/onboarding', '/profile', '/discover', '/jobs', '/investments', '/feed', '/applications', '/settings', '/startup'];
-  const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path));
+  // Note: /startup (exact) and /startup/create are protected; /startup/[slug] and /startup/[slug]/journey are public.
+  // Note: /role-selection is intentionally accessible unauthenticated for sign-up role picking.
+  const isProtected =
+    pathname === '/startup' ||
+    PROTECTED_PREFIXES.filter((p) => p !== '/role-selection').some((path) =>
+      pathname.startsWith(path)
+    );
 
   if (isProtected && !user) {
     const url = request.nextUrl.clone();
@@ -49,7 +124,7 @@ export async function updateSession(request: NextRequest) {
   // If user is authenticated, handle routing
   if (user) {
     // If authenticated user visits /login, figure out where to send them
-    if (request.nextUrl.pathname === '/login') {
+    if (pathname === '/login') {
       const { data: profile } = await supabase
         .from('profiles')
         .select('role, onboarding_complete')
@@ -62,41 +137,37 @@ export async function updateSession(request: NextRequest) {
         return NextResponse.redirect(url);
       }
 
-      // Check both the cookie and the DB role to determine if role was explicitly chosen
-      const hasSelectedRole = request.cookies.has('role_selected') || (profile?.role && profile.role !== 'talent');
+      const hasSelectedRole =
+        request.cookies.has('role_selected') ||
+        (profile?.role && profile.role !== 'talent');
       const url = request.nextUrl.clone();
       url.pathname = hasSelectedRole ? '/onboarding' : '/role-selection';
       return NextResponse.redirect(url);
     }
 
-    // For core app routes (excluding auth-flow pages, landing, and API routes), enforce onboarding
-    const excludedPaths = ['/login', '/role-selection', '/onboarding', '/auth', '/api'];
-    const isAppRoute = !excludedPaths.some(path => request.nextUrl.pathname.startsWith(path))
-      && request.nextUrl.pathname !== '/';
-    
+    // For core app routes, enforce onboarding
+    const isAppRoute =
+      !ONBOARDING_EXCLUDED_PREFIXES.some((path) => pathname.startsWith(path)) &&
+      pathname !== '/';
+
     if (isAppRoute) {
       const { data: profile } = await supabase
         .from('profiles')
         .select('role, onboarding_complete')
         .eq('user_id', user.id)
         .single();
-        
+
       if (!profile?.onboarding_complete) {
-        // Check both cookie and DB role for explicit selection
-        const hasSelectedRole = request.cookies.has('role_selected') || (profile?.role && profile.role !== 'talent');
-        
-        if (!hasSelectedRole) {
-          const url = request.nextUrl.clone();
-          url.pathname = '/role-selection';
-          return NextResponse.redirect(url);
-        } else {
-          const url = request.nextUrl.clone();
-          url.pathname = '/onboarding';
-          return NextResponse.redirect(url);
-        }
+        const hasSelectedRole =
+          request.cookies.has('role_selected') ||
+          (profile?.role && profile.role !== 'talent');
+
+        const url = request.nextUrl.clone();
+        url.pathname = hasSelectedRole ? '/onboarding' : '/role-selection';
+        return NextResponse.redirect(url);
       }
     }
   }
 
-  return supabaseResponse;
+  return applyNoIndexHeader(supabaseResponse, pathname);
 }

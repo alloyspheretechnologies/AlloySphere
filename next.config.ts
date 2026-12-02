@@ -2,12 +2,24 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
-  // Image optimization: allow remote patterns for Supabase storage and Google avatars
+  trailingSlash: false,
+  poweredByHeader: false,
+  turbopack: {
+    root: process.cwd(),
+  },
+
+  // Image optimization: modern AVIF/WebP formats + Supabase, Google, and Unsplash remote patterns
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",
         hostname: "uaadbvbguukcsseeyvbc.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
         pathname: "/storage/v1/object/public/**",
       },
       {
@@ -21,7 +33,7 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  // Security headers
+  // Security & crawler control headers
   async headers() {
     return [
       {
@@ -53,6 +65,15 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/api/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
     ];
   },
 };
@@ -62,6 +83,10 @@ export default withSentryConfig(nextConfig, {
   project: "alloysphere",
   silent: !process.env.CI,
   widenClientFileUpload: true,
-  disableLogger: true,
-  automaticVercelMonitors: true,
+  webpack: {
+    treeshake: {
+      removeDebugLogging: true,
+    },
+    automaticVercelMonitors: true,
+  },
 });

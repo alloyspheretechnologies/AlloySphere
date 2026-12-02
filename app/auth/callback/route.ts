@@ -32,7 +32,7 @@ export async function GET(request: Request) {
         let redirectUrl: string;
 
         if (profile?.onboarding_complete) {
-          redirectUrl = `${origin}/dashboard`;
+          redirectUrl = `${origin}/home`;
         } else if (pendingRole || (profile?.role && profile.role !== 'talent')) {
           // Role was explicitly selected (either via cookie or previously saved in DB)
           redirectUrl = `${origin}/onboarding`;

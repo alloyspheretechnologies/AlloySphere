@@ -3,6 +3,8 @@
 import { useState, useRef } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
+import { OptimizedImage } from "@/components/shared/optimized-image";
+import { toast } from "@/components/shared/toast";
 
 interface AvatarUploadProps {
   currentAvatarUrl: string | null;
@@ -35,10 +37,15 @@ export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: Avat
     try {
       const { url, error: uploadError } = await profileService.uploadAvatar(user.id, file);
       if (uploadError) throw uploadError;
-      if (url) onUploadSuccess(url);
+      if (url) {
+        onUploadSuccess(url);
+        toast.success("Profile photo updated.");
+      }
     } catch (err: any) {
       console.error("Avatar upload failed:", err);
-      setError(err.message || "Failed to upload avatar");
+      const msg = err.message || "Failed to upload avatar";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setUploading(false);
       if (fileInputRef.current) {
@@ -51,7 +58,7 @@ export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: Avat
     <div className="flex items-center gap-6">
       <div className="relative w-24 h-24 rounded-full bg-surface-container-high border border-white/10 overflow-hidden flex-shrink-0 group">
         {currentAvatarUrl ? (
-          <img src={currentAvatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+          <OptimizedImage src={currentAvatarUrl} alt="Your profile avatar" width={96} height={96} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-primary">
             <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>

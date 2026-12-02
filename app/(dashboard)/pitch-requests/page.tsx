@@ -6,6 +6,8 @@ import { pitchRequestService } from "@/lib/services/pitch-request.service";
 import { profileService } from "@/lib/services/profile.service";
 import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
+import { OptimizedImage } from "@/components/shared/optimized-image";
+import { toast } from "@/components/shared/toast";
 
 export default function PitchRequestsPage() {
   const [requests, setRequests] = useState<any[]>([]);
@@ -48,19 +50,28 @@ export default function PitchRequestsPage() {
   };
 
   const handleSubmitResponse = async () => {
-    if (!selectedRequest) return;
+    if (!selectedRequest || submitting) return;
     setSubmitting(true);
     try {
-      await pitchRequestService.respondToPitchRequest(
+      const { error } = await pitchRequestService.respondToPitchRequest(
         selectedRequest.id,
         actionType,
         responseText || undefined
+      );
+      if (error) {
+        toast.error("Failed to send response. Please try again.");
+        return;
+      }
+      toast.success(
+        actionType === "accepted"
+          ? "Pitch request accepted and response sent."
+          : "Pitch request declined."
       );
       await loadData();
       setShowModal(false);
     } catch (e) {
       console.error(e);
-      alert("Failed to send response.");
+      toast.error("Failed to send response. Please check your connection.");
     } finally {
       setSubmitting(false);
     }
@@ -112,7 +123,7 @@ export default function PitchRequestsPage() {
                     <div className="flex gap-4 items-start">
                       <Link href={`/startup/${startup.slug}`}>
                         {startup.logo_url ? (
-                          <img src={startup.logo_url} alt="" className="w-12 h-12 rounded-xl object-cover border border-white/10" />
+                          <OptimizedImage src={startup.logo_url} alt={`${startup.name || "Startup"} logo`} width={48} height={48} className="w-12 h-12 rounded-xl object-cover border border-white/10" />
                         ) : (
                           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xl font-bold text-white">
                             {(startup.name || "S").charAt(0)}
@@ -132,7 +143,7 @@ export default function PitchRequestsPage() {
                     <div className="flex gap-4 items-start">
                       <ProfileLink profileId={investor.id}>
                         {investor.avatar_url ? (
-                          <img src={investor.avatar_url} alt="" className="w-12 h-12 rounded-xl object-cover border border-white/10" />
+                          <OptimizedImage src={investor.avatar_url} alt={`${investor.name || "Investor"} avatar`} width={48} height={48} className="w-12 h-12 rounded-xl object-cover border border-white/10" />
                         ) : (
                           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xl font-bold text-white">
                             {(investor.name || "I").charAt(0)}

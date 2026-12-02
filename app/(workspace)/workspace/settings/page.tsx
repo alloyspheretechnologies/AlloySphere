@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
+import { toast } from "@/components/shared/toast";
 
 export default function WorkspaceSettingsPage() {
   const [startup, setStartup] = useState<any>(null);
@@ -12,7 +13,7 @@ export default function WorkspaceSettingsPage() {
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
   const [stage, setStage] = useState("");
-  const [visibility, setVisibility] = useState("");
+  const [visibility, setVisibility] = useState("public");
   const [description, setDescription] = useState("");
 
   useEffect(() => { loadData(); }, []);
@@ -29,21 +30,32 @@ export default function WorkspaceSettingsPage() {
         setName(myStartup.name || "");
         setIndustry(myStartup.industry || "");
         setStage(myStartup.stage || "");
-        setVisibility(myStartup.visibility || "");
+        setVisibility(myStartup.visibility || "public");
         setDescription(myStartup.description || "");
       }
-    } catch (e) { console.error(e); } finally { setLoading(false); }
+    } catch (e) {
+      console.error(e);
+      toast.error("Unable to load workspace settings.");
+    } finally { setLoading(false); }
   };
 
   const handleSave = async () => {
-    if (!startup) return;
+    if (!startup || saving) return;
     setSaving(true);
     try {
-      await startupService.updateStartup(startup.id, {
+      const { error } = await startupService.updateStartup(startup.id, {
         name, industry, stage: stage as any, visibility: visibility as any, description
       });
+      if (error) {
+        toast.error("Failed to save workspace settings.");
+        return;
+      }
+      toast.success("Workspace settings updated.");
       await loadData();
-    } catch (e) { console.error(e); } finally { setSaving(false); }
+    } catch (e) {
+      console.error(e);
+      toast.error("Failed to save workspace settings.");
+    } finally { setSaving(false); }
   };
 
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" /></div>;
@@ -53,13 +65,13 @@ export default function WorkspaceSettingsPage() {
   return (
     <div className="w-full max-w-[800px] mx-auto animate-in fade-in pb-12">
       <header className="mb-8">
-        <h1 className="text-3xl font-bold text-on-surface">Workspace Settings</h1>
-        <p className="text-on-surface-variant mt-1">Manage your startup&apos;s profile and preferences.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Workspace Settings</h1>
+        <p className="text-sm text-on-surface-variant mt-1">Manage your startup&apos;s profile and preferences.</p>
       </header>
 
-      <div className="glass-panel p-8 rounded-2xl border border-white/10 space-y-8">
+      <div className="glass-panel p-5 sm:p-8 rounded-2xl border border-white/10 space-y-8">
         <div>
-          <h3 className="text-lg font-bold text-white mb-6">Startup Profile</h3>
+          <h2 className="text-lg font-bold text-white mb-6">Startup Profile</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 md:col-span-2">
@@ -84,8 +96,8 @@ export default function WorkspaceSettingsPage() {
               <select value={visibility} onChange={(e) => setVisibility(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none appearance-none">
                 <option value="public">Public (Discoverable)</option>
-                <option value="private">Private (Invite Only)</option>
-                <option value="stealth">Stealth (Hidden)</option>
+                <option value="private">Private (Members Only)</option>
+                <option value="invite_only">Invite Only</option>
               </select>
             </div>
             <div className="space-y-2 md:col-span-2">
@@ -97,8 +109,8 @@ export default function WorkspaceSettingsPage() {
         </div>
 
         <div className="pt-6 border-t border-white/10 flex justify-end">
-          <button onClick={handleSave} disabled={saving}
-            className="px-8 py-3 bg-white text-black rounded-xl text-sm font-bold hover:bg-white/90 transition-all disabled:opacity-50 btn-glow">
+          <button type="button" onClick={handleSave} disabled={saving}
+            className="w-full sm:w-auto px-8 py-3 bg-white text-black rounded-xl text-sm font-bold hover:bg-white/90 transition-all disabled:opacity-50 btn-glow">
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>

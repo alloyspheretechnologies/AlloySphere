@@ -16,7 +16,7 @@ export default function LoginPage() {
     if (!isAuthenticated) return;
 
     if (onboardingComplete) {
-      router.push("/dashboard");
+      router.push("/home");
     } else if (role && role !== "talent") {
       // They have an explicitly-chosen role, go to onboarding
       router.push("/onboarding");
@@ -45,16 +45,16 @@ export default function LoginPage() {
         </div>
 
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-on-surface mb-2">Welcome to the Ecosystem</h2>
+          <h1 className="text-2xl font-bold text-on-surface mb-2">Welcome to the Ecosystem</h1>
           <p className="text-sm text-on-surface-variant">Sign in to orchestrate your venture.</p>
         </div>
 
         <button 
+          type="button"
           onClick={handleGoogleLogin}
           className="w-full flex items-center justify-center gap-3 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-white/20 py-3 px-4 rounded-xl transition-all duration-300 holographic-lift btn-glow text-on-surface font-semibold"
         >
-          {/* Using a placeholder G icon instead of loading an external SVG */}
-          <span className="material-symbols-outlined text-xl">account_circle</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-xl">account_circle</span>
           Continue with Google
         </button>
 

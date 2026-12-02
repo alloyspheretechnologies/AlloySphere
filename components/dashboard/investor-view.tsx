@@ -7,6 +7,7 @@ import { startupService } from "@/lib/services/startup.service";
 import { pitchRequestService } from "@/lib/services/pitch-request.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ProfileLink } from "@/components/shared/profile-link";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 
 export default function InvestorView() {
   const [profile, setProfile] = useState<any>(null);
@@ -167,7 +168,7 @@ export default function InvestorView() {
         <div className="glass-panel p-6 rounded-2xl border border-white/10">
           <div className="flex items-center gap-4 mb-4">
             {profile?.avatar_url ? (
-              <img src={profile.avatar_url} alt="" className="w-14 h-14 rounded-xl object-cover border border-white/10" />
+              <OptimizedImage src={profile.avatar_url} alt={`${profile?.name || "Investor"} avatar`} width={56} height={56} className="w-14 h-14 rounded-xl object-cover border border-white/10" />
             ) : (
               <div className="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xl font-bold text-white">
                 {(profile?.name || "I").charAt(0)}

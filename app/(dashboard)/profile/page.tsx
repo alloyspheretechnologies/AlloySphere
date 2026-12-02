@@ -6,6 +6,7 @@ import { profileService } from "@/lib/services/profile.service";
 import { applicationService } from "@/lib/services/application.service";
 import { startupService } from "@/lib/services/startup.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<any>(null);
@@ -105,9 +106,11 @@ export default function ProfilePage() {
           <div className="flex flex-col md:flex-row gap-4 md:gap-6 items-start">
             {/* Avatar */}
             {profile.avatar_url ? (
-              <img
+              <OptimizedImage
                 src={profile.avatar_url}
-                alt={profile.name}
+                alt={`${profile.name || "User"} avatar`}
+                width={112}
+                height={112}
                 className="w-20 h-20 md:w-28 md:h-28 rounded-2xl border-4 border-surface-container object-cover shadow-[0_0_30px_rgba(255,255,255,0.1)] avatar-glow"
               />
             ) : (

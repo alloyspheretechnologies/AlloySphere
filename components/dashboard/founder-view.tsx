@@ -11,12 +11,9 @@ import { workspaceService } from "@/lib/services/workspace.service";
 import { pitchRequestService } from "@/lib/services/pitch-request.service";
 import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-
-const chartData = [
-  { name: "W1", activity: 4 }, { name: "W2", activity: 9 }, { name: "W3", activity: 7 },
-  { name: "W4", activity: 14 }, { name: "W5", activity: 18 }, { name: "W6", activity: 22 },
-];
+import { OptimizedImage } from "@/components/shared/optimized-image";
+import { toast } from "@/components/shared/toast";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 export default function FounderView() {
   const router = useRouter();
@@ -76,7 +73,7 @@ export default function FounderView() {
       const { data: profile } = await profileService.getCurrentProfile();
       if (!profile) return;
       const slug = newName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      await startupService.createStartup({
+      const { error } = await startupService.createStartup({
         owner_id: profile.id,
         name: newName,
         slug,
@@ -86,10 +83,16 @@ export default function FounderView() {
         website: null, logo_url: null, cover_image: null,
         status: "active", visibility: "public",
       });
+      if (error) {
+        toast.error("Failed to create startup. Please try a different name.");
+        return;
+      }
+      toast.success(`Startup "${newName}" created!`);
       setShowCreateStartup(false);
       await loadData();
     } catch (e) {
       console.error(e);
+      toast.error("Unable to create startup right now.");
     } finally {
       setCreating(false);
     }
@@ -124,7 +127,7 @@ export default function FounderView() {
               <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none" placeholder="e.g. AlloySphere" />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm text-on-surface-variant font-medium">Industry</label>
                 <select value={newIndustry} onChange={(e) => setNewIndustry(e.target.value)}
@@ -200,27 +203,29 @@ export default function FounderView() {
           </div>
         </div>
 
-        {/* Chart */}
-        <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-white/10 h-[240px] md:h-[320px] flex flex-col">
-          <div className="flex justify-between items-center mb-3 md:mb-4">
-            <h3 className="font-bold text-on-surface text-sm md:text-base">Execution Velocity</h3>
-            <span className="text-xs text-on-surface-variant bg-white/5 px-2 py-1 rounded">Last 6 Weeks</span>
+        {/* Live Pipeline Breakdown */}
+        <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-white/10 h-[260px] md:h-[320px] flex flex-col">
+          <div className="flex justify-between items-center mb-3 md:mb-4 gap-2">
+            <h3 className="font-bold text-on-surface text-sm md:text-base">Startup Pipeline</h3>
+            <span className="text-xs text-on-surface-variant bg-white/5 px-2 py-1 rounded shrink-0">Live Counts</span>
           </div>
           <div className="flex-1 min-h-0">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="fvGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ffffff" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#ffffff" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
+              <BarChart
+                data={[
+                  { name: "Roles", count: opportunities.length },
+                  { name: "Apps", count: applications.length },
+                  { name: "Pending", count: pendingApps },
+                  { name: "Pitches", count: pitchRequests.length },
+                ]}
+                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="name" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
+                <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis allowDecimals={false} stroke="rgba(255,255,255,0.4)" fontSize={11} tickLine={false} axisLine={false} />
                 <Tooltip contentStyle={{ backgroundColor: "#111", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#fff" }} />
-                <Area type="monotone" dataKey="activity" stroke="#ffffff" strokeWidth={2} fill="url(#fvGrad)" />
-              </AreaChart>
+                <Bar dataKey="count" fill="#ffffff" radius={[6, 6, 0, 0]} />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -229,7 +234,7 @@ export default function FounderView() {
       {/* Side Column */}
       <div className="lg:col-span-4 flex flex-col gap-6">
         {/* Quick Actions */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <Link href="/workspace/recruitment" className="glass-panel p-4 rounded-xl border border-white/10 hover:border-white/30 text-center transition-all holographic-lift">
             <span className="material-symbols-outlined text-white mb-2 block">campaign</span>
             <div className="text-sm font-semibold">Recruit</div>
@@ -291,7 +296,7 @@ export default function FounderView() {
                   <div className="flex items-center gap-3">
                     <ProfileLink profileId={pr.investor_id} role="investor" className="flex items-center gap-3 flex-1 min-w-0 hover:opacity-80 transition-opacity">
                       {pr.investor?.avatar_url ? (
-                        <img src={pr.investor.avatar_url} alt="" className="w-8 h-8 rounded-lg object-cover border border-white/10" />
+                        <OptimizedImage src={pr.investor.avatar_url} alt={`${pr.investor?.name || "Investor"} avatar`} width={32} height={32} className="w-8 h-8 rounded-lg object-cover border border-white/10" />
                       ) : (
                         <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-white/10 flex items-center justify-center text-xs font-bold text-emerald-400">
                           {(pr.investor?.name || "I").substring(0, 2).toUpperCase()}
@@ -310,11 +315,11 @@ export default function FounderView() {
                   </div>
                   {pr.status === 'pending' && (
                     <div className="flex gap-2 mt-2 pt-2 border-t border-white/5">
-                      <button onClick={async () => { await pitchRequestService.respondToPitchRequest(pr.id, 'accepted'); loadData(); }}
+                      <button type="button" onClick={async () => { const { error } = await pitchRequestService.respondToPitchRequest(pr.id, 'accepted'); if (error) { toast.error("Failed to accept pitch request."); } else { toast.success("Pitch request accepted."); loadData(); } }}
                         className="flex-1 py-1.5 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 rounded-lg text-xs font-bold transition-colors">
                         Accept
                       </button>
-                      <button onClick={async () => { await pitchRequestService.respondToPitchRequest(pr.id, 'declined'); loadData(); }}
+                      <button type="button" onClick={async () => { const { error } = await pitchRequestService.respondToPitchRequest(pr.id, 'declined'); if (error) { toast.error("Failed to decline pitch request."); } else { toast.info("Pitch request declined."); loadData(); } }}
                         className="flex-1 py-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg text-xs font-bold transition-colors">
                         Decline
                       </button>

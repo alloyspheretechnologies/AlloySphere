@@ -1,0 +1,366 @@
+import "server-only";
+import { cache } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+export interface PublicStartup {
+  id: string;
+  name: string;
+  slug: string;
+  industry: string | null;
+  stage: string | null;
+  description: string | null;
+  website: string | null;
+  logo_url: string | null;
+  cover_image: string | null;
+  team_size: number;
+  visibility: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicStartupUpdate {
+  id: string;
+  startup_id: string;
+  title: string;
+  content: string | null;
+  update_type: string;
+  created_at: string;
+}
+
+export interface PublicStartupMember {
+  id: string;
+  role: string;
+  joined_at: string;
+  profile: {
+    id: string;
+    name: string;
+    headline: string | null;
+    avatar_url: string | null;
+    role: string;
+    is_public?: boolean;
+  } | null;
+}
+
+export interface PublicOpportunity {
+  id: string;
+  startup_id: string;
+  title: string;
+  description: string | null;
+  required_skills: string[];
+  commitment: string;
+  location: string;
+  experience_level: string | null;
+  equity_range: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  startup_name: string;
+  startup_slug: string;
+  startup_logo: string | null;
+  startup_industry: string | null;
+  startup_stage: string | null;
+}
+
+export interface PublicTalentProfile {
+  id: string;
+  name: string;
+  username: string | null;
+  bio: string | null;
+  headline: string | null;
+  avatar_url: string | null;
+  location: string | null;
+  skills: string[];
+  portfolio_url: string | null;
+  linkedin_url: string | null;
+  github_url: string | null;
+  role: string;
+  updated_at: string;
+}
+
+/**
+ * Cookie-free Supabase client for public SEO pages and sitemap generation.
+ * Uses explicit public filters and strict column projections so private data
+ * is never queried or exposed. Falls back gracefully if env vars are absent.
+ */
+function getPublicReadClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const key = serviceKey || anonKey;
+
+  if (!url || !key) {
+    return null;
+  }
+
+  return createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
+
+const PUBLIC_STARTUP_COLUMNS =
+  "id, name, slug, industry, stage, description, website, logo_url, cover_image, team_size, visibility, status, created_at, updated_at";
+
+export const getPublicStartups = cache(
+  async (limit = 50): Promise<PublicStartup[]> => {
+    const supabase = getPublicReadClient();
+    if (!supabase) return [];
+
+    try {
+      const { data, error } = await supabase
+        .from("startups")
+        .select(PUBLIC_STARTUP_COLUMNS)
+        .eq("visibility", "public")
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (error || !data) return [];
+      return data as PublicStartup[];
+    } catch {
+      return [];
+    }
+  }
+);
+
+export const getPublicStartupBySlug = cache(
+  async (slug: string): Promise<PublicStartup | null> => {
+    const supabase = getPublicReadClient();
+    if (!supabase || !slug) return null;
+
+    try {
+      const { data, error } = await supabase
+        .from("startups")
+        .select(PUBLIC_STARTUP_COLUMNS)
+        .eq("slug", slug)
+        .eq("visibility", "public")
+        .eq("status", "active")
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data as PublicStartup;
+    } catch {
+      return null;
+    }
+  }
+);
+
+export const getPublicStartupDetails = cache(async (startupId: string) => {
+  const supabase = getPublicReadClient();
+  if (!supabase) {
+    return {
+      opportunities: [] as PublicOpportunity[],
+      updates: [] as PublicStartupUpdate[],
+      members: [] as PublicStartupMember[],
+      likesCount: 0,
+      followersCount: 0,
+      rankScore: 0,
+    };
+  }
+
+  try {
+    const [oppsRes, updatesRes, likesRes, followersRes, rankRes] =
+      await Promise.all([
+        supabase
+          .from("opportunities")
+          .select(
+            "id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at"
+          )
+          .eq("startup_id", startupId)
+          .eq("status", "open")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("startup_updates")
+          .select("id, startup_id, title, content, update_type, created_at")
+          .eq("startup_id", startupId)
+          .order("created_at", { ascending: false })
+          .limit(20),
+        supabase
+          .from("startup_likes")
+          .select("id", { count: "exact", head: true })
+          .eq("startup_id", startupId),
+        supabase
+          .from("startup_followers")
+          .select("id", { count: "exact", head: true })
+          .eq("startup_id", startupId),
+        supabase
+          .from("startup_rankings")
+          .select("score")
+          .eq("startup_id", startupId)
+          .maybeSingle(),
+      ]);
+
+    return {
+      opportunities: (oppsRes.data ?? []) as unknown as PublicOpportunity[],
+      updates: (updatesRes.data ?? []) as PublicStartupUpdate[],
+      members: [] as PublicStartupMember[],
+      likesCount: likesRes.count ?? 0,
+      followersCount: followersRes.count ?? 0,
+      rankScore: Number(rankRes.data?.score ?? 0),
+    };
+  } catch {
+    return {
+      opportunities: [] as PublicOpportunity[],
+      updates: [] as PublicStartupUpdate[],
+      members: [] as PublicStartupMember[],
+      likesCount: 0,
+      followersCount: 0,
+      rankScore: 0,
+    };
+  }
+});
+
+export const getPublicOpportunities = cache(
+  async (limit = 100): Promise<PublicOpportunity[]> => {
+    const supabase = getPublicReadClient();
+    if (!supabase) return [];
+
+    try {
+      const { data, error } = await supabase
+        .from("opportunities")
+        .select(
+          `
+          id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
+          startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
+        `
+        )
+        .eq("status", "open")
+        .eq("startup.visibility", "public")
+        .eq("startup.status", "active")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (error || !data) return [];
+
+      return data.map((row) => {
+        const s = Array.isArray(row.startup) ? row.startup[0] : row.startup;
+        return {
+          id: row.id,
+          startup_id: row.startup_id,
+          title: row.title,
+          description: row.description,
+          required_skills: row.required_skills ?? [],
+          commitment: row.commitment,
+          location: row.location ?? "Remote",
+          experience_level: row.experience_level,
+          equity_range: row.equity_range,
+          status: row.status,
+          created_at: row.created_at,
+          updated_at: row.updated_at,
+          startup_name: s?.name ?? "Startup",
+          startup_slug: s?.slug ?? "",
+          startup_logo: s?.logo_url ?? null,
+          startup_industry: s?.industry ?? null,
+          startup_stage: s?.stage ?? null,
+        };
+      });
+    } catch {
+      return [];
+    }
+  }
+);
+
+export const getPublicOpportunityById = cache(
+  async (id: string): Promise<PublicOpportunity | null> => {
+    const supabase = getPublicReadClient();
+    if (!supabase || !id) return null;
+
+    try {
+      const { data, error } = await supabase
+        .from("opportunities")
+        .select(
+          `
+          id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
+          startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
+        `
+        )
+        .eq("id", id)
+        .eq("status", "open")
+        .eq("startup.visibility", "public")
+        .eq("startup.status", "active")
+        .maybeSingle();
+
+      if (error || !data) return null;
+      const row = data;
+      const s = Array.isArray(row.startup) ? row.startup[0] : row.startup;
+      return {
+        id: row.id,
+        startup_id: row.startup_id,
+        title: row.title,
+        description: row.description,
+        required_skills: row.required_skills ?? [],
+        commitment: row.commitment,
+        location: row.location ?? "Remote",
+        experience_level: row.experience_level,
+        equity_range: row.equity_range,
+        status: row.status,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+        startup_name: s?.name ?? "Startup",
+        startup_slug: s?.slug ?? "",
+        startup_logo: s?.logo_url ?? null,
+        startup_industry: s?.industry ?? null,
+        startup_stage: s?.stage ?? null,
+      };
+    } catch {
+      return null;
+    }
+  }
+);
+
+/**
+ * Fetches publicly opted-in talent profiles ONLY.
+ * Fail-closed: if `is_public` column is not present or not explicitly true, returns empty.
+ */
+export const getPublicOptInTalents = cache(
+  async (limit = 200): Promise<PublicTalentProfile[]> => {
+    const supabase = getPublicReadClient();
+    if (!supabase) return [];
+
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(
+          "id, name, username, bio, headline, avatar_url, location, skills, portfolio_url, linkedin_url, github_url, role, updated_at"
+        )
+        .eq("role", "talent")
+        .eq("onboarding_complete", true)
+        .eq("is_public", true)
+        .order("updated_at", { ascending: false })
+        .limit(limit);
+
+      if (error || !data) return [];
+      return data as PublicTalentProfile[];
+    } catch {
+      return [];
+    }
+  }
+);
+
+export const getPublicTalentById = cache(
+  async (id: string): Promise<PublicTalentProfile | null> => {
+    const supabase = getPublicReadClient();
+    if (!supabase || !id) return null;
+
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(
+          "id, name, username, bio, headline, avatar_url, location, skills, portfolio_url, linkedin_url, github_url, role, updated_at"
+        )
+        .eq("id", id)
+        .eq("role", "talent")
+        .eq("onboarding_complete", true)
+        .eq("is_public", true)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data as PublicTalentProfile;
+    } catch {
+      return null;
+    }
+  }
+);

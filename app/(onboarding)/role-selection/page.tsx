@@ -26,7 +26,7 @@ export default function RoleSelectionPage() {
       // Authenticated user — check if they should be somewhere else
       profileService.getCurrentProfile().then(({ data }) => {
         if (data) {
-          if (data.onboarding_complete) router.push("/dashboard");
+          if (data.onboarding_complete) router.push("/home");
           else if (data.role && data.role !== "talent") router.push("/onboarding");
           else if (document.cookie.includes("role_selected=true")) router.push("/onboarding");
           else setProfile(data);

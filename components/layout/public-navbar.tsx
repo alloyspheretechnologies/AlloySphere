@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const NAV_LINKS = [
+  { href: "/discover", label: "Discover Startups" },
+  { href: "/opportunities", label: "Opportunities" },
+  { href: "/insights", label: "Insights" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+export function PublicNavbar() {
+  const pathname = usePathname();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const menuOpen = openPath === pathname;
+  const setMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    setOpenPath((prev) => {
+      const wasOpen = prev === pathname;
+      const shouldOpen = typeof next === "function" ? next(wasOpen) : next;
+      return shouldOpen ? pathname : null;
+    });
+  };
+
+  // Close on Escape key
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenPath(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  return (
+    <header className="w-full fixed top-0 z-50 bg-background/85 backdrop-blur-xl border-b border-white/10">
+      <nav
+        aria-label="Primary navigation"
+        className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3"
+      >
+        <Link
+          href="/"
+          aria-label="AlloySphere Home"
+          className="flex items-center gap-2 shrink-0 min-h-[44px]"
+        >
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-white text-2xl"
+          >
+            change_history
+          </span>
+          <span className="font-bold text-lg text-white tracking-tight">
+            AlloySphere
+          </span>
+        </Link>
+
+        {/* Desktop Nav */}
+        <div className="hidden md:flex items-center gap-6 text-sm text-on-surface-variant">
+          {NAV_LINKS.map((link) => {
+            const isActive = pathname.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`transition-colors whitespace-nowrap ${
+                  isActive ? "text-white font-semibold" : "hover:text-white"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Desktop Auth + Mobile Hamburger */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <Link
+            href="/login"
+            className="hidden sm:inline-flex items-center text-sm font-semibold text-on-surface-variant hover:text-white transition-colors px-3 py-2 min-h-[40px]"
+          >
+            Sign In
+          </Link>
+          <Link
+            href="/role-selection"
+            className="hidden sm:inline-flex items-center px-4 py-2 glass-panel text-white rounded-lg font-semibold hover:bg-white/10 transition-all border border-white/20 text-sm min-h-[40px]"
+          >
+            Sign Up
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="public-mobile-menu"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/10 bg-white/5 text-white hover:bg-white/10 transition-colors"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[22px]">
+              {menuOpen ? "close" : "menu"}
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Dropdown Drawer */}
+      {menuOpen && (
+        <div
+          id="public-mobile-menu"
+          className="md:hidden border-t border-white/10 bg-black/95 backdrop-blur-xl px-4 py-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-150"
+        >
+          <div className="flex flex-col space-y-1">
+            {NAV_LINKS.map((link) => {
+              const isActive = pathname.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`px-3 py-3 rounded-xl text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-white/10 text-white font-semibold"
+                      : "text-on-surface-variant hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-3">
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="py-2.5 text-center rounded-xl border border-white/15 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/role-selection"
+              onClick={() => setMenuOpen(false)}
+              className="py-2.5 text-center rounded-xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors"
+            >
+              Sign Up
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

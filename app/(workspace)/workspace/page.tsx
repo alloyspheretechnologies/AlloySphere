@@ -5,6 +5,7 @@ import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { workspaceService } from "@/lib/services/workspace.service";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 
 export default function WorkspacePage() {
   const [startup, setStartup] = useState<any>(null);
@@ -90,7 +91,7 @@ export default function WorkspacePage() {
             {members.map((m: any, i: number) => (
               <div key={m.id || i} className="flex items-center gap-3">
                 {m.profile?.avatar_url ? (
-                  <img src={m.profile.avatar_url} alt="" className="w-10 h-10 rounded-lg object-cover border border-white/10" />
+                  <OptimizedImage src={m.profile.avatar_url} alt={`${m.profile?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-lg object-cover border border-white/10" />
                 ) : (
                   <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white">
                     {(m.profile?.name || "U").substring(0, 2).toUpperCase()}

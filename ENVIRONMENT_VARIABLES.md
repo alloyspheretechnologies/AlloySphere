@@ -18,9 +18,13 @@ These variables must be set in your `.env.local` for local development, and in V
 
 ### Application Settings
 * **`NEXT_PUBLIC_APP_URL`**
-  * **Purpose**: The base URL of the application. Used for absolute links, social sharing, and redirect validation.
-  * **Where Used**: Authentication redirects, metadata generation.
-  * **Example**: `http://localhost:3000` (Local) or `https://alloysphere.vercel.app` (Prod)
+  * **Purpose**: The base URL of the application. Used for absolute links, canonical URLs, sitemap/robots generation, social sharing, and redirect validation.
+  * **Where Used**: Authentication redirects, metadata generation (`lib/seo/config.ts`).
+  * **Example**: `http://localhost:3000` (Local) or `https://alloysphere.online` (Prod)
+* **`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`** (Optional / Production SEO)
+  * **Purpose**: Google Search Console HTML meta tag verification token (`<meta name="google-site-verification" ... />`). Never hardcode private tokens in code.
+  * **Where Used**: `lib/seo/config.ts`, `app/layout.tsx`
+  * **Example**: `your-gsc-verification-token`
 
 ## Optional / Future Integrations
 

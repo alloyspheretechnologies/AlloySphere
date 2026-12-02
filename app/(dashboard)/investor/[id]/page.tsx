@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 
 export default function InvestorProfilePage() {
   const params = useParams();
@@ -66,7 +67,7 @@ export default function InvestorProfilePage() {
         
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
           {profile.avatar_url ? (
-            <img src={profile.avatar_url} alt="" className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container" />
+            <OptimizedImage src={profile.avatar_url} alt={`${profile.name || "Investor"} avatar`} width={96} height={96} className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container" />
           ) : (
             <div className="w-24 h-24 rounded-2xl bg-emerald-500/20 border-4 border-surface-container flex items-center justify-center text-4xl font-bold text-emerald-400 shadow-lg">
               {profile.name?.charAt(0)}

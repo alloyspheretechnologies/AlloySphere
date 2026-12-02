@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 
 interface Contributor {
   id: string;
@@ -28,7 +28,7 @@ export default function HomeTopContributors({ contributors }: { contributors: Co
           <div key={user.id} className="flex items-center gap-3 p-3 bg-white/[0.02] border border-white/5 rounded-xl">
             <div className="text-sm font-bold text-on-surface-variant/50 w-5 text-center">{idx + 1}</div>
             {user.avatar_url ? (
-              <img src={user.avatar_url} alt="" className="w-9 h-9 rounded-lg object-cover border border-white/10" />
+              <OptimizedImage src={user.avatar_url} alt={`${user.name || "Contributor"} avatar`} width={36} height={36} className="w-9 h-9 rounded-lg object-cover border border-white/10" />
             ) : (
               <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
                 {(user.name || "U").substring(0, 2).toUpperCase()}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 
 interface FeedPost {
   id: string;
@@ -46,7 +47,7 @@ export default function HomeEcosystemFeed({ posts }: { posts: FeedPost[] }) {
           <div key={post.id} className="p-4 bg-white/[0.02] border border-white/5 rounded-xl hover:bg-white/[0.04] transition-colors">
             <div className="flex items-center gap-3 mb-3">
               {post.author?.avatar_url ? (
-                <img src={post.author.avatar_url} alt="" className="w-8 h-8 rounded-lg object-cover border border-white/10" />
+                <OptimizedImage src={post.author.avatar_url} alt={`${post.author?.name || "Member"} avatar`} width={32} height={32} className="w-8 h-8 rounded-lg object-cover border border-white/10" />
               ) : (
                 <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
                   {(post.author?.name || "U").substring(0, 2).toUpperCase()}

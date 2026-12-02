@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { applicationService } from "@/lib/services/application.service";
 import { profileService } from "@/lib/services/profile.service";
+import { toast } from "@/components/shared/toast";
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
 
   useEffect(() => { loadData(); }, []);
 
@@ -16,15 +18,34 @@ export default function ApplicationsPage() {
     try {
       const { data: profile } = await profileService.getCurrentProfile();
       if (!profile) return;
-      const { data: apps } = await applicationService.getMyApplications(profile.id, { pageSize: 50 });
+      const { data: apps, error } = await applicationService.getMyApplications(profile.id, { pageSize: 50 });
+      if (error) {
+        toast.error("Failed to load applications. Please refresh and try again.");
+      }
       setApplications(apps || []);
-    } catch (e) { console.error(e); } finally { setLoading(false); }
+    } catch (e) {
+      console.error(e);
+      toast.error("Unable to load applications right now.");
+    } finally { setLoading(false); }
   };
 
   const handleWithdraw = async (appId: string) => {
+    if (withdrawingId) return;
     if (!confirm("Withdraw this application?")) return;
-    await applicationService.withdraw(appId);
-    await loadData();
+    setWithdrawingId(appId);
+    try {
+      const { error } = await applicationService.withdraw(appId);
+      if (error) {
+        toast.error("Failed to withdraw application. Please try again.");
+      } else {
+        toast.success("Application withdrawn.");
+        await loadData();
+      }
+    } catch {
+      toast.error("Network error while withdrawing application.");
+    } finally {
+      setWithdrawingId(null);
+    }
   };
 
   const filtered = filter === "all" ? applications : applications.filter((a) => a.status === filter);
@@ -77,9 +98,13 @@ export default function ApplicationsPage() {
                   <div className="flex items-center gap-3">
                     <span className={`text-xs uppercase tracking-wider px-3 py-1 rounded font-bold ${cfg.bg} ${cfg.text}`}>{app.status}</span>
                     {(app.status === "applied" || app.status === "reviewing") && (
-                      <button onClick={() => handleWithdraw(app.id)}
-                        className="text-xs text-on-surface-variant hover:text-red-400 px-3 py-1 border border-white/10 rounded-lg hover:bg-white/5 transition-colors">
-                        Withdraw
+                      <button
+                        type="button"
+                        onClick={() => handleWithdraw(app.id)}
+                        disabled={withdrawingId === app.id}
+                        className="text-xs text-on-surface-variant hover:text-red-400 px-3 py-1 border border-white/10 rounded-lg hover:bg-white/5 transition-colors disabled:opacity-50"
+                      >
+                        {withdrawingId === app.id ? "Withdrawing..." : "Withdraw"}
                       </button>
                     )}
                   </div>
@@ -91,16 +116,16 @@ export default function ApplicationsPage() {
                 )}
 
                 {/* Application Timeline */}
-                <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-2">
+                <div className="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 sm:flex sm:items-center gap-2">
                   {["applied", "reviewing", "interview", "accepted"].map((step, i) => {
                     const stepOrder = ["applied", "reviewing", "interview", "accepted"];
                     const currentIdx = stepOrder.indexOf(app.status);
                     const isActive = i <= currentIdx && app.status !== "rejected";
                     return (
-                      <div key={step} className="flex items-center gap-2 flex-1">
-                        <div className={`w-2.5 h-2.5 rounded-full ${isActive ? "bg-white" : "bg-white/10"}`} />
-                        <span className={`text-[10px] uppercase tracking-wider ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{step}</span>
-                        {i < 3 && <div className={`flex-1 h-px ${isActive && i < currentIdx ? "bg-white/30" : "bg-white/5"}`} />}
+                      <div key={step} className="flex items-center gap-2 sm:flex-1 min-w-0">
+                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-white" : "bg-white/10"}`} />
+                        <span className={`text-[10px] uppercase tracking-wider truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{step}</span>
+                        {i < 3 && <div className={`hidden sm:block flex-1 h-px ${isActive && i < currentIdx ? "bg-white/30" : "bg-white/5"}`} />}
                       </div>
                     );
                   })}

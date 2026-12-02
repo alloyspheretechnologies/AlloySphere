@@ -5,6 +5,8 @@ import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Modal } from "@/components/shared/modal";
+import { OptimizedImage } from "@/components/shared/optimized-image";
+import { toast } from "@/components/shared/toast";
 
 export default function FeedPage() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -93,7 +95,7 @@ export default function FeedPage() {
         if (data) attachments.push(data);
       }
 
-      await postService.createPost({
+      const { error: postErr } = await postService.createPost({
         author_id: profile.id,
         startup_id: userStartups?.startup_id || null,
         content: newContent,
@@ -102,9 +104,66 @@ export default function FeedPage() {
         attachments: attachments,
       });
 
+      if (postErr) {
+        toast.error("Failed to publish post. Please try again.");
+        return;
+      }
+
+      toast.success("Post published to the community feed.");
       setShowCreate(false); setNewContent(""); setMediaFiles([]); setDocFiles([]); setPostType("general_update");
       await loadData();
-    } catch (e) { console.error(e); } finally { setPosting(false); }
+    } catch (e) {
+      console.error(e);
+      toast.error("Unable to publish post right now.");
+    } finally { setPosting(false); }
+  };
+
+  const handleDownloadAttachment = async (doc: any) => {
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const filePath = doc.path || doc.url;
+      if (!filePath) {
+        toast.error("Attachment file path is unavailable.");
+        return;
+      }
+      if (typeof filePath === "string" && filePath.startsWith("http")) {
+        window.open(filePath, "_blank", "noopener,noreferrer");
+        return;
+      }
+      const { data, error } = await supabase.storage
+        .from("documents")
+        .createSignedUrl(filePath, 60);
+      if (error || !data?.signedUrl) {
+        const { data: pub } = supabase.storage.from("documents").getPublicUrl(filePath);
+        if (pub?.publicUrl) {
+          window.open(pub.publicUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+        toast.error("Unable to download attachment.");
+        return;
+      }
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      toast.error("Failed to download attachment.");
+    }
+  };
+
+  const handleSharePost = async (post: any) => {
+    const shareUrl = `${window.location.origin}/feed#${post.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${post.author?.name || "AlloySphere"} update`,
+          text: post.content?.slice(0, 120) || "Check out this update on AlloySphere",
+          url: shareUrl,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success("Post link copied to clipboard.");
+      }
+    } catch {
+      // User cancelled native share or clipboard unavailable
+    }
   };
 
   const handleLike = async (postId: string) => {
@@ -192,7 +251,7 @@ export default function FeedPage() {
                   <div className="flex items-center gap-3">
                     <Link href={`/${post.author?.role === 'investor' ? 'investor' : post.author?.role === 'talent' ? 'talent' : 'profile'}/${post.author?.id}`}>
                       {post.author?.avatar_url ? (
-                        <img src={post.author.avatar_url} alt="" className="w-10 h-10 rounded-xl object-cover border border-white/10 hover:border-white/30 transition-colors" />
+                        <OptimizedImage src={post.author.avatar_url} alt={`${post.author?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-xl object-cover border border-white/10 hover:border-white/30 transition-colors" />
                       ) : (
                         <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white hover:border-white/30 transition-colors">
                           {(post.author?.name || "U").substring(0, 2).toUpperCase()}
@@ -227,7 +286,7 @@ export default function FeedPage() {
                 {post.media_urls && post.media_urls.length > 0 && (
                   <div className="flex gap-2 overflow-x-auto pb-4 custom-scrollbar mb-4">
                     {post.media_urls.map((url: string, i: number) => (
-                      <img key={i} src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/documents/${url}`} alt="" className="h-48 rounded-xl object-cover border border-white/10 flex-shrink-0" />
+                      <OptimizedImage key={i} src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/documents/${url}`} alt={`${post.author?.name || "Post"} attachment ${i + 1}`} width={320} height={192} className="h-48 w-auto rounded-xl object-cover border border-white/10 flex-shrink-0" />
                     ))}
                   </div>
                 )}
@@ -244,7 +303,11 @@ export default function FeedPage() {
                             <div className="text-xs text-on-surface-variant">{(doc.size / 1024 / 1024).toFixed(2)} MB</div>
                           </div>
                         </div>
-                        <button className="text-xs font-semibold px-3 py-1.5 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadAttachment(doc)}
+                          className="text-xs font-semibold px-3 py-1.5 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors shrink-0"
+                        >
                           Download
                         </button>
                       </div>
@@ -261,8 +324,13 @@ export default function FeedPage() {
                     <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: isCommentsExpanded ? "'FILL' 1" : "'FILL' 0" }}>chat_bubble</span>
                     <span>{post.comments_count || 0}</span>
                   </button>
-                  <button className="flex items-center gap-2 text-sm text-on-surface-variant hover:text-white transition-colors ml-auto">
-                    <span className="material-symbols-outlined text-[20px]">share</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSharePost(post)}
+                    aria-label="Share post"
+                    className="flex items-center gap-2 text-sm text-on-surface-variant hover:text-white transition-colors ml-auto"
+                  >
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">share</span>
                   </button>
                 </div>
 
@@ -274,7 +342,7 @@ export default function FeedPage() {
                         <div key={comment.id} className="flex gap-3">
                           <Link href={`/${comment.author?.role === 'investor' ? 'investor' : comment.author?.role === 'talent' ? 'talent' : 'profile'}/${comment.author?.id}`}>
                             {comment.author?.avatar_url ? (
-                              <img src={comment.author.avatar_url} alt="" className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0 hover:border-white/30 transition-colors" />
+                              <OptimizedImage src={comment.author.avatar_url} alt={`${comment.author?.name || "Commenter"} avatar`} width={32} height={32} className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0 hover:border-white/30 transition-colors" />
                             ) : (
                               <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-bold text-white shrink-0 hover:border-white/30 transition-colors">
                                 {(comment.author?.name || "U").substring(0, 2).toUpperCase()}
@@ -344,7 +412,7 @@ export default function FeedPage() {
                   <Link href={`/startup/${item.startup.slug}`} key={idx} className="flex gap-3 group">
                     <div className="w-10 h-10 rounded-xl bg-surface-container-high border border-white/10 flex items-center justify-center text-lg font-bold text-white group-hover:border-primary/50 transition-colors shrink-0">
                       {item.startup.logo_url ? (
-                        <img src={item.startup.logo_url} alt="" className="w-full h-full rounded-xl object-cover" />
+                        <OptimizedImage src={item.startup.logo_url} alt={`${item.startup.name} logo`} width={40} height={40} className="w-full h-full rounded-xl object-cover" />
                       ) : (
                         item.startup.name.substring(0, 1).toUpperCase()
                       )}

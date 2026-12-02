@@ -19,7 +19,7 @@ export default function OnboardingPage() {
     } else if (!role) {
       router.push("/role-selection");
     } else if (onboardingComplete) {
-      router.push("/dashboard");
+      router.push("/home");
     }
   }, [isAuthenticated, role, onboardingComplete, loading, router]);
 

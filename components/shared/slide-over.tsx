@@ -11,12 +11,18 @@ interface SlideOverProps {
 }
 
 const widthMap = {
-  sm: "max-w-sm",
-  md: "max-w-md",
-  lg: "max-w-xl",
+  sm: "md:max-w-sm",
+  md: "md:max-w-md",
+  lg: "md:max-w-xl",
 };
 
-export function SlideOver({ open, onClose, title, children, width = "md" }: SlideOverProps) {
+export function SlideOver({
+  open,
+  onClose,
+  title,
+  children,
+  width = "md",
+}: SlideOverProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,6 +44,9 @@ export function SlideOver({ open, onClose, title, children, width = "md" }: Slid
   return (
     <div
       ref={overlayRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || "Navigation drawer"}
       className="fixed inset-0 z-[100] flex justify-end"
       onClick={(e) => {
         if (e.target === overlayRef.current) onClose();
@@ -48,16 +57,22 @@ export function SlideOver({ open, onClose, title, children, width = "md" }: Slid
 
       {/* Panel — full width on mobile, constrained on desktop */}
       <div
-        className={`relative z-10 w-full md:${widthMap[width]} h-full bg-surface-container border-l border-white/10 shadow-2xl animate-in slide-in-from-right duration-300 flex flex-col`}
+        className={`relative z-10 w-full ${widthMap[width]} h-full bg-surface-container border-l border-white/10 shadow-2xl animate-in slide-in-from-right duration-300 flex flex-col`}
       >
         {title && (
           <div className="h-14 md:h-16 border-b border-white/5 flex items-center justify-between px-4 md:px-6 shrink-0">
-            <h2 className="text-base md:text-lg font-bold text-white">{title}</h2>
+            <h2 className="text-base md:text-lg font-bold text-white truncate">
+              {title}
+            </h2>
             <button
+              type="button"
               onClick={onClose}
-              className="text-on-surface-variant hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors touch-target"
+              aria-label="Close panel"
+              className="text-on-surface-variant hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors inline-flex items-center justify-center min-w-[40px] min-h-[40px]"
             >
-              <span className="material-symbols-outlined text-[20px]">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                close
+              </span>
             </button>
           </div>
         )}

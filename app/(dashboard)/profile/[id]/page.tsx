@@ -5,6 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { OptimizedImage } from "@/components/shared/optimized-image";
+import { toast } from "@/components/shared/toast";
 
 export default function PublicProfilePage() {
   const params = useParams();
@@ -78,7 +80,7 @@ export default function PublicProfilePage() {
         
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
           {profile.avatar_url ? (
-            <img src={profile.avatar_url} alt="" className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container" />
+            <OptimizedImage src={profile.avatar_url} alt={`${profile.name || "User"} avatar`} width={96} height={96} className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container" />
           ) : (
             <div className="w-24 h-24 rounded-2xl bg-white/5 border-4 border-surface-container flex items-center justify-center text-4xl font-bold text-white shadow-lg">
               {profile.name?.charAt(0)}
@@ -99,13 +101,21 @@ export default function PublicProfilePage() {
                 setConnectLoading(true);
                 try {
                   const supabase = getSupabaseBrowserClient();
-                  await supabase.from('connection_requests').insert({
+                  const { error } = await supabase.from('connection_requests').insert({
                     from_user_id: myProfileId,
                     to_user_id: id,
                     status: 'pending',
                   });
-                  setIsConnected(true);
-                } catch (e) { console.error(e); } finally { setConnectLoading(false); }
+                  if (error) {
+                    toast.error("Unable to send connection request.");
+                  } else {
+                    setIsConnected(true);
+                    toast.success("Connection request sent.");
+                  }
+                } catch (e) {
+                  console.error(e);
+                  toast.error("Failed to send connection request.");
+                } finally { setConnectLoading(false); }
               }}
               className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
                 isConnected ? 'bg-white/10 text-white/70 cursor-default' : 'bg-white text-black hover:bg-white/90'
@@ -159,10 +169,6 @@ export default function PublicProfilePage() {
               <div className="flex justify-between">
                 <span className="text-on-surface-variant">Following</span>
                 <span className="text-white font-bold">{following}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-on-surface-variant">Profile Views</span>
-                <span className="text-white font-bold">124</span>
               </div>
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { toast } from "@/components/shared/toast";
 
 interface DocumentUploadProps {
   label: string;
@@ -60,9 +61,12 @@ export function DocumentUpload({
 
       // Call the success callback with the path
       await onUploadSuccess(data.path);
+      toast.success(`${label} uploaded.`);
     } catch (err: any) {
       console.error(err);
-      setError(err.message || "Failed to upload document");
+      const msg = err.message || "Failed to upload document";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

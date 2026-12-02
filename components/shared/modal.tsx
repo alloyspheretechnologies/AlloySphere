@@ -18,7 +18,14 @@ const sizeMap = {
   xl: "max-w-4xl",
 };
 
-export function Modal({ open, onClose, title, description, children, size = "md" }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  size = "md",
+}: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -40,7 +47,10 @@ export function Modal({ open, onClose, title, description, children, size = "md"
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || "Dialog"}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === overlayRef.current) onClose();
       }}
@@ -50,23 +60,33 @@ export function Modal({ open, onClose, title, description, children, size = "md"
 
       {/* Content */}
       <div
-        className={`relative z-10 w-full ${sizeMap[size]} glass-panel rounded-2xl border border-white/10 shadow-2xl animate-in fade-in zoom-in-95 duration-200`}
+        className={`relative z-10 w-full ${sizeMap[size]} max-h-[90vh] overflow-y-auto glass-panel rounded-2xl border border-white/10 shadow-2xl animate-in fade-in zoom-in-95 duration-200`}
       >
         {(title || description) && (
-          <div className="px-6 pt-6 pb-0">
-            <div className="flex items-center justify-between mb-1">
-              {title && <h2 className="text-xl font-bold text-white">{title}</h2>}
+          <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-0">
+            <div className="flex items-center justify-between gap-3 mb-1">
+              {title && (
+                <h2 className="text-lg sm:text-xl font-bold text-white">
+                  {title}
+                </h2>
+              )}
               <button
+                type="button"
                 onClick={onClose}
-                className="text-on-surface-variant hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors ml-auto"
+                aria-label="Close modal"
+                className="text-on-surface-variant hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors ml-auto shrink-0"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                  close
+                </span>
               </button>
             </div>
-            {description && <p className="text-sm text-on-surface-variant">{description}</p>}
+            {description && (
+              <p className="text-sm text-on-surface-variant">{description}</p>
+            )}
           </div>
         )}
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-6">{children}</div>
       </div>
     </div>
   );

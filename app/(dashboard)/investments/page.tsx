@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 
 interface InvestorCard {
   user_id: string;
@@ -265,9 +266,11 @@ export default function InvestorsDirectoryPage() {
                 {/* Top row: avatar + name + firm */}
                 <div className="flex items-start gap-4 mb-4">
                   {inv.avatar_url ? (
-                    <img
+                    <OptimizedImage
                       src={inv.avatar_url}
-                      alt={inv.name}
+                      alt={`${inv.name} avatar`}
+                      width={48}
+                      height={48}
                       className="w-12 h-12 rounded-xl object-cover border-2 border-white/10 shrink-0"
                     />
                   ) : (

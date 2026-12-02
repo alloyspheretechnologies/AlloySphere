@@ -8,6 +8,7 @@ import { authService } from "@/lib/services/auth.service";
 import { investorService } from "@/lib/services/investor.service";
 import AvatarUpload from "@/components/settings/avatar-upload";
 import { DocumentUpload } from "@/components/settings/document-upload";
+import { toast } from "@/components/shared/toast";
 
 type SettingsSection = "profile" | "account" | "notifications" | "privacy" | "danger";
 
@@ -44,8 +45,8 @@ export default function SettingsPage() {
   const [appActivity, setAppActivity] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(false);
 
-  // Privacy prefs (visual placeholders)
-  const [profilePublic, setProfilePublic] = useState(true);
+  // Privacy prefs (explicit opt-in for public talent directory)
+  const [profilePublic, setProfilePublic] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
 
   useEffect(() => { loadData(); }, []);
@@ -66,6 +67,9 @@ export default function SettingsPage() {
         setPortfolio(data.portfolio_url || "");
         setResumeUrl(data.resume_url || null);
         setCertificationsUrl(data.certifications_url || null);
+        if (typeof (data as any).is_public === "boolean") {
+          setProfilePublic((data as any).is_public);
+        }
         
         if (data.role === 'investor' || data.role === 'admin') {
           const { data: invData } = await investorService.getInvestorProfile(data.user_id);
@@ -83,19 +87,66 @@ export default function SettingsPage() {
     setSaving(true);
     setMessage(null);
     try {
-      await profileService.updateProfile(profile.user_id, {
+      const baseUpdates = {
         name, username, headline, bio, location,
         github_url: github, linkedin_url: linkedin, portfolio_url: portfolio,
         skills: skills ? skills.split(",").map(s => s.trim()).filter(Boolean) : [],
-      });
+      };
+      const { error: withPublicErr } = await profileService.updateProfile(profile.user_id, {
+        ...baseUpdates,
+        is_public: profilePublic,
+      } as any);
+      if (withPublicErr) {
+        await profileService.updateProfile(profile.user_id, baseUpdates);
+      }
       await syncSession();
       await loadData();
       setMessage({ type: "success", text: "Settings saved successfully!" });
+      toast.success("Settings saved successfully!");
       setTimeout(() => setMessage(null), 3000);
     } catch (e) { 
       console.error(e);
       setMessage({ type: "error", text: "Failed to save settings." });
+      toast.error("Failed to save settings. Please try again.");
     } finally { setSaving(false); }
+  };
+
+  const handleExportData = () => {
+    try {
+      const exportPayload = {
+        exportedAt: new Date().toISOString(),
+        account: {
+          email: user?.email ?? null,
+          role: profile?.role ?? null,
+        },
+        profile: {
+          name: profile?.name ?? null,
+          username: profile?.username ?? null,
+          headline: profile?.headline ?? null,
+          bio: profile?.bio ?? null,
+          location: profile?.location ?? null,
+          skills: profile?.skills ?? [],
+          portfolio_url: profile?.portfolio_url ?? null,
+          linkedin_url: profile?.linkedin_url ?? null,
+          github_url: profile?.github_url ?? null,
+          is_public: profilePublic,
+        },
+      };
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `alloysphere-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Your account data has been exported.");
+    } catch {
+      toast.error("Unable to export data. Please try again.");
+    }
   };
 
   const handleSignOut = async () => {
@@ -127,7 +178,7 @@ export default function SettingsPage() {
       await logout();
     } catch (e) {
       console.error(e);
-      alert("Failed to delete account. Please try again or contact support.");
+      toast.error("Failed to delete account. Please try again or contact support.");
       setSigningOut(false);
     }
   };
@@ -419,8 +470,15 @@ export default function SettingsPage() {
                       <div className="text-xs text-on-surface-variant">{item.desc}</div>
                     </div>
                     <button
-                      onClick={() => item.set(!item.state)}
-                      className={`w-11 h-6 rounded-full transition-all relative ${item.state ? "bg-white" : "bg-white/10"}`}
+                      type="button"
+                      onClick={() => {
+                        const next = !item.state;
+                        item.set(next);
+                        toast.success(`${item.label} ${next ? "enabled" : "disabled"}.`);
+                      }}
+                      aria-label={`Toggle ${item.label}`}
+                      aria-pressed={item.state}
+                      className={`w-11 h-6 rounded-full transition-all relative shrink-0 ${item.state ? "bg-white" : "bg-white/10"}`}
                     >
                       <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${
                         item.state ? "left-[22px] bg-black" : "left-0.5 bg-white/40"
@@ -489,7 +547,10 @@ export default function SettingsPage() {
                       <div className="text-sm font-medium text-white">Export My Data</div>
                       <div className="text-xs text-on-surface-variant">Download all your data as a JSON file</div>
                     </div>
-                    <button className="px-4 py-2 text-xs font-semibold border border-white/10 rounded-lg text-on-surface-variant hover:bg-white/5 transition-colors w-full sm:w-auto min-h-0">
+                    <button
+                      type="button"
+                      onClick={handleExportData}
+                      className="px-4 py-2 text-xs font-semibold border border-white/10 rounded-lg text-white hover:bg-white/5 transition-colors w-full sm:w-auto min-h-0">
                       Export
                     </button>
                   </div>

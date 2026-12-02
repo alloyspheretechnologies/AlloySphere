@@ -69,7 +69,7 @@ export default function TalentWizard() {
       });
       await profileService.completeOnboarding(user.id);
       await syncSession();
-      router.push("/dashboard");
+      router.push("/home");
     } catch (e) {
       console.error("Onboarding error:", e);
     } finally {
