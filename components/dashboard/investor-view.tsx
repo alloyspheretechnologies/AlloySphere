@@ -17,10 +17,6 @@ export default function InvestorView() {
   const [pitchRequests, setPitchRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
@@ -58,6 +54,10 @@ export default function InvestorView() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   if (loading) {
     return (

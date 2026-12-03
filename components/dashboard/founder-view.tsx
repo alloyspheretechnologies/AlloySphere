@@ -32,10 +32,6 @@ export default function FounderView() {
   const [newDesc, setNewDesc] = useState("");
   const [creating, setCreating] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     try {
       const { data: profile } = await profileService.getCurrentProfile();
@@ -65,6 +61,10 @@ export default function FounderView() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   const handleCreateStartup = async () => {
     if (!newName.trim()) return;

@@ -33,11 +33,6 @@ export default function WorkspaceGroupLayout({
   const [localStartup, setLocalStartup] = useState<any>(null);
 
   useEffect(() => {
-    initWorkspace();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
@@ -62,6 +57,11 @@ export default function WorkspaceGroupLayout({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    initWorkspace();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (loading) {
     return (

@@ -41,6 +41,7 @@ jest.mock('next/server', () => {
 
 import { NextRequest } from 'next/server';
 import { updateSession as middleware } from '@/lib/supabase/middleware';
+import { createServerClient } from '@supabase/ssr';
 
 // Mock Supabase SSR
 jest.mock('@supabase/ssr', () => ({
@@ -75,8 +76,7 @@ describe('System Routing & Middleware', () => {
 
   it('should redirect unauthenticated users to /login for protected routes', async () => {
     // Override the mock for this specific test
-    const { createServerClient } = require('@supabase/ssr');
-    createServerClient.mockImplementationOnce(() => ({
+    (createServerClient as jest.Mock).mockImplementationOnce(() => ({
       auth: {
         getUser: jest.fn().mockResolvedValue({ data: { user: null }, error: null }),
       },
@@ -89,8 +89,7 @@ describe('System Routing & Middleware', () => {
   });
 
   it('should allow unauthenticated access to public routes', async () => {
-    const { createServerClient } = require('@supabase/ssr');
-    createServerClient.mockImplementationOnce(() => ({
+    (createServerClient as jest.Mock).mockImplementationOnce(() => ({
       auth: {
         getUser: jest.fn().mockResolvedValue({ data: { user: null }, error: null }),
       },
@@ -103,10 +102,10 @@ describe('System Routing & Middleware', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
-  it('should redirect authenticated users from /login to /dashboard', async () => {
+  it('should redirect onboarded users from /login to /home', async () => {
     const req = createRequest('/login');
     const res = await middleware(req);
     
-    expect(res.headers.get('location')).toContain('/dashboard');
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/home');
   });
 });

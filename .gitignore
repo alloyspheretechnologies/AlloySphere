@@ -44,3 +44,14 @@ next-env.d.ts
 playwright-report/
 test-results/
 
+
+# supabase cli local state
+supabase/.temp/
+
+# local scratch files and destructive scripts (keep these out of the repo)
+file_list.json
+file_paths.txt
+supabase/wipe_all_data.sql
+
+# claude code local settings
+.claude/settings.local.json

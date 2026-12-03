@@ -15,10 +15,6 @@ export default function TalentView() {
   const [recommendedStartups, setRecommendedStartups] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
@@ -42,6 +38,10 @@ export default function TalentView() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   if (loading) {
     return (

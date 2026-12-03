@@ -12,8 +12,6 @@ export default function ApplicationsPage() {
   const [filter, setFilter] = useState("all");
   const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
 
-  useEffect(() => { loadData(); }, []);
-
   const loadData = async () => {
     try {
       const { data: profile } = await profileService.getCurrentProfile();
@@ -28,6 +26,8 @@ export default function ApplicationsPage() {
       toast.error("Unable to load applications right now.");
     } finally { setLoading(false); }
   };
+
+  useEffect(() => { loadData(); }, []);
 
   const handleWithdraw = async (appId: string) => {
     if (withdrawingId) return;

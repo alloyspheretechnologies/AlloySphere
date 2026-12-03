@@ -24,6 +24,11 @@ function getGreeting() {
   return "Good evening";
 }
 
+// Kept outside the component: it runs inside the async data loader, not during render.
+function daysAgoISO(days: number) {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+}
+
 export default function HomePage() {
   const router = useRouter();
   const { isAuthenticated, role, onboardingComplete, user } = useAuthStore();
@@ -55,12 +60,6 @@ export default function HomePage() {
     }
   }, [isAuthenticated, role, onboardingComplete, router]);
 
-  useEffect(() => {
-    if (isAuthenticated && role && onboardingComplete) {
-      loadAllData();
-    }
-  }, [isAuthenticated, role, onboardingComplete]);
-
   const loadAllData = async () => {
     try {
       const supabase = getSupabaseBrowserClient();
@@ -81,7 +80,7 @@ export default function HomePage() {
       ]);
 
       // Applications this week
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const weekAgo = daysAgoISO(7);
       const { count: appWeekCount } = await supabase
         .from("applications").select("*", { count: "exact", head: true })
         .gte("applied_at", weekAgo);
@@ -199,6 +198,12 @@ export default function HomePage() {
       });
     }
   };
+
+  useEffect(() => {
+    if (isAuthenticated && role && onboardingComplete) {
+      loadAllData();
+    }
+  }, [isAuthenticated, role, onboardingComplete]);
 
   if (!onboardingComplete || !role) return null;
 

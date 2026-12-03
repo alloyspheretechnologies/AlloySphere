@@ -16,10 +16,6 @@ export default function InvestorProfilePage() {
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    if (id) loadData();
-  }, [id]);
-
   const loadData = async () => {
     try {
       const { data } = await profileService.getProfile(id);
@@ -43,6 +39,10 @@ export default function InvestorProfilePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (id) loadData();
+  }, [id]);
 
   if (loading) {
     return (

@@ -13,10 +13,6 @@ export default function WorkspacePage() {
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadWorkspace();
-  }, []);
-
   const loadWorkspace = async () => {
     try {
       const { data: profile } = await profileService.getCurrentProfile();
@@ -38,6 +34,10 @@ export default function WorkspacePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadWorkspace();
+  }, []);
 
   if (loading) {
     return (

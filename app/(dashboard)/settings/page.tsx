@@ -49,8 +49,6 @@ export default function SettingsPage() {
   const [profilePublic, setProfilePublic] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
 
-  useEffect(() => { loadData(); }, []);
-
   const loadData = async () => {
     try {
       const { data } = await profileService.getCurrentProfile();
@@ -81,6 +79,8 @@ export default function SettingsPage() {
       }
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
+
+  useEffect(() => { loadData(); }, []);
 
   const handleSave = async () => {
     if (!profile) return;

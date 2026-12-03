@@ -57,11 +57,6 @@ export function StartupProfileClient({
   const [pitchMessage, setPitchMessage] = useState("");
   const [sendingPitch, setSendingPitch] = useState(false);
 
-  useEffect(() => {
-    if (slug) loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
@@ -149,6 +144,11 @@ export function StartupProfileClient({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (slug) loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
 
   useEffect(() => {
     if (!startup?.id || !profile) return;

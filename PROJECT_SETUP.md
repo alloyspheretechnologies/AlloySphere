@@ -23,7 +23,7 @@ cd AlloySphere
 We use `npm` as our package manager.
 
 ```bash
-npm install
+npm ci
 ```
 
 ## 3. Environment Variables

@@ -19,7 +19,7 @@ Vercel should automatically detect that this is a Next.js project. Verify the fo
 - **Framework Preset**: Next.js
 - **Build Command**: `npm run build`
 - **Output Directory**: `.next` (or leave default)
-- **Install Command**: `npm install` (or leave default)
+- **Install Command**: `npm ci` (or leave default)
 
 ## 4. Environment Variables
 Expand the **Environment Variables** section. You **must** add the following variables before deploying:

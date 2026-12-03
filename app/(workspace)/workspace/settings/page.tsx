@@ -16,8 +16,6 @@ export default function WorkspaceSettingsPage() {
   const [visibility, setVisibility] = useState("public");
   const [description, setDescription] = useState("");
 
-  useEffect(() => { loadData(); }, []);
-
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
@@ -38,6 +36,8 @@ export default function WorkspaceSettingsPage() {
       toast.error("Unable to load workspace settings.");
     } finally { setLoading(false); }
   };
+
+  useEffect(() => { loadData(); }, []);
 
   const handleSave = async () => {
     if (!startup || saving) return;
