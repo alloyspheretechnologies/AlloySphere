@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PublicNavbar } from "./public-navbar";
+import { COMPANY } from "@/lib/company";
 
 export { PublicNavbar };
 
@@ -62,6 +63,16 @@ export function PublicFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/terms" className="hover:text-white transition-colors">
+                Terms of Service
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="hover:text-white transition-colors">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
               <Link href="/sitemap.xml" className="hover:text-white transition-colors">
                 Sitemap
               </Link>
@@ -97,7 +108,20 @@ export function PublicFooter() {
       </div>
 
       <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
-        <p>&copy; {new Date().getFullYear()} AlloySphere. All rights reserved.</p>
+        <div className="space-y-1">
+          <p>
+            &copy; {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.
+          </p>
+          {(COMPANY.cin || COMPANY.registeredAddress.length > 0) && (
+            <p className="text-[11px] text-on-surface-variant/80">
+              {COMPANY.cin && <>CIN: {COMPANY.cin}</>}
+              {COMPANY.cin && COMPANY.registeredAddress.length > 0 && " · "}
+              {COMPANY.registeredAddress.length > 0 && (
+                <>Registered office: {COMPANY.registeredAddress.join(", ")}</>
+              )}
+            </p>
+          )}
+        </div>
         <p>Built for transparent startup execution.</p>
       </div>
     </footer>

@@ -66,7 +66,15 @@ export default function LoginPage() {
         </p>
 
         <p className="text-xs text-on-surface-variant mt-4 text-center px-4">
-          By continuing, you agree to AlloySphere&apos;s Terms of Service and Privacy Policy.
+          By continuing, you agree to AlloySphere&apos;s{" "}
+          <Link href="/terms" className="text-primary hover:underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="text-primary hover:underline">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </div>
     </div>

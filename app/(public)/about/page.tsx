@@ -8,6 +8,8 @@ import {
 } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { CompanyDetails } from "@/components/legal/legal-page";
+import { COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = createPageMetadata({
   title: "About AlloySphere – Collaborative Startup Ecosystem",
@@ -121,6 +123,31 @@ export default function AboutPage() {
           founders can attract talent organically, while internal workspaces,
           messages, financial documents, and private user profiles stay gated
           by server-side authentication and Row Level Security.
+        </p>
+      </section>
+
+      <section
+        aria-labelledby="company-info"
+        className="glass-panel p-8 rounded-2xl border border-white/10 space-y-4"
+      >
+        <h2 id="company-info" className="text-2xl font-bold text-white">
+          Company Information
+        </h2>
+        <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
+          AlloySphere is built and operated by {COMPANY.legalName}, a private limited
+          company incorporated in {COMPANY.country}.
+        </p>
+        <CompanyDetails className="text-on-surface-variant" />
+        <p className="text-sm text-on-surface-variant">
+          Read our{" "}
+          <Link href="/terms" className="text-white hover:underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="text-white hover:underline">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </section>
 
