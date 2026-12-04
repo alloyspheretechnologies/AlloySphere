@@ -7,7 +7,6 @@ import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { applicationService } from "@/lib/services/application.service";
 import { opportunityService } from "@/lib/services/opportunity.service";
-import { workspaceService } from "@/lib/services/workspace.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 import HomeEcosystemStats from "@/components/home/home-ecosystem-stats";

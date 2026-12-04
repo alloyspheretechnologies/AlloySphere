@@ -96,7 +96,7 @@ describe('useAuthStore', () => {
       
       try {
         await useAuthStore.getState().logout();
-      } catch (e) {
+      } catch {
         // Ignore jsdom navigation error
       }
 

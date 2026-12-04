@@ -1,5 +1,5 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import type { Post, PostInsert, PostType } from '@/lib/types';
+import type { PostType } from '@/lib/types';
 
 export const postService = {
   /**
@@ -10,7 +10,7 @@ export const postService = {
     const bucket = 'documents'; // Reusing documents bucket for all post attachments to avoid creating new unconfigured buckets
     const path = `posts/${userId}/${Date.now()}_${file.name}`;
 
-    const { data: storageData, error: storageError } = await supabase.storage
+    const { error: storageError } = await supabase.storage
       .from(bucket)
       .upload(path, file);
 

@@ -5,16 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
 import { useEffect, useState } from "react";
-import type { Profile } from "@/lib/types";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 import { authService } from "@/lib/services/auth.service";
 
 export default function RoleSelectionPage() {
   const router = useRouter();
-  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { syncSession, user } = useAuthStore();
+  const { syncSession } = useAuthStore();
 
   useEffect(() => {
     // Only check profile routing if the user is already authenticated
@@ -29,7 +27,6 @@ export default function RoleSelectionPage() {
           if (data.onboarding_complete) router.push("/home");
           else if (data.role && data.role !== "talent") router.push("/onboarding");
           else if (document.cookie.includes("role_selected=true")) router.push("/onboarding");
-          else setProfile(data);
         }
       });
     });

@@ -162,7 +162,7 @@ export const profileService = {
     const ext = file.name.split('.').pop();
     const path = `${userId}/avatar.${ext}`;
 
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from('avatars')
       .upload(path, file, { upsert: true });
 
