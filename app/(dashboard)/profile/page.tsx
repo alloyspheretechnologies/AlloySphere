@@ -13,6 +13,7 @@ export default function ProfilePage() {
   const [applications, setApplications] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
   const [startups, setStartups] = useState<any[]>([]);
+  const [applicationCount, setApplicationCount] = useState(0);
   const [stats, setStats] = useState({ followers: 0, following: 0, contributions: 0 });
 
   const loadData = async () => {
@@ -24,8 +25,9 @@ export default function ProfilePage() {
       const supabase = getSupabaseBrowserClient();
 
       // Load applications
-      const { data: apps } = await applicationService.getMyApplications(prof.id, { pageSize: 5 });
+      const { data: apps, count: appCount } = await applicationService.getMyApplications(prof.id, { pageSize: 5 });
       setApplications(apps || []);
+      setApplicationCount(appCount ?? apps?.length ?? 0);
 
       // Load recent posts
       const { data: userPosts } = await supabase
@@ -158,7 +160,7 @@ export default function ProfilePage() {
               <div className="text-[10px] md:text-xs text-on-surface-variant uppercase tracking-wider">Contributions</div>
             </div>
             <div className="text-center min-w-[60px]">
-              <div className="text-lg md:text-xl font-bold text-white">{applications.length}</div>
+              <div className="text-lg md:text-xl font-bold text-white">{applicationCount}</div>
               <div className="text-[10px] md:text-xs text-on-surface-variant uppercase tracking-wider">Applications</div>
             </div>
             <div className="text-center min-w-[60px]">

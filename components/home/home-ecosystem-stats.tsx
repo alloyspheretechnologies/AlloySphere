@@ -14,7 +14,7 @@ export default function HomeEcosystemStats({ stats }: { stats: EcosystemStats })
     { label: "Startups", value: stats.totalStartups, icon: "rocket_launch", gradient: "from-white/10 to-white/5" },
     { label: "Investors", value: stats.totalInvestors, icon: "account_balance", gradient: "from-white/10 to-white/5" },
     { label: "Opportunities", value: stats.totalOpportunities, icon: "work", gradient: "from-white/10 to-white/5" },
-    { label: "Applications", value: stats.applicationsThisWeek, icon: "description", gradient: "from-white/10 to-white/5" },
+    { label: "Applications this week", value: stats.applicationsThisWeek, icon: "description", gradient: "from-white/10 to-white/5" },
   ];
 
   return (

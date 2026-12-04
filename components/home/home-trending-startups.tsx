@@ -44,7 +44,18 @@ export default function HomeTrendingStartups({ startups }: { startups: TrendingS
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold text-white truncate group-hover:text-white/90">{s.name}</div>
               <div className="text-xs text-on-surface-variant">
-                {s.industry} • <span className="capitalize">{s.stage?.replace("_", " ")}</span> • {s.team_size} members
+                {[
+                  s.industry,
+                  s.stage ? <span key="stage" className="capitalize">{s.stage.replace("_", " ")}</span> : null,
+                  s.team_size ? `${s.team_size} members` : null,
+                ]
+                  .filter(Boolean)
+                  .map((part, i) => (
+                    <span key={i}>
+                      {i > 0 && " • "}
+                      {part}
+                    </span>
+                  ))}
               </div>
             </div>
             {idx < 3 && (
