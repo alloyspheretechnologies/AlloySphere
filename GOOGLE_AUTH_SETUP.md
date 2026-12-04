@@ -1,47 +1,51 @@
-# Google Authentication Setup Guide
+# Google Sign-in Setup
 
-AlloySphere uses Google OAuth for seamless authentication. To use this in preview or production environments, you must correctly configure credentials in the Google Cloud Console and link them to Supabase.
+AlloySphere signs users in with Google through Supabase Auth. The flow is:
 
-## 1. Google Cloud Console Setup
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project or select an existing one.
-3. Navigate to **APIs & Services > OAuth consent screen**.
-   - Choose **External** (unless restricting to an internal Google Workspace organization).
-   - Fill in the required fields (App Name: AlloySphere, User support email).
-   - Under **Authorized domains**, add:
-     - `vercel.app` (if deploying on Vercel)
-     - `supabase.co` (if using hosted Supabase)
-     - Your custom domain (e.g., `alloysphere.com`)
-   - Save and Continue.
-4. Navigate to **APIs & Services > Credentials**.
-5. Click **Create Credentials > OAuth client ID**.
-   - **Application type**: Web application
-   - **Name**: AlloySphere Auth
+1. The app calls Supabase, which sends the user to Google.
+2. Google returns the user to Supabase at `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Supabase sends the user to the app at `https://alloysphere.online/auth/callback`, which finishes the session.
 
-## 2. Authorized Origins & Redirect URIs
-This step is critical. You must whitelist the URLs where the OAuth request originates, and where Google is allowed to redirect the user back to (which will be your Supabase instance).
+The Google Client ID and Secret live in Supabase only. They are **not** Vercel environment variables.
 
-### Authorized JavaScript origins
-Add the base URLs where your application runs:
-- `http://localhost:3000` (Local)
-- `https://alloysphere.vercel.app` (Production)
-- `https://*-alloyspheretechnologies.vercel.app` (Wildcard for Preview deployments, if supported, otherwise add specific preview URLs or rely on the Supabase redirect)
+## 1. Google Cloud project
+Use a Google Cloud project owned by a company account, not a personal one. In [Google Cloud Console](https://console.cloud.google.com/), open **Google Auth Platform** (formerly APIs & Services → OAuth consent screen).
 
-### Authorized redirect URIs
-This must point to your **Supabase Project's OAuth callback URL**.
-Format: `https://<your-project-ref>.supabase.co/auth/v1/callback`
+### Branding
+- App name: `AlloySphere`
+- User support email: `support@alloysphere.online`
+- App logo
+- Application home page: `https://alloysphere.online`
+- Privacy policy and Terms of service links on alloysphere.online (required for verification)
+- Authorized domains: `alloysphere.online`, `supabase.co`
 
-1. Go to your Supabase Dashboard -> **Authentication -> Providers -> Google**.
-2. Expand the section to find the exact Callback URL provided by Supabase.
-3. Add this URL to the **Authorized redirect URIs** in Google Cloud Console.
-4. Save your credentials.
+### Audience
+- User type: **External**
+- Publishing status: **In production**. While in Testing, only listed test users can sign in.
 
-## 3. Link Google to Supabase
-1. Copy the **Client ID** and **Client Secret** from Google Cloud Console.
-2. Go back to Supabase -> **Authentication -> Providers -> Google**.
-3. Toggle "Enable Google".
-4. Paste the Client ID and Client Secret.
-5. Save.
+### Data access (scopes)
+Only `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile`. These are non-sensitive and need no security review.
 
-## 4. Final Vercel Check
-Ensure that the `NEXT_PUBLIC_APP_URL` environment variable in Vercel is set to your correct domain (e.g., `https://alloysphere.vercel.app`) so that Supabase knows where to redirect the user *after* the successful OAuth loop.
+## 2. OAuth client
+**Clients → Create client → Web application**, name `AlloySphere Web`.
+
+Authorized JavaScript origins:
+- `https://alloysphere.online`
+- `https://www.alloysphere.online`
+- `http://localhost:3000`
+
+Authorized redirect URIs:
+- `https://<project-ref>.supabase.co/auth/v1/callback`. Copy the exact value from Supabase → Authentication → Sign In / Providers → Google.
+
+## 3. Connect to Supabase
+1. Copy the Client ID and Client Secret.
+2. Supabase → **Authentication → Sign In / Providers → Google** → enable, paste both, save.
+3. Make sure the Site URL and Redirect URLs are set as in `SUPABASE_SETUP.md`.
+
+## 4. Verify branding
+Submit the branding for verification so the Google screen shows the AlloySphere name and logo. It needs the privacy policy live and usually takes a few business days.
+
+Optional: Google's screen says "continue to `<project-ref>.supabase.co`". To show your own domain (for example `auth.alloysphere.online`), add a Supabase custom domain (paid add-on) and change the redirect URI above to match.
+
+## 5. Test
+In a private window on `https://alloysphere.online`: sign in with a new Google account, pick a role, finish onboarding, sign out and sign in again.
