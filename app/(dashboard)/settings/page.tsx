@@ -1,20 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
-import { authService } from "@/lib/services/auth.service";
-import { investorService } from "@/lib/services/investor.service";
 import AvatarUpload from "@/components/settings/avatar-upload";
-import { DocumentUpload } from "@/components/settings/document-upload";
 import { toast } from "@/components/shared/toast";
 import { EmailPreferences } from "@/components/settings/email-preferences";
 
 type SettingsSection = "profile" | "account" | "notifications" | "privacy" | "danger";
 
 export default function SettingsPage() {
-  const router = useRouter();
   const { user, logout, syncSession } = useAuthStore();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -33,12 +28,6 @@ export default function SettingsPage() {
   const [github, setGithub] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [portfolio, setPortfolio] = useState("");
-
-  // Document URLs
-  const [resumeUrl, setResumeUrl] = useState<string | null>(null);
-  const [certificationsUrl, setCertificationsUrl] = useState<string | null>(null);
-  const [investorProfileUrl, setInvestorProfileUrl] = useState<string | null>(null);
-  const [portfolioOverviewUrl, setPortfolioOverviewUrl] = useState<string | null>(null);
 
   // Privacy prefs (explicit opt-in for public talent directory)
   const [profilePublic, setProfilePublic] = useState(false);
@@ -63,19 +52,10 @@ export default function SettingsPage() {
         setGithub(data.github_url || "");
         setLinkedin(data.linkedin_url || "");
         setPortfolio(data.portfolio_url || "");
-        setResumeUrl(data.resume_url || null);
-        setCertificationsUrl(data.certifications_url || null);
         if (typeof (data as any).is_public === "boolean") {
           setProfilePublic((data as any).is_public);
         }
-        
-        if (data.role === 'investor' || data.role === 'admin') {
-          const { data: invData } = await investorService.getInvestorProfile(data.user_id);
-          if (invData) {
-            setInvestorProfileUrl(invData.investor_profile_url || null);
-            setPortfolioOverviewUrl(invData.portfolio_overview_url || null);
-          }
-        }
+
       }
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };

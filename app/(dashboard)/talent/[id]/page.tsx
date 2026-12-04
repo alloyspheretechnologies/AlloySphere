@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { createPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/config";
 import { getPublicTalentById } from "@/lib/seo/public-data";
 import { buildPersonSchema } from "@/lib/seo/jsonld";

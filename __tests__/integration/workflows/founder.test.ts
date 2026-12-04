@@ -1,7 +1,6 @@
 /**
  * Integration Test: Founder Workflow
  */
-import { renderHook, act } from '@testing-library/react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { profileService } from '@/lib/services/profile.service';
 import { startupService } from '@/lib/services/startup.service';

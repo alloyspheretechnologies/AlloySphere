@@ -10,7 +10,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     syncSession();
 
-    const { data: { subscription } } = authService.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = authService.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
         logout();
       } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {

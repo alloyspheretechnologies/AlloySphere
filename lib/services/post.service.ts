@@ -1,6 +1,6 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
-import type { Post, PostInsert, PostType } from '@/lib/types';
+import type { PostType } from '@/lib/types';
 
 export const postService = {
   /**

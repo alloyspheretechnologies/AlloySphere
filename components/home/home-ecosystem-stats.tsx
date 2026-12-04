@@ -1,11 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { profileService } from "@/lib/services/profile.service";
-import { startupService } from "@/lib/services/startup.service";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-
 interface EcosystemStats {
   totalStartups: number;
   totalMembers: number;
