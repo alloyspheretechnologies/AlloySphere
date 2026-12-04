@@ -5,7 +5,7 @@ test.describe('Authentication Flows', () => {
     await page.goto('/login');
     
     // Check if we start on login
-    await expect(page.locator('h2')).toContainText(/Welcome/i);
+    await expect(page.locator('h1')).toContainText(/Welcome/i);
     
     // Check for Google OAuth button
     await expect(page.locator('button', { hasText: /Google/i })).toBeVisible();

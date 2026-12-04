@@ -10,6 +10,12 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
 export const revalidate = 300;
 
+// No pages are built ahead of time; each opportunity page is rendered on its
+// first visit and then served from cache for `revalidate` seconds.
+export async function generateStaticParams() {
+  return [];
+}
+
 interface OpportunityDetailProps {
   params: Promise<{ id: string }>;
 }

@@ -4,8 +4,10 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
+import { toast } from "@/components/shared/toast";
 
 interface InvestorCard {
+  profile_id: string;
   user_id: string;
   name: string;
   avatar_url: string | null;
@@ -34,6 +36,8 @@ const STAGE_LABELS: Record<string, string> = {
   growth: "Growth",
 };
 
+const INVESTORS_PAGE_SIZE = 48;
+
 export default function InvestorsDirectoryPage() {
   const [investors, setInvestors] = useState<InvestorCard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,35 +45,50 @@ export default function InvestorsDirectoryPage() {
   const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
   const [selectedStage, setSelectedStage] = useState<string | null>(null);
 
-  const loadInvestors = async () => {
+  const [loadError, setLoadError] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  // Loads one page of investors. Paging keeps each request small and keeps the
+  // follow-up `.in("user_id", ...)` lookup within URL length limits as the
+  // directory grows.
+  const loadInvestors = async (offset = 0) => {
     try {
+      setLoadError(false);
       const supabase = getSupabaseBrowserClient();
 
-      // Fetch all investor profiles joined with their base profile
-      const { data: profiles } = await supabase
+      const { data: profiles, error: profilesError } = await supabase
         .from("profiles")
-        .select("user_id, name, avatar_url, headline, location, linkedin_url, github_url, portfolio_url")
+        .select("id, user_id, name, avatar_url, headline, location, linkedin_url, github_url, portfolio_url")
         .eq("role", "investor")
-        .order("name", { ascending: true });
+        .order("name", { ascending: true })
+        .order("id", { ascending: true })
+        .range(offset, offset + INVESTORS_PAGE_SIZE - 1);
+
+      if (profilesError) throw profilesError;
+      setHasMore((profiles?.length ?? 0) === INVESTORS_PAGE_SIZE);
 
       if (!profiles || profiles.length === 0) {
-        setInvestors([]);
+        if (offset === 0) setInvestors([]);
         return;
       }
 
-      // Fetch investor_profiles for all investor user_ids
-      const userIds = profiles.map((p) => p.user_id);
-      const { data: investorProfiles } = await supabase
+      // investor_profiles.user_id holds the profile id (profiles.id), not the
+      // auth user id, so join on profiles.id.
+      const profileIds = profiles.map((p) => p.id);
+      const { data: investorProfiles, error: investorError } = await supabase
         .from("investor_profiles")
         .select("user_id, firm_name, investment_thesis, check_size_min, check_size_max, preferred_industries, preferred_stages, portfolio_count, website")
-        .in("user_id", userIds);
+        .in("user_id", profileIds);
+      if (investorError) throw investorError;
 
       const invMap = new Map<string, any>();
       (investorProfiles || []).forEach((ip) => invMap.set(ip.user_id, ip));
 
       const merged: InvestorCard[] = profiles.map((p) => {
-        const inv = invMap.get(p.user_id);
+        const inv = invMap.get(p.id);
         return {
+          profile_id: p.id,
           user_id: p.user_id,
           name: p.name,
           avatar_url: p.avatar_url,
@@ -89,12 +108,20 @@ export default function InvestorsDirectoryPage() {
         };
       });
 
-      setInvestors(merged);
+      setInvestors((prev) => (offset === 0 ? merged : [...prev, ...merged]));
     } catch (e) {
       console.error(e);
+      if (offset === 0) setLoadError(true);
+      else toast.error("Couldn't load more investors. Please try again.");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
+  };
+
+  const loadMore = () => {
+    setLoadingMore(true);
+    loadInvestors(investors.length);
   };
 
   useEffect(() => {
@@ -148,6 +175,21 @@ export default function InvestorsDirectoryPage() {
     return (
       <div className="flex items-center justify-center py-20">
         <div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
+        <p className="text-on-surface-variant">Couldn&apos;t load the investor directory.</p>
+        <button
+          type="button"
+          onClick={() => { setLoading(true); loadInvestors(0); }}
+          className="px-4 py-2 text-sm font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -389,7 +431,7 @@ export default function InvestorsDirectoryPage() {
                     )}
                   </div>
                   <Link
-                    href={`/investor/${inv.user_id}`}
+                    href={`/investor/${inv.profile_id}`}
                     className="px-4 py-1.5 text-xs font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all"
                   >
                     View Profile
@@ -398,6 +440,19 @@ export default function InvestorsDirectoryPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {hasMore && (
+        <div className="flex justify-center mt-8">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="px-5 py-2 text-sm font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all disabled:opacity-50"
+          >
+            {loadingMore ? "Loading..." : "Load more investors"}
+          </button>
         </div>
       )}
     </div>

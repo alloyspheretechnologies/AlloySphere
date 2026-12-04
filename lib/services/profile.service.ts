@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
 import { sanitizeSearchInput } from '@/lib/utils';
 import type { Profile, ProfileUpdate } from '@/lib/types';
 
@@ -158,8 +159,12 @@ export const profileService = {
    * Upload avatar
    */
   async uploadAvatar(userId: string, file: File) {
+    // userId is the auth user id: the avatars bucket only accepts writes in
+    // the folder named after it.
     const supabase = getSupabaseBrowserClient();
-    const ext = file.name.split('.').pop();
+    const problem = checkUpload(file, UPLOAD_RULES.avatar);
+    if (problem) return { url: null, error: new Error(problem) };
+    const ext = safeFileName(file.name).split('.').pop() || 'jpg';
     const path = `${userId}/avatar.${ext}`;
 
     const { data, error } = await supabase.storage
@@ -168,17 +173,23 @@ export const profileService = {
 
     if (error) return { url: null, error };
 
-    const { data: { publicUrl } } = supabase.storage
+    const { data: { publicUrl: baseUrl } } = supabase.storage
       .from('avatars')
       .getPublicUrl(path);
+    // The file name stays the same on every upload, so add a version to the
+    // URL; otherwise browsers and the CDN keep showing the old photo.
+    const publicUrl = `${baseUrl}?v=${Date.now()}`;
 
-    // Update the profile record with the new URL so it persists
-    const { error: updateError } = await supabase
+    // Save the new URL on the profile. Profiles are keyed by `id`, which is
+    // not the auth id, so match on `user_id` (matching on `id` updated nothing).
+    const { data: updated, error: updateError } = await supabase
       .from('profiles')
       .update({ avatar_url: publicUrl })
-      .eq('id', userId);
+      .eq('user_id', userId)
+      .select('id');
 
     if (updateError) return { url: null, error: updateError };
+    if (!updated?.length) return { url: null, error: new Error('Could not save your new photo to your profile.') };
 
     return { url: publicUrl, error: null };
   },

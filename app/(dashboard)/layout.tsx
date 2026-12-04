@@ -11,13 +11,15 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  let user = null;
+  let user: { id: string } | null = null;
   let profile = null;
 
   try {
     const supabase = await createSupabaseServerClient();
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+    // getClaims() checks the session JWT locally when the project uses
+    // asymmetric signing keys, instead of calling Supabase Auth on every render.
+    const { data } = await supabase.auth.getClaims();
+    user = data?.claims?.sub ? { id: data.claims.sub } : null;
 
     if (user) {
       const { data: prof } = await supabase

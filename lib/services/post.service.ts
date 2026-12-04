@@ -1,18 +1,25 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
 import type { Post, PostInsert, PostType } from '@/lib/types';
 
 export const postService = {
   /**
-   * Upload media or documents to Supabase storage.
+   * Upload a feed image (public `post-media` bucket) or document (private
+   * `post-attachments` bucket). `authUserId` is the signed-in user's auth id:
+   * storage policies only allow writes inside that user's own folder.
    */
-  async uploadAttachment(userId: string, file: File, type: 'media' | 'document') {
+  async uploadAttachment(authUserId: string, file: File, type: 'media' | 'document') {
     const supabase = getSupabaseBrowserClient();
-    const bucket = 'documents'; // Reusing documents bucket for all post attachments to avoid creating new unconfigured buckets
-    const path = `posts/${userId}/${Date.now()}_${file.name}`;
+    const rule = type === 'media' ? UPLOAD_RULES.postMedia : UPLOAD_RULES.postAttachment;
+    const problem = checkUpload(file, rule);
+    if (problem) return { data: null, error: new Error(problem) };
 
-    const { data: storageData, error: storageError } = await supabase.storage
+    const bucket = type === 'media' ? 'post-media' : 'post-attachments';
+    const path = `${authUserId}/${Date.now()}-${safeFileName(file.name)}`;
+
+    const { error: storageError } = await supabase.storage
       .from(bucket)
-      .upload(path, file);
+      .upload(path, file, { contentType: file.type, cacheControl: '31536000' });
 
     if (storageError) return { data: null, error: storageError };
 
@@ -21,9 +28,11 @@ export const postService = {
         name: file.name,
         size: file.size,
         type: file.type,
-        url: path, // Storing the storage path. Will generate signed URLs on fetch.
+        bucket,
+        path,
+        url: path, // kept for older readers of this field
       },
-      error: null
+      error: null,
     };
   },
 

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
+import { toast } from "@/components/shared/toast";
 
 const INDUSTRIES = [
   "AI / Machine Learning", "SaaS", "Fintech", "HealthTech", "EdTech",
@@ -57,18 +58,21 @@ export default function FounderWizard() {
     );
   };
 
+  const startupCreatedRef = useRef(false);
+
   const handleComplete = async () => {
     if (!user) return;
     setSaving(true);
 
     try {
       // 1. Update profile
-      await profileService.updateProfile(user.id, {
+      const { error: profileError } = await profileService.updateProfile(user.id, {
         name: name || undefined,
         headline: headline || undefined,
         bio: bio || undefined,
         linkedin_url: linkedin || undefined,
       });
+      if (profileError) throw new Error("We couldn't save your profile.");
 
       // 2. Resolve the correct profile.id for DB operations
       let ownerProfileId = profileId;
@@ -78,12 +82,12 @@ export default function FounderWizard() {
       }
 
       // 3. Create startup
-      if (startupName.trim() && ownerProfileId) {
-        const slug = startupName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        await startupService.createStartup({
+      // Skip if a previous attempt already created it (then failed a later step).
+      if (startupName.trim() && ownerProfileId && !startupCreatedRef.current) {
+        const { error: startupError } = await startupService.createStartup({
           owner_id: ownerProfileId,
           name: startupName,
-          slug,
+          slug: startupName,
           industry,
           stage: stage as any,
           description: description || null,
@@ -93,14 +97,18 @@ export default function FounderWizard() {
           status: "active",
           visibility: "public",
         });
+        if (startupError) throw new Error(`We couldn't create ${startupName.trim()}.`);
+        startupCreatedRef.current = true;
       }
 
-      // 3. Complete onboarding
-      await profileService.completeOnboarding(user.id);
+      // 4. Complete onboarding
+      const { error: onboardingError } = await profileService.completeOnboarding(user.id);
+      if (onboardingError) throw new Error("We couldn't finish setting up your account.");
       await syncSession();
       router.push("/home");
     } catch (e) {
       console.error("Onboarding error:", e);
+      toast.error(`${e instanceof Error ? e.message : "Something went wrong."} Please try again.`);
     } finally {
       setSaving(false);
     }

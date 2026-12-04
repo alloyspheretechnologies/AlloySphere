@@ -64,7 +64,7 @@ export default function CreateStartupPage() {
       if (!data) throw new Error("Startup creation failed — no data returned. This may be a permissions issue.");
       
       // Redirect to the newly created startup dashboard
-      router.push(`/startup/${slug}`);
+      router.push(`/startup/${data.slug}`);
     } catch (e: any) {
       console.error("Startup creation error:", e);
       setError(e?.message || "Failed to create startup. Please try again.");

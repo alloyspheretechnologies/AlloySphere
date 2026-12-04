@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
+import { toast } from "@/components/shared/toast";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const STAGES = [
@@ -63,35 +64,40 @@ export default function InvestorWizard() {
     setSaving(true);
     try {
       // Update profile
-      await profileService.updateProfile(user.id, {
+      const { error: profileError } = await profileService.updateProfile(user.id, {
         name: name || undefined,
         headline: headline || undefined,
         bio: bio || undefined,
       });
+      if (profileError) throw new Error("We couldn't save your profile.");
 
       // Create investor profile
       const { data: profile } = await profileService.getCurrentProfile();
-      if (profile) {
-        const supabase = getSupabaseBrowserClient();
-        const selectedTicket = ticketSize !== null ? TICKET_SIZES[ticketSize] : null;
-        await supabase.from("investor_profiles").upsert({
-          user_id: profile.id,
-          firm_name: firmName || null,
-          investment_thesis: thesis || null,
-          check_size_min: selectedTicket?.min ?? null,
-          check_size_max: selectedTicket?.max ?? null,
-          preferred_stages: selectedStages as any,
-          preferred_industries: selectedIndustries,
-          website: website || null,
-          portfolio_count: 0,
-        });
-      }
+      if (!profile) throw new Error("We couldn't load your profile.");
+      const supabase = getSupabaseBrowserClient();
+      const selectedTicket = ticketSize !== null ? TICKET_SIZES[ticketSize] : null;
+      // investor_profiles.user_id is the profile id and is unique, so
+      // upsert on it: a retry updates the row instead of failing.
+      const { error: investorError } = await supabase.from("investor_profiles").upsert({
+        user_id: profile.id,
+        firm_name: firmName || null,
+        investment_thesis: thesis || null,
+        check_size_min: selectedTicket?.min ?? null,
+        check_size_max: selectedTicket?.max ?? null,
+        preferred_stages: selectedStages as any,
+        preferred_industries: selectedIndustries,
+        website: website || null,
+        portfolio_count: 0,
+      }, { onConflict: "user_id" });
+      if (investorError) throw new Error("We couldn't save your investor details.");
 
-      await profileService.completeOnboarding(user.id);
+      const { error: onboardingError } = await profileService.completeOnboarding(user.id);
+      if (onboardingError) throw new Error("We couldn't finish setting up your account.");
       await syncSession();
       router.push("/home");
     } catch (e) {
       console.error("Onboarding error:", e);
+      toast.error(`${e instanceof Error ? e.message : "Something went wrong."} Please try again.`);
     } finally {
       setSaving(false);
     }
