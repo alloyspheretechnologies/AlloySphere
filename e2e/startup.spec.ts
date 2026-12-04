@@ -7,9 +7,10 @@ test.describe('Startup Workflows', () => {
     await expect(page).toHaveURL(/.*\/login/);
   });
 
-  test('should require authentication to access discover page', async ({ page }) => {
+  test('should keep the public discover page open to signed-out visitors', async ({ page }) => {
+    // /discover is a public SEO page (see lib/supabase/middleware.ts); it must not bounce to login.
     await page.goto('/discover');
-    // Since /discover is protected in middleware.ts, it should redirect to login
-    await expect(page).toHaveURL(/.*\/login/);
+    await expect(page).toHaveURL(/\/discover$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 });

@@ -3,17 +3,17 @@ import {
   type Speaker,
 } from "@/components/ui/scroll-portrait-wall";
 
-// 5 avatars from Unsplash, cycled across the speakers.
+// Illustrative network members (not real endorsements); 5 Unsplash photos, cycled.
 const speakers: Speaker[] = [
-  { name: "Naomi Adeyemi", role: "Keynote · Design Systems" },
-  { name: "Hugo Marchetti", role: "Principal Engineer, Vercel" },
-  { name: "Priya Nair", role: "Head of AI, Loomstack" },
+  { name: "Naomi Adeyemi", role: "Founder · Climate tech" },
+  { name: "Hugo Marchetti", role: "Principal Engineer" },
+  { name: "Priya Nair", role: "Head of AI" },
   { name: "Sebastian Cole", role: "Creative Director" },
-  { name: "Mei-Ling Zhao", role: "Staff Designer, Linear" },
-  { name: "Idris Calloway", role: "Founder, Northwind" },
-  { name: "Clara Boström", role: "VP Product, Figma" },
+  { name: "Mei-Ling Zhao", role: "Staff Designer" },
+  { name: "Idris Calloway", role: "Founder · Fintech" },
+  { name: "Clara Boström", role: "Angel Investor" },
   { name: "Rafael Ortega", role: "Motion Lead" },
-  { name: "Hannah Whitfield", role: "DX Engineer, Stripe" },
+  { name: "Hannah Whitfield", role: "Developer Experience Engineer" },
 ].map((s, i) => ({
   ...s,
   src: `https://images.unsplash.com/photo-${[
@@ -30,7 +30,7 @@ export default function ScrollPortraitWallDemo() {
     <ScrollPortraitWall
       title="AlloySphere"
       hint="scroll to explore the network"
-      date="March 25, 2026"
+      date={null}
       speakers={speakers}
       showCaptions={false}
     />

@@ -167,12 +167,12 @@ export default function HomePage() {
     }
 
     if (role === "talent") {
-      const { data: apps } = await applicationService.getMyApplications(prof.id, { pageSize: 50 });
+      const { data: apps, count: myAppCount } = await applicationService.getMyApplications(prof.id, { pageSize: 50 });
       const { data: opps } = await opportunityService.listOpportunities({ pageSize: 3 });
       const taskCount = 0; // Tasks feature removed
 
       setTalentData({
-        totalApplications: apps?.length || 0,
+        totalApplications: myAppCount || apps?.length || 0,
         acceptedApplications: (apps || []).filter((a: any) => a.status === "accepted").length,
         pendingApplications: (apps || []).filter((a: any) => a.status === "applied" || a.status === "reviewing").length,
         contributions: taskCount || 0,
