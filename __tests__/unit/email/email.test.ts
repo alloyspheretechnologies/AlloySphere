@@ -20,6 +20,7 @@ describe('planNotificationEmail', () => {
     expect(a.dedupeKey).toBe(b.dedupeKey);
     expect(a.dedupeKey).not.toBe(c.dedupeKey);
     expect(a.quote).toBe('hi');
+    expect(a.ctaPath).toBe('/messages');
     expect(a.category).toBe('messages');
   });
 
@@ -48,7 +49,8 @@ describe('planNotificationEmail', () => {
 describe('resolveCtaPath', () => {
   it('keeps links to existing pages and replaces the rest', () => {
     expect(resolveCtaPath('/pitch-requests?id=1', '/home')).toBe('/pitch-requests?id=1');
-    expect(resolveCtaPath('/messages/abc', '/home')).toBe('/home');
+    expect(resolveCtaPath('/messages/abc', '/home')).toBe('/messages/abc');
+    expect(resolveCtaPath('/network', '/home')).toBe('/home');
     expect(resolveCtaPath('https://evil.example', '/home')).toBe('/home');
     expect(resolveCtaPath('//evil.example', '/home')).toBe('/home');
     expect(resolveCtaPath(undefined, '/jobs')).toBe('/jobs');

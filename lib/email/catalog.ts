@@ -66,12 +66,12 @@ const t = (n: NotificationRecord) => singleLine(n.title, 140);
 
 /**
  * First path segments that exist as pages today. A notification link outside
- * this list (for example /messages or /network, which have no page yet) falls
- * back to the type's default so emails never lead to a 404. Add a segment here
+ * this list (for example /network, which has no page) falls back to the
+ * type's default so emails never lead to a 404. Add a segment here
  * when its page ships.
  */
 export const KNOWN_ROUTE_SEGMENTS = [
-  'home', 'dashboard', 'discover', 'feed', 'jobs', 'opportunities', 'applications',
+  'home', 'dashboard', 'messages', 'discover', 'feed', 'jobs', 'opportunities', 'applications',
   'investments', 'pitch-requests', 'startup', 'investor', 'talent', 'profile',
   'workspace', 'settings', 'insights', 'about', 'contact',
 ] as const;
@@ -96,7 +96,7 @@ const RULES: Record<string, TypeRule> = {
     category: 'messages',
     subject: (n) => singleLine(n.title, 140) || 'You have a new message',
     ctaLabel: 'Reply on AlloySphere',
-    defaultPath: '/home',
+    defaultPath: '/messages',
     eventKey: ['conversation_id'],
     // One email per conversation per 15 minutes, so a burst of chat is one email.
     throttle: '15m',
@@ -141,7 +141,7 @@ const RULES: Record<string, TypeRule> = {
     category: 'pitch_requests',
     subject: t,
     ctaLabel: 'View pitch request',
-    defaultPath: '/investments',
+    defaultPath: '/pitch-requests',
     eventKey: ['pitch_request_id', 'status'],
     throttle: 'none',
   },

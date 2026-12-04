@@ -92,6 +92,7 @@ extension the first time):
   send releases its key so a retry can go through.
 - To add a new email: add the notification type to the enum, create the
   notification in a trigger or service, and add a rule in `lib/email/catalog.ts`.
-- `/messages` and `/network` have no page yet, so message and connection emails
-  link to `/home`. When those pages ship, add them to `KNOWN_ROUTE_SEGMENTS` in
-  `lib/email/catalog.ts`.
+- Emails only link to pages listed in `KNOWN_ROUTE_SEGMENTS` in
+  `lib/email/catalog.ts`; anything else falls back to the type's default page.
+  Add a segment there when a new page ships. Message emails link to
+  `/messages/<conversation>`, which needs the inbox from PR #10.
