@@ -112,10 +112,10 @@ export default async function OpportunityDetailPage({
           </div>
 
           <Link
-            href="/login"
+            href={`/jobs?apply=${opp.id}`}
             className="px-6 py-2.5 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors text-center shrink-0"
           >
-            Sign In to Apply
+            Apply for this role
           </Link>
         </header>
 

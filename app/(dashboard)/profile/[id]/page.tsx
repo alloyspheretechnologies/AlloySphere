@@ -6,7 +6,6 @@ import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
-import { toast } from "@/components/shared/toast";
 
 export default function PublicProfilePage() {
   const params = useParams();
@@ -16,8 +15,6 @@ export default function PublicProfilePage() {
   
   const [followers, setFollowers] = useState(0);
   const [following, setFollowing] = useState(0);
-  const [isConnected, setIsConnected] = useState(false);
-  const [connectLoading, setConnectLoading] = useState(false);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
   const router = useRouter();
 
@@ -35,16 +32,9 @@ export default function PublicProfilePage() {
       setFollowers(fCount || 0);
       setFollowing(flCount || 0);
 
-      // Check if current user has a connection request with this profile
       const { data: myProf } = await profileService.getCurrentProfile();
       if (myProf) {
         setMyProfileId(myProf.id);
-        const { data: existing } = await supabase
-          .from('connection_requests')
-          .select('id')
-          .or(`and(from_user_id.eq.${myProf.id},to_user_id.eq.${id}),and(from_user_id.eq.${id},to_user_id.eq.${myProf.id})`)
-          .maybeSingle();
-        if (existing) setIsConnected(true);
       }
     } catch (e) {
       console.error(e);
@@ -93,67 +83,17 @@ export default function PublicProfilePage() {
             <p className="text-on-surface-variant mt-1">{profile.headline || 'No headline provided'}</p>
           </div>
           
+          {myProfileId && myProfileId !== id && (
           <div className="flex gap-3 mt-4 md:mt-0">
             <button
-              disabled={connectLoading || isConnected}
-              onClick={async () => {
-                if (!myProfileId || isConnected) return;
-                setConnectLoading(true);
-                try {
-                  const supabase = getSupabaseBrowserClient();
-                  const { error } = await supabase.from('connection_requests').insert({
-                    from_user_id: myProfileId,
-                    to_user_id: id,
-                    status: 'pending',
-                  });
-                  if (error) {
-                    toast.error("Unable to send connection request.");
-                  } else {
-                    setIsConnected(true);
-                    toast.success("Connection request sent.");
-                  }
-                } catch (e) {
-                  console.error(e);
-                  toast.error("Failed to send connection request.");
-                } finally { setConnectLoading(false); }
-              }}
-              className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
-                isConnected ? 'bg-white/10 text-white/70 cursor-default' : 'bg-white text-black hover:bg-white/90'
-              }`}>
-              <span className="material-symbols-outlined text-[18px]">{isConnected ? 'check' : 'person_add'}</span>
-              {isConnected ? 'Connected' : connectLoading ? 'Sending...' : 'Connect'}
-            </button>
-            <button
-              onClick={async () => {
-                if (!myProfileId) return;
-                const supabase = getSupabaseBrowserClient();
-                // Check for existing conversation
-                const { data: existing } = await supabase.rpc('find_or_create_dm', {
-                  p_user_a: myProfileId,
-                  p_user_b: id,
-                });
-                if (existing) {
-                  router.push(`/messages/${existing}`);
-                } else {
-                  // Fallback: create conversation
-                  const { data: conv } = await supabase
-                    .from('conversations')
-                    .insert({ created_by: myProfileId, type: 'direct' })
-                    .select('id')
-                    .single();
-                  if (conv) {
-                    await supabase.from('conversation_participants').insert([
-                      { conversation_id: conv.id, user_id: myProfileId },
-                      { conversation_id: conv.id, user_id: id },
-                    ]);
-                    router.push(`/messages/${conv.id}`);
-                  }
-                }
-              }}
-              className="px-4 py-2 bg-white/5 text-white rounded-xl text-sm font-semibold border border-white/10 hover:bg-white/10 transition-colors">
+              type="button"
+              onClick={() => router.push(`/messages?to=${id}`)}
+              className="px-5 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors flex items-center gap-2">
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
               Message
             </button>
           </div>
+          )}
         </div>
       </div>
 

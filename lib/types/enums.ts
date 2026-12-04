@@ -32,6 +32,7 @@ export type NotificationType =
   | 'application_received'
   | 'application_accepted'
   | 'application_rejected'
+  | 'application_updated'
   | 'mention'
   | 'comment'
   | 'message'

@@ -6,28 +6,11 @@ import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-const STAGES = [
-  { value: "idea", label: "Idea" },
-  { value: "mvp", label: "MVP" },
-  { value: "seed", label: "Pre-Seed / Seed" },
-  { value: "series_a", label: "Series A" },
-  { value: "series_b", label: "Series B" },
-  { value: "growth", label: "Growth / Late Stage" },
-];
-
-const INDUSTRY_OPTIONS = [
-  "AI / Machine Learning", "SaaS", "Fintech", "HealthTech", "EdTech",
-  "E-Commerce", "CleanTech", "Web3 / Blockchain", "Developer Tools",
-  "Social / Community", "Marketplace", "Enterprise", "Gaming", "IoT",
-];
-
-const TICKET_SIZES = [
-  { label: "$10K – $50K", min: 10000, max: 50000 },
-  { label: "$50K – $250K", min: 50000, max: 250000 },
-  { label: "$250K – $1M", min: 250000, max: 1000000 },
-  { label: "$1M – $5M", min: 1000000, max: 5000000 },
-  { label: "$5M+", min: 5000000, max: 50000000 },
-];
+import {
+  INVESTOR_STAGES as STAGES,
+  INVESTOR_INDUSTRIES as INDUSTRY_OPTIONS,
+  INVESTOR_TICKET_SIZES as TICKET_SIZES,
+} from "@/lib/investor-options";
 
 export default function InvestorWizard() {
   const [step, setStep] = useState(1);
@@ -84,7 +67,7 @@ export default function InvestorWizard() {
           preferred_industries: selectedIndustries,
           website: website || null,
           portfolio_count: 0,
-        });
+        }, { onConflict: "user_id" });
       }
 
       await profileService.completeOnboarding(user.id);

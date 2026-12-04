@@ -371,7 +371,17 @@ export function StartupProfileClient({
                       ? "Declined"
                       : "Pitch Requested"}
                   </span>
-                ) : (
+                ) : null)}
+              {profile?.role === "investor" && pitchRequested && (
+                <Link
+                  href={pitchStatus === "accepted" ? `/messages?to=${startup?.owner_id}` : "/pitch-requests"}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-white border border-white/10 hover:bg-white/10 transition-all"
+                >
+                  {pitchStatus === "accepted" ? "Message founder" : "View request"}
+                </Link>
+              )}
+              {profile?.role === "investor" &&
+                (pitchRequested ? null : (
                   <button
                     onClick={() => setShowPitchModal(true)}
                     className="px-5 py-2 bg-emerald-500 text-black rounded-xl text-sm font-semibold hover:bg-emerald-400 transition-all flex items-center gap-2"
@@ -803,6 +813,8 @@ export function StartupProfileClient({
                       setPitchRequested(true);
                       setPitchStatus("pending");
                       toast.info("You already sent a pitch request to this startup.");
+                    } else if (error.code === "LIMIT_EXCEEDED") {
+                      toast.error(error.message);
                     } else {
                       console.error(error);
                       toast.error("Failed to send pitch request. Please try again.");

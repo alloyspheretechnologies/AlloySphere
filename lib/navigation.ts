@@ -1,0 +1,74 @@
+/**
+ * Signed-in app navigation, per role. Shared by the desktop side nav and the
+ * mobile drawer so the two never drift apart.
+ */
+export interface NavItem {
+  icon: string;
+  label: string;
+  href: string;
+}
+
+export interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+const HOME: NavItem = { icon: "home", label: "Home", href: "/home" };
+const DISCOVER: NavItem = { icon: "explore", label: "Discover Startups", href: "/discover" };
+const MESSAGES: NavItem = { icon: "chat", label: "Messages", href: "/messages" };
+const PITCHES: NavItem = { icon: "handshake", label: "Pitch Requests", href: "/pitch-requests" };
+const WORKSPACE: NavItem = { icon: "grid_view", label: "Workspace", href: "/workspace" };
+const COMMUNITY: NavItem = { icon: "dynamic_feed", label: "Community", href: "/feed" };
+const INVESTORS: NavItem = { icon: "account_balance_wallet", label: "Investors", href: "/investments" };
+
+export function getNavSections(role: string | null | undefined): NavSection[] {
+  if (role === "founder") {
+    return [
+      {
+        title: "Core",
+        items: [
+          HOME,
+          { icon: "rocket_launch", label: "My Startup", href: "/startup" },
+          WORKSPACE,
+          { icon: "work", label: "Hiring", href: "/workspace/recruitment" },
+          PITCHES,
+          MESSAGES,
+        ],
+      },
+      { title: "Network", items: [INVESTORS, DISCOVER, COMMUNITY] },
+    ];
+  }
+
+  if (role === "investor") {
+    return [
+      {
+        title: "Core",
+        items: [HOME, { ...DISCOVER, label: "Deal Flow" }, PITCHES, MESSAGES],
+      },
+      { title: "Network", items: [{ ...INVESTORS, label: "Investor Network" }, COMMUNITY] },
+    ];
+  }
+
+  // talent (and any profile without a role yet)
+  return [
+    {
+      title: "Core",
+      items: [
+        HOME,
+        { icon: "work", label: "Opportunities", href: "/jobs" },
+        { icon: "description", label: "My Applications", href: "/applications" },
+        { ...WORKSPACE, label: "My Team" },
+        MESSAGES,
+      ],
+    },
+    { title: "Network", items: [DISCOVER, COMMUNITY] },
+  ];
+}
+
+/** Exact-match routes; everything else is active for its sub-pages too. */
+const EXACT = new Set(["/home", "/workspace"]);
+
+export function isNavItemActive(pathname: string, href: string): boolean {
+  if (EXACT.has(href)) return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

@@ -57,8 +57,11 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
           <Link href="/workspace" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
             Open Workspace
           </Link>
-          <Link href="/applications" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
-            View Applications
+          <Link href="/workspace/recruitment" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
+            Review Applicants
+          </Link>
+          <Link href="/pitch-requests" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
+            Pitch Requests
           </Link>
         </div>
       </div>
@@ -95,7 +98,7 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
             <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-3 font-semibold">Recommended for You</div>
             <div className="space-y-2">
               {talentData.recommendedOpportunities.slice(0, 3).map((opp: any) => (
-                <Link key={opp.id} href="/jobs"
+                <Link key={opp.id} href={`/opportunities/${opp.id}`}
                   className="flex items-center justify-between p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:bg-white/5 transition-colors">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
@@ -158,8 +161,8 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
           <Link href="/discover" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
             Discover Startups
           </Link>
-          <Link href="/investments" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
-            Manage Portfolio
+          <Link href="/pitch-requests" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
+            My Pitch Requests
           </Link>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { startupService } from "../services/startup.service";
 import { workspaceService } from "../services/workspace.service";
+import { workflowService } from "../services/workflow.service";
 import type { Startup, Workspace } from "../types";
 
 interface WorkspaceState {
@@ -28,9 +29,8 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
   loadWorkspace: async (profileId: string) => {
     set({ loading: true, error: null });
     try {
-      // Find the user's first startup (owner or member)
-      const { data: startups } = await startupService.listStartups({ pageSize: 50 });
-      const myStartup = startups?.find((s) => s.owner_id === profileId) || startups?.[0];
+      // The startup the user owns, else one they are an active member of
+      const { startup: myStartup } = await workflowService.getWorkspaceContext(profileId);
 
       if (!myStartup) {
         set({ loading: false, startup: null, workspace: null });

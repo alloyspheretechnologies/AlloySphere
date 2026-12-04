@@ -49,10 +49,18 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
           .from("applications")
           .select("opportunity_id, status")
           .eq("applicant_id", profileRes.data.id);
-        if (apps) {
-          const statusMap = new Map<string, string>();
-          apps.forEach((a: any) => statusMap.set(a.opportunity_id, a.status));
-          setAppliedStatuses(statusMap);
+        const statusMap = new Map<string, string>();
+        (apps || []).forEach((a: any) => statusMap.set(a.opportunity_id, a.status));
+        setAppliedStatuses(statusMap);
+
+        // Deep link from a public role page: /jobs?apply=<opportunity id>
+        const applyId = new URLSearchParams(window.location.search).get("apply");
+        const target = applyId
+          ? (oppsRes.data || initialOpportunities).find((o: any) => o.id === applyId)
+          : null;
+        if (target && !statusMap.has(target.id)) {
+          setApplyOpp(target);
+          setShowApply(true);
         }
       }
     } catch (e) {

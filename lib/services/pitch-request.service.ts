@@ -1,6 +1,8 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { notificationService } from './notification.service';
 import type { PitchRequest, PitchRequestInsert } from '@/lib/types';
+
+/** Maximum unanswered pitch requests an investor can have at once. */
+export const MAX_PENDING_PITCH_REQUESTS = 5;
 
 export const pitchRequestService = {
   /**
@@ -9,18 +11,21 @@ export const pitchRequestService = {
   async createPitchRequest(data: PitchRequestInsert) {
     const supabase = getSupabaseBrowserClient();
     
-    // Check if the investor already has a pending pitch request globally
-    const { data: existing, error: checkError } = await supabase
+    // Keep investors focused: cap how many unanswered requests they can have open.
+    const { count } = await supabase
       .from('pitch_requests')
-      .select('id')
+      .select('id', { count: 'exact', head: true })
       .eq('investor_id', data.investor_id)
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .eq('status', 'pending');
 
-    if (existing) {
-      return { data: null, error: { message: 'You can only have 1 pending pitch request at a time. Please wait for a response before sending another.', code: 'LIMIT_EXCEEDED' } as any };
+    if ((count ?? 0) >= MAX_PENDING_PITCH_REQUESTS) {
+      return {
+        data: null,
+        error: {
+          message: `You have ${MAX_PENDING_PITCH_REQUESTS} pitch requests waiting for a reply. Withdraw one or wait for founders to respond before sending another.`,
+          code: 'LIMIT_EXCEEDED',
+        } as any,
+      };
     }
 
     const { data: request, error } = await supabase
@@ -104,24 +109,10 @@ export const pitchRequestService = {
         responded_at: new Date().toISOString(),
       })
       .eq('id', requestId)
-      .select('*, investor:profiles!pitch_requests_investor_id_fkey(id, name), startup:startups!pitch_requests_startup_id_fkey(id, name)')
+      .select('*')
       .single();
 
-    // Notify the investor about the response
-    if (data && !error) {
-      await notificationService.createNotification({
-        user_id: data.investor_id,
-        type: 'pitch_request_responded',
-        title: `${(data as any).startup?.name} ${status} your pitch request`,
-        body: response || `Your pitch request has been ${status}.`,
-        metadata: {
-          pitch_request_id: requestId,
-          startup_id: data.startup_id,
-          status,
-        },
-        link: '/investments',
-      });
-    }
+    // The investor is notified by the database (trigger notify_pitch_response).
 
     return { data: data as PitchRequest | null, error };
   },
