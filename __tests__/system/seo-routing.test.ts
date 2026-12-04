@@ -53,7 +53,7 @@ import { updateSession as middleware } from '@/lib/supabase/middleware';
 jest.mock('@supabase/ssr', () => ({
   createServerClient: jest.fn().mockImplementation(() => ({
     auth: {
-      getUser: jest.fn().mockResolvedValue({ data: { user: null }, error: null }),
+      getClaims: jest.fn().mockResolvedValue({ data: null, error: null }),
     },
   })),
 }));

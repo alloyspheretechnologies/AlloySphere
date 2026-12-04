@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
+import { toast } from "@/components/shared/toast";
 
 const SKILL_OPTIONS = [
   "React", "TypeScript", "Next.js", "Node.js", "Python", "Go", "Rust",
@@ -58,7 +59,7 @@ export default function TalentWizard() {
     if (!user) return;
     setSaving(true);
     try {
-      await profileService.updateProfile(user.id, {
+      const { error: profileError } = await profileService.updateProfile(user.id, {
         name: name || undefined,
         headline: headline || undefined,
         bio: bio || undefined,
@@ -67,11 +68,14 @@ export default function TalentWizard() {
         portfolio_url: portfolioUrl || undefined,
         github_url: githubUrl || undefined,
       });
-      await profileService.completeOnboarding(user.id);
+      if (profileError) throw new Error("We couldn't save your profile.");
+      const { error: onboardingError } = await profileService.completeOnboarding(user.id);
+      if (onboardingError) throw new Error("We couldn't finish setting up your account.");
       await syncSession();
       router.push("/home");
     } catch (e) {
       console.error("Onboarding error:", e);
+      toast.error(`${e instanceof Error ? e.message : "Something went wrong."} Please try again.`);
     } finally {
       setSaving(false);
     }

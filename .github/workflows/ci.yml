@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # Pinned: Playwright 1.60 has no browser build for ubuntu-26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Dummy values: the build and the smoke tests must work without a real
+      # database, which also proves pages degrade gracefully when it is down.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy-key
+      NEXT_PUBLIC_SITE_URL: https://alloysphere.online
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npx jest --ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke tests against the production build
+        run: |
+          npx next start -p 3000 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/robots.txt > /dev/null && break; sleep 1; done
+          npx playwright test e2e/smoke.spec.ts e2e/auth.spec.ts --reporter=line --trace off

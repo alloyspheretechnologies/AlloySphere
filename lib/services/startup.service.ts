@@ -3,19 +3,47 @@ import { sanitizeSearchInput } from '@/lib/utils';
 import { safeQuery } from '@/lib/utils/safe-query';
 import type { Startup, StartupInsert, StartupUpdate, StartupMember, StartupDashboardView } from '@/lib/types';
 
+/** URL-safe slug from a startup name; never empty. */
+export function toSlug(input: string): string {
+  const slug = (input || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .replace(/-+$/g, '');
+  return slug || `startup-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export const startupService = {
   /**
    * Create a new startup
    */
   async createStartup(data: StartupInsert) {
     const supabase = getSupabaseBrowserClient();
-    const { data: startup, error } = await supabase
-      .from('startups')
-      .insert(data)
-      .select()
-      .single();
+    // Slugs are unique. Two founders can pick the same name, and names in
+    // non-Latin scripts produce an empty slug, so normalise it and add a short
+    // suffix when the slug is already taken instead of failing.
+    const baseSlug = toSlug(data.slug || data.name);
+    let slug = baseSlug;
+    let lastError = null;
 
-    return { data: startup as Startup | null, error };
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const { data: startup, error } = await supabase
+        .from('startups')
+        .insert({ ...data, slug })
+        .select()
+        .single();
+
+      if (!error) return { data: startup as Startup | null, error: null };
+      lastError = error;
+      const slugTaken = error.code === '23505' && /slug/i.test(`${error.message} ${error.details ?? ''}`);
+      if (!slugTaken) break;
+      slug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    return { data: null, error: lastError };
   },
 
   /**
@@ -91,7 +119,9 @@ export const startupService = {
 
     let query = supabase
       .from('startups')
-      .select('*', { count: 'exact' });
+      // 'estimated' is exact for small result sets and switches to the query
+      // planner's estimate for large ones, so paging stays fast at scale.
+      .select('*', { count: 'estimated' });
 
     if (options?.industry) query = query.eq('industry', options.industry);
     if (options?.stage) query = query.eq('stage', options.stage);

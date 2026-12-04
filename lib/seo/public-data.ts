@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 
 export interface PublicStartup {
@@ -104,51 +105,45 @@ function getPublicReadClient() {
 const PUBLIC_STARTUP_COLUMNS =
   "id, name, slug, industry, stage, description, website, logo_url, cover_image, team_size, visibility, status, created_at, updated_at";
 
-export const getPublicStartups = cache(
+const loadPublicStartups = (
   async (limit = 50): Promise<PublicStartup[]> => {
     const supabase = getPublicReadClient();
     if (!supabase) return [];
 
-    try {
-      const { data, error } = await supabase
-        .from("startups")
-        .select(PUBLIC_STARTUP_COLUMNS)
-        .eq("visibility", "public")
-        .eq("status", "active")
-        .order("created_at", { ascending: false })
-        .limit(limit);
+    const { data, error } = await supabase
+      .from("startups")
+      .select(PUBLIC_STARTUP_COLUMNS)
+      .eq("visibility", "public")
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
-      if (error || !data) return [];
-      return data as PublicStartup[];
-    } catch {
-      return [];
-    }
+    if (error) throw new Error(`Public data query failed: ${error.message}`);
+    if (!data) return [];
+    return data as PublicStartup[];
   }
 );
 
-export const getPublicStartupBySlug = cache(
+const loadPublicStartupBySlug = (
   async (slug: string): Promise<PublicStartup | null> => {
     const supabase = getPublicReadClient();
     if (!supabase || !slug) return null;
 
-    try {
-      const { data, error } = await supabase
-        .from("startups")
-        .select(PUBLIC_STARTUP_COLUMNS)
-        .eq("slug", slug)
-        .eq("visibility", "public")
-        .eq("status", "active")
-        .maybeSingle();
+    const { data, error } = await supabase
+      .from("startups")
+      .select(PUBLIC_STARTUP_COLUMNS)
+      .eq("slug", slug)
+      .eq("visibility", "public")
+      .eq("status", "active")
+      .maybeSingle();
 
-      if (error || !data) return null;
-      return data as PublicStartup;
-    } catch {
-      return null;
-    }
+    if (error) throw new Error(`Public data query failed: ${error.message}`);
+    if (!data) return null;
+    return data as PublicStartup;
   }
 );
 
-export const getPublicStartupDetails = cache(async (startupId: string) => {
+const loadPublicStartupDetails = (async (startupId: string) => {
   const supabase = getPublicReadClient();
   if (!supabase) {
     return {
@@ -161,130 +156,73 @@ export const getPublicStartupDetails = cache(async (startupId: string) => {
     };
   }
 
-  try {
-    const [oppsRes, updatesRes, likesRes, followersRes, rankRes] =
-      await Promise.all([
-        supabase
-          .from("opportunities")
-          .select(
-            "id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at"
-          )
-          .eq("startup_id", startupId)
-          .eq("status", "open")
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("startup_updates")
-          .select("id, startup_id, title, content, update_type, created_at")
-          .eq("startup_id", startupId)
-          .order("created_at", { ascending: false })
-          .limit(20),
-        supabase
-          .from("startup_likes")
-          .select("id", { count: "exact", head: true })
-          .eq("startup_id", startupId),
-        supabase
-          .from("startup_followers")
-          .select("id", { count: "exact", head: true })
-          .eq("startup_id", startupId),
-        supabase
-          .from("startup_rankings")
-          .select("score")
-          .eq("startup_id", startupId)
-          .maybeSingle(),
-      ]);
+  const [oppsRes, updatesRes, likesRes, followersRes, rankRes] =
+    await Promise.all([
+      supabase
+        .from("opportunities")
+        .select(
+          "id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at"
+        )
+        .eq("startup_id", startupId)
+        .eq("status", "open")
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("startup_updates")
+        .select("id, startup_id, title, content, update_type, created_at")
+        .eq("startup_id", startupId)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      supabase
+        .from("startup_likes")
+        .select("id", { count: "exact", head: true })
+        .eq("startup_id", startupId),
+      supabase
+        .from("startup_followers")
+        .select("id", { count: "exact", head: true })
+        .eq("startup_id", startupId),
+      supabase
+        .from("startup_rankings")
+        .select("score")
+        .eq("startup_id", startupId)
+        .maybeSingle(),
+    ]);
 
-    return {
-      opportunities: (oppsRes.data ?? []) as unknown as PublicOpportunity[],
-      updates: (updatesRes.data ?? []) as PublicStartupUpdate[],
-      members: [] as PublicStartupMember[],
-      likesCount: likesRes.count ?? 0,
-      followersCount: followersRes.count ?? 0,
-      rankScore: Number(rankRes.data?.score ?? 0),
-    };
-  } catch {
-    return {
-      opportunities: [] as PublicOpportunity[],
-      updates: [] as PublicStartupUpdate[],
-      members: [] as PublicStartupMember[],
-      likesCount: 0,
-      followersCount: 0,
-      rankScore: 0,
-    };
-  }
+  const failed = [oppsRes, updatesRes, likesRes, followersRes, rankRes].find((r) => r.error);
+  if (failed?.error) throw new Error(`Public data query failed: ${failed.error.message}`);
+
+  return {
+    opportunities: (oppsRes.data ?? []) as unknown as PublicOpportunity[],
+    updates: (updatesRes.data ?? []) as PublicStartupUpdate[],
+    members: [] as PublicStartupMember[],
+    likesCount: likesRes.count ?? 0,
+    followersCount: followersRes.count ?? 0,
+    rankScore: Number(rankRes.data?.score ?? 0),
+  };
 });
 
-export const getPublicOpportunities = cache(
+const loadPublicOpportunities = (
   async (limit = 100): Promise<PublicOpportunity[]> => {
     const supabase = getPublicReadClient();
     if (!supabase) return [];
 
-    try {
-      const { data, error } = await supabase
-        .from("opportunities")
-        .select(
-          `
-          id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
-          startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
+    const { data, error } = await supabase
+      .from("opportunities")
+      .select(
         `
-        )
-        .eq("status", "open")
-        .eq("startup.visibility", "public")
-        .eq("startup.status", "active")
-        .order("created_at", { ascending: false })
-        .limit(limit);
+        id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
+        startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
+      `
+      )
+      .eq("status", "open")
+      .eq("startup.visibility", "public")
+      .eq("startup.status", "active")
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
-      if (error || !data) return [];
+    if (error) throw new Error(`Public data query failed: ${error.message}`);
+    if (!data) return [];
 
-      return data.map((row) => {
-        const s = Array.isArray(row.startup) ? row.startup[0] : row.startup;
-        return {
-          id: row.id,
-          startup_id: row.startup_id,
-          title: row.title,
-          description: row.description,
-          required_skills: row.required_skills ?? [],
-          commitment: row.commitment,
-          location: row.location ?? "Remote",
-          experience_level: row.experience_level,
-          equity_range: row.equity_range,
-          status: row.status,
-          created_at: row.created_at,
-          updated_at: row.updated_at,
-          startup_name: s?.name ?? "Startup",
-          startup_slug: s?.slug ?? "",
-          startup_logo: s?.logo_url ?? null,
-          startup_industry: s?.industry ?? null,
-          startup_stage: s?.stage ?? null,
-        };
-      });
-    } catch {
-      return [];
-    }
-  }
-);
-
-export const getPublicOpportunityById = cache(
-  async (id: string): Promise<PublicOpportunity | null> => {
-    const supabase = getPublicReadClient();
-    if (!supabase || !id) return null;
-
-    try {
-      const { data, error } = await supabase
-        .from("opportunities")
-        .select(
-          `
-          id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
-          startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
-        `
-        )
-        .eq("id", id)
-        .eq("status", "open")
-        .eq("startup.visibility", "public")
-        .eq("startup.status", "active")
-        .maybeSingle();
-
-      if (error || !data) return null;
-      const row = data;
+    return data.map((row) => {
       const s = Array.isArray(row.startup) ? row.startup[0] : row.startup;
       return {
         id: row.id,
@@ -305,9 +243,52 @@ export const getPublicOpportunityById = cache(
         startup_industry: s?.industry ?? null,
         startup_stage: s?.stage ?? null,
       };
-    } catch {
-      return null;
-    }
+    });
+  }
+);
+
+const loadPublicOpportunityById = (
+  async (id: string): Promise<PublicOpportunity | null> => {
+    const supabase = getPublicReadClient();
+    if (!supabase || !id) return null;
+
+    const { data, error } = await supabase
+      .from("opportunities")
+      .select(
+        `
+        id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
+        startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
+      `
+      )
+      .eq("id", id)
+      .eq("status", "open")
+      .eq("startup.visibility", "public")
+      .eq("startup.status", "active")
+      .maybeSingle();
+
+    if (error) throw new Error(`Public data query failed: ${error.message}`);
+    if (!data) return null;
+    const row = data;
+    const s = Array.isArray(row.startup) ? row.startup[0] : row.startup;
+    return {
+      id: row.id,
+      startup_id: row.startup_id,
+      title: row.title,
+      description: row.description,
+      required_skills: row.required_skills ?? [],
+      commitment: row.commitment,
+      location: row.location ?? "Remote",
+      experience_level: row.experience_level,
+      equity_range: row.equity_range,
+      status: row.status,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      startup_name: s?.name ?? "Startup",
+      startup_slug: s?.slug ?? "",
+      startup_logo: s?.logo_url ?? null,
+      startup_industry: s?.industry ?? null,
+      startup_stage: s?.stage ?? null,
+    };
   }
 );
 
@@ -315,52 +296,95 @@ export const getPublicOpportunityById = cache(
  * Fetches publicly opted-in talent profiles ONLY.
  * Fail-closed: if `is_public` column is not present or not explicitly true, returns empty.
  */
-export const getPublicOptInTalents = cache(
+const loadPublicOptInTalents = (
   async (limit = 200): Promise<PublicTalentProfile[]> => {
     const supabase = getPublicReadClient();
     if (!supabase) return [];
 
-    try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(
-          "id, name, username, bio, headline, avatar_url, location, skills, portfolio_url, linkedin_url, github_url, role, updated_at"
-        )
-        .eq("role", "talent")
-        .eq("onboarding_complete", true)
-        .eq("is_public", true)
-        .order("updated_at", { ascending: false })
-        .limit(limit);
+    const { data, error } = await supabase
+      .from("profiles")
+      .select(
+        "id, name, username, bio, headline, avatar_url, location, skills, portfolio_url, linkedin_url, github_url, role, updated_at"
+      )
+      .eq("role", "talent")
+      .eq("onboarding_complete", true)
+      .eq("is_public", true)
+      .order("updated_at", { ascending: false })
+      .limit(limit);
 
-      if (error || !data) return [];
-      return data as PublicTalentProfile[];
-    } catch {
-      return [];
-    }
+    if (error) throw new Error(`Public data query failed: ${error.message}`);
+    if (!data) return [];
+    return data as PublicTalentProfile[];
   }
 );
 
-export const getPublicTalentById = cache(
+const loadPublicTalentById = (
   async (id: string): Promise<PublicTalentProfile | null> => {
     const supabase = getPublicReadClient();
     if (!supabase || !id) return null;
 
-    try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(
-          "id, name, username, bio, headline, avatar_url, location, skills, portfolio_url, linkedin_url, github_url, role, updated_at"
-        )
-        .eq("id", id)
-        .eq("role", "talent")
-        .eq("onboarding_complete", true)
-        .eq("is_public", true)
-        .maybeSingle();
+    const { data, error } = await supabase
+      .from("profiles")
+      .select(
+        "id, name, username, bio, headline, avatar_url, location, skills, portfolio_url, linkedin_url, github_url, role, updated_at"
+      )
+      .eq("id", id)
+      .eq("role", "talent")
+      .eq("onboarding_complete", true)
+      .eq("is_public", true)
+      .maybeSingle();
 
-      if (error || !data) return null;
-      return data as PublicTalentProfile;
-    } catch {
-      return null;
-    }
+    if (error) throw new Error(`Public data query failed: ${error.message}`);
+    if (!data) return null;
+    return data as PublicTalentProfile;
   }
 );
+
+// ---------------------------------------------------------------------------
+// Shared cache
+//
+// Public pages under the (dashboard) layout read the session cookie, so Next
+// renders them on every request and their `revalidate` setting never caches
+// anything. Caching the data itself means a burst of visitors to a startup or
+// job page costs at most one set of database queries every 5 minutes.
+// Failed queries throw inside the cached function, so an error is never cached:
+// the visitor gets the fallback and the next request tries the database again.
+// ---------------------------------------------------------------------------
+
+const PUBLIC_DATA_TTL_SECONDS = 300;
+
+const EMPTY_STARTUP_DETAILS = {
+  opportunities: [] as PublicOpportunity[],
+  updates: [] as PublicStartupUpdate[],
+  members: [] as PublicStartupMember[],
+  likesCount: 0,
+  followersCount: 0,
+  rankScore: 0,
+};
+
+function sharedCache<A extends unknown[], R>(
+  key: string,
+  fallback: R,
+  load: (...args: A) => Promise<R>
+): (...args: A) => Promise<R> {
+  const cached = unstable_cache(load, ["public-data", key], {
+    revalidate: PUBLIC_DATA_TTL_SECONDS,
+    tags: ["public-data"],
+  });
+  return async (...args: A) => {
+    try {
+      return await cached(...args);
+    } catch (error) {
+      console.error(`[public-data] ${key} failed`, error);
+      return fallback;
+    }
+  };
+}
+
+export const getPublicStartups = cache(sharedCache("public-startups", [] as PublicStartup[], loadPublicStartups));
+export const getPublicStartupBySlug = cache(sharedCache("public-startup-by-slug", null, loadPublicStartupBySlug));
+export const getPublicStartupDetails = cache(sharedCache("public-startup-details", EMPTY_STARTUP_DETAILS, loadPublicStartupDetails));
+export const getPublicOpportunities = cache(sharedCache("public-opportunities", [] as PublicOpportunity[], loadPublicOpportunities));
+export const getPublicOpportunityById = cache(sharedCache("public-opportunity-by-id", null, loadPublicOpportunityById));
+export const getPublicOptInTalents = cache(sharedCache("public-opt-in-talents", [], loadPublicOptInTalents));
+export const getPublicTalentById = cache(sharedCache("public-talent-by-id", null, loadPublicTalentById));

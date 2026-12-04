@@ -7,6 +7,15 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Modal } from "@/components/shared/modal";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
+import { checkUpload, UPLOAD_RULES, POST_MEDIA_TYPES, POST_ATTACHMENT_TYPES } from "@/lib/uploads";
+
+const FEED_PAGE_SIZE = 20;
+
+/** Public URL for a feed image stored in the `post-media` bucket. */
+function mediaUrl(path: string): string {
+  if (path.startsWith("http")) return path;
+  return getSupabaseBrowserClient().storage.from("post-media").getPublicUrl(path).data.publicUrl;
+}
 
 export default function FeedPage() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -31,27 +40,47 @@ export default function FeedPage() {
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [docFiles, setDocFiles] = useState<File[]>([]);
 
+  const [hasMorePosts, setHasMorePosts] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [likePending, setLikePending] = useState<Set<string>>(new Set());
+
+  // Loads one page of posts plus the current user's likes for just those posts.
+  const fetchPostsPage = async (offset: number, prof: any) => {
+    const supabase = getSupabaseBrowserClient();
+    const { data, error: postsError } = await supabase
+      .from("posts")
+      .select("*, author:profiles!posts_author_id_fkey(*), startup:startups!posts_startup_id_fkey(name, slug)")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + FEED_PAGE_SIZE - 1);
+    if (postsError) throw postsError;
+
+    const page = data || [];
+    let liked: string[] = [];
+    if (prof && page.length > 0) {
+      const { data: likes } = await supabase
+        .from("post_likes")
+        .select("post_id")
+        .eq("user_id", prof.id)
+        .in("post_id", page.map((p) => p.id));
+      liked = (likes || []).map((l) => l.post_id);
+    }
+    return { page, liked };
+  };
+
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
       setProfile(prof);
 
-      const supabase = getSupabaseBrowserClient();
-      
-      // Load Posts
-      const { data } = await supabase
-        .from("posts")
-        .select("*, author:profiles!posts_author_id_fkey(*), startup:startups!posts_startup_id_fkey(name, slug)")
-        .order("created_at", { ascending: false })
-        .limit(50);
-      setPosts(data || []);
-
-      if (prof) {
-        // Fetch liked post ids
-        const { data: likes } = await supabase.from("post_likes").select("post_id").eq("user_id", prof.id);
-        if (likes) {
-          setLikedPostIds(new Set(likes.map(l => l.post_id)));
-        }
+      try {
+        const { page, liked } = await fetchPostsPage(0, prof);
+        setPosts(page);
+        setLikedPostIds(new Set(liked));
+        setHasMorePosts(page.length === FEED_PAGE_SIZE);
+      } catch (e) {
+        console.error(e);
+        toast.error("Couldn't load the feed. Please refresh to try again.");
       }
 
       // Fetch Trending Startups
@@ -62,13 +91,42 @@ export default function FeedPage() {
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
 
+  const loadMorePosts = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const { page, liked } = await fetchPostsPage(posts.length, profile);
+      setPosts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...page.filter((p) => !seen.has(p.id))];
+      });
+      setLikedPostIds((prev) => new Set([...prev, ...liked]));
+      setHasMorePosts(page.length === FEED_PAGE_SIZE);
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't load more posts. Please try again.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   useEffect(() => { loadData(); }, []);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     const files = Array.from(e.target.files);
-    const mFiles = files.filter(f => f.type.startsWith('image/'));
-    const dFiles = files.filter(f => !f.type.startsWith('image/'));
+    e.target.value = "";
+    const mFiles: File[] = [];
+    const dFiles: File[] = [];
+    for (const f of files) {
+      const isImage = f.type.startsWith('image/');
+      const problem = checkUpload(f, isImage ? UPLOAD_RULES.postMedia : UPLOAD_RULES.postAttachment);
+      if (problem) {
+        toast.error(problem);
+        continue;
+      }
+      (isImage ? mFiles : dFiles).push(f);
+    }
     setMediaFiles(prev => [...prev, ...mFiles]);
     setDocFiles(prev => [...prev, ...dFiles]);
   };
@@ -80,19 +138,31 @@ export default function FeedPage() {
       const supabase = getSupabaseBrowserClient();
       const { postService } = await import('@/lib/services/post.service');
       
-      const { data: userStartups } = await supabase.from("startup_members").select("startup_id").eq("user_id", profile.id).eq("role", "owner").maybeSingle();
+      // limit(1): a founder who owns several startups would otherwise make
+      // maybeSingle() fail and the post would silently lose its startup link.
+      const { data: userStartups } = await supabase.from("startup_members").select("startup_id").eq("user_id", profile.id).eq("role", "owner").limit(1).maybeSingle();
 
       const mediaUrls: string[] = [];
       const attachments: any[] = [];
 
+      // Stop if any upload fails, rather than publishing a post that is
+      // silently missing the files the user attached.
       for (const file of mediaFiles) {
-        const { data } = await postService.uploadAttachment(profile.id, file, 'media');
-        if (data) mediaUrls.push(data.url);
+        const { data, error: uploadError } = await postService.uploadAttachment(profile.user_id, file, 'media');
+        if (uploadError || !data) {
+          toast.error(`Couldn't upload "${file.name}". Your post was not published.`);
+          return;
+        }
+        mediaUrls.push(data.url);
       }
 
       for (const file of docFiles) {
-        const { data } = await postService.uploadAttachment(profile.id, file, 'document');
-        if (data) attachments.push(data);
+        const { data, error: uploadError } = await postService.uploadAttachment(profile.user_id, file, 'document');
+        if (uploadError || !data) {
+          toast.error(`Couldn't upload "${file.name}". Your post was not published.`);
+          return;
+        }
+        attachments.push(data);
       }
 
       const { error: postErr } = await postService.createPost({
@@ -131,14 +201,9 @@ export default function FeedPage() {
         return;
       }
       const { data, error } = await supabase.storage
-        .from("documents")
+        .from(doc.bucket || "documents")
         .createSignedUrl(filePath, 60);
       if (error || !data?.signedUrl) {
-        const { data: pub } = supabase.storage.from("documents").getPublicUrl(filePath);
-        if (pub?.publicUrl) {
-          window.open(pub.publicUrl, "_blank", "noopener,noreferrer");
-          return;
-        }
         toast.error("Unable to download attachment.");
         return;
       }
@@ -167,25 +232,32 @@ export default function FeedPage() {
   };
 
   const handleLike = async (postId: string) => {
-    if (!profile) return;
+    // Ignore repeat taps while a like or unlike is still being saved.
+    if (!profile || likePending.has(postId)) return;
     const supabase = getSupabaseBrowserClient();
-    const post = posts.find(p => p.id === postId);
-    if (!post) return;
-
     const isLiked = likedPostIds.has(postId);
+    setLikePending((prev) => new Set(prev).add(postId));
 
-    if (isLiked) {
-      // Unlike
-      const { data: existingLike } = await supabase.from("post_likes").select("id").eq("post_id", postId).eq("user_id", profile.id).maybeSingle();
-      if (existingLike) await supabase.from("post_likes").delete().eq("id", existingLike.id);
-      
-      setLikedPostIds(prev => { const next = new Set(prev); next.delete(postId); return next; });
-      setPosts(posts.map(p => p.id === postId ? { ...p, likes_count: Math.max(0, (p.likes_count || 1) - 1) } : p));
-    } else {
-      // Like
-      await supabase.from("post_likes").insert({ post_id: postId, user_id: profile.id });
-      setLikedPostIds(prev => { const next = new Set(prev); next.add(postId); return next; });
-      setPosts(posts.map(p => p.id === postId ? { ...p, likes_count: (p.likes_count || 0) + 1 } : p));
+    try {
+      if (isLiked) {
+        const { error } = await supabase.from("post_likes").delete().eq("post_id", postId).eq("user_id", profile.id);
+        if (error) throw error;
+        setLikedPostIds(prev => { const next = new Set(prev); next.delete(postId); return next; });
+        setPosts(prev => prev.map(p => p.id === postId ? { ...p, likes_count: Math.max(0, (p.likes_count || 1) - 1) } : p));
+      } else {
+        const { error } = await supabase.from("post_likes").insert({ post_id: postId, user_id: profile.id });
+        // 23505 = already liked (for example from another tab): treat as liked.
+        if (error && error.code !== "23505") throw error;
+        setLikedPostIds(prev => { const next = new Set(prev); next.add(postId); return next; });
+        if (!error) {
+          setPosts(prev => prev.map(p => p.id === postId ? { ...p, likes_count: (p.likes_count || 0) + 1 } : p));
+        }
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't save your like. Please try again.");
+    } finally {
+      setLikePending((prev) => { const next = new Set(prev); next.delete(postId); return next; });
     }
   };
 
@@ -197,7 +269,8 @@ export default function FeedPage() {
     setExpandedComments(postId);
     setComments([]);
     const { postService } = await import('@/lib/services/post.service');
-    const { data } = await postService.getComments(postId);
+    const { data, error } = await postService.getComments(postId);
+    if (error) toast.error("Couldn't load comments.");
     setComments(data || []);
   };
 
@@ -214,10 +287,13 @@ export default function FeedPage() {
       if (data) {
         setComments(prev => [...prev, data]);
         setNewComment("");
-        setPosts(posts.map(p => p.id === postId ? { ...p, comments_count: (p.comments_count || 0) + 1 } : p));
+        setPosts(prev => prev.map(p => p.id === postId ? { ...p, comments_count: (p.comments_count || 0) + 1 } : p));
+      } else {
+        toast.error("Couldn't post your comment. Please try again.");
       }
     } catch (e) {
       console.error(e);
+      toast.error("Couldn't post your comment. Please try again.");
     } finally {
       setCommenting(false);
     }
@@ -286,7 +362,7 @@ export default function FeedPage() {
                 {post.media_urls && post.media_urls.length > 0 && (
                   <div className="flex gap-2 overflow-x-auto pb-4 custom-scrollbar mb-4">
                     {post.media_urls.map((url: string, i: number) => (
-                      <OptimizedImage key={i} src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/documents/${url}`} alt={`${post.author?.name || "Post"} attachment ${i + 1}`} width={320} height={192} className="h-48 w-auto rounded-xl object-cover border border-white/10 flex-shrink-0" />
+                      <OptimizedImage key={i} src={mediaUrl(url)} alt={`${post.author?.name || "Post"} attachment ${i + 1}`} width={320} height={192} className="h-48 w-auto rounded-xl object-cover border border-white/10 flex-shrink-0" />
                     ))}
                   </div>
                 )}
@@ -395,6 +471,19 @@ export default function FeedPage() {
               <p className="text-sm text-on-surface-variant">Be the first to share an update with the community.</p>
             </div>
           )}
+
+          {hasMorePosts && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={loadMorePosts}
+                disabled={loadingMore}
+                className="px-5 py-2 text-sm font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all disabled:opacity-50"
+              >
+                {loadingMore ? "Loading..." : "Load more posts"}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Sidebar Column */}
@@ -469,10 +558,10 @@ export default function FeedPage() {
           
           {/* File Upload Area */}
           <div className="border-2 border-dashed border-white/20 rounded-xl p-6 text-center hover:bg-white/5 transition-colors cursor-pointer relative">
-            <input type="file" multiple className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleFileUpload} />
+            <input type="file" multiple accept={[...POST_MEDIA_TYPES, ...POST_ATTACHMENT_TYPES].join(",")} className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleFileUpload} />
             <span className="material-symbols-outlined text-3xl text-on-surface-variant mb-2 block">cloud_upload</span>
             <p className="text-sm text-white font-semibold">Click or drag files to upload</p>
-            <p className="text-xs text-on-surface-variant mt-1">Supports JPG, PNG, PDF, DOCX, ZIP</p>
+            <p className="text-xs text-on-surface-variant mt-1">Images up to 10 MB (JPG, PNG, WebP, GIF). Documents up to 20 MB (PDF, Word, PowerPoint, Excel, TXT, CSV).</p>
           </div>
 
           {/* Uploaded Files Preview */}

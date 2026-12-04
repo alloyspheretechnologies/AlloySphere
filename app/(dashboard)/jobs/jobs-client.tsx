@@ -10,6 +10,8 @@ import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
 import type { PublicOpportunity } from "@/lib/seo/public-data";
 
+const JOBS_PAGE_SIZE = 30;
+
 interface JobsClientProps {
   initialOpportunities: PublicOpportunity[];
 }
@@ -30,14 +32,43 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
     new Map()
   );
 
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const next = page + 1;
+      const res = await opportunityService.listOpportunities({ pageSize: JOBS_PAGE_SIZE, page: next });
+      if (res.error) throw res.error;
+      setOpportunities((prev) => {
+        const seen = new Set(prev.map((o) => o.id));
+        return [...prev, ...(res.data || []).filter((o: any) => !seen.has(o.id))];
+      });
+      setPage(next);
+      setTotalPages(res.totalPages);
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't load more opportunities. Please try again.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   const loadData = async () => {
     try {
       const [oppsRes, profileRes] = await Promise.all([
-        opportunityService.listOpportunities({ pageSize: 50 }),
+        opportunityService.listOpportunities({ pageSize: JOBS_PAGE_SIZE }),
         profileService.getCurrentProfile(),
       ]);
-      if (oppsRes.data && oppsRes.data.length > 0) {
+      if (oppsRes.error) {
+        toast.error("Couldn't refresh opportunities. Showing the last saved list.");
+      } else if (oppsRes.data && oppsRes.data.length > 0) {
         setOpportunities(oppsRes.data);
+        setPage(1);
+        setTotalPages(oppsRes.totalPages);
       }
       setProfile(profileRes.data);
 
@@ -302,6 +333,19 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
           </div>
         )}
       </div>
+
+      {page < totalPages && (
+        <div className="flex justify-center mt-8">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="px-5 py-2 text-sm font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all disabled:opacity-50"
+          >
+            {loadingMore ? "Loading..." : "Load more opportunities"}
+          </button>
+        </div>
+      )}
 
       {/* Apply Modal */}
       <Modal

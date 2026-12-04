@@ -105,8 +105,12 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refresh the auth session
-  const { data: { user } } = await supabase.auth.getUser();
+  // Refresh the auth session and read the signed-in user's id.
+  // getClaims() verifies the JWT locally when the project uses asymmetric
+  // signing keys (falling back to the Auth server otherwise), so a signed-in
+  // user's page views don't each cost a round trip to Supabase Auth.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId: string | null = claimsData?.claims?.sub ?? null;
 
   // Protected routes — redirect to login if not authenticated
   // Note: /startup (exact) and /startup/create are protected; /startup/[slug] and /startup/[slug]/journey are public.
@@ -117,21 +121,27 @@ export async function updateSession(request: NextRequest) {
       pathname.startsWith(path)
     );
 
-  if (isProtected && !user) {
+  if (isProtected && !userId) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);
   }
 
   // If user is authenticated, handle routing
-  if (user) {
+  if (userId) {
     // If authenticated user visits /login, figure out where to send them
     if (pathname === '/login') {
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('role, onboarding_complete')
-        .eq('user_id', user.id)
-        .single();
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      // A database hiccup must not bounce an onboarded user back into
+      // onboarding: let the login page render and the user retry.
+      if (profileError) {
+        return applyNoIndexHeader(supabaseResponse, pathname);
+      }
 
       if (profile?.onboarding_complete) {
         const url = request.nextUrl.clone();
@@ -153,13 +163,16 @@ export async function updateSession(request: NextRequest) {
       pathname !== '/';
 
     if (isAppRoute) {
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('role, onboarding_complete')
-        .eq('user_id', user.id)
-        .single();
+        .eq('user_id', userId)
+        .maybeSingle();
 
-      if (!profile?.onboarding_complete) {
+      // Only send people to onboarding when we know they haven't finished it.
+      // On a transient database error, let the page load; it shows its own
+      // error state instead of wrongly restarting onboarding.
+      if (!profileError && !profile?.onboarding_complete) {
         const hasSelectedRole =
           request.cookies.has('role_selected') ||
           (profile?.role && profile.role !== 'talent');
@@ -171,7 +184,7 @@ export async function updateSession(request: NextRequest) {
 
       // Defence in depth: admin pages also check the role server-side, but
       // non-admins are turned away here before any admin code runs.
-      if (pathname.startsWith('/admin') && profile.role !== 'admin') {
+      if (pathname.startsWith('/admin') && profile?.role !== 'admin') {
         const url = request.nextUrl.clone();
         url.pathname = '/home';
         return NextResponse.redirect(url);
