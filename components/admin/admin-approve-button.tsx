@@ -22,7 +22,7 @@ export function AdminApproveButton({
     try {
       const supabase = getSupabaseBrowserClient();
       const { error } = await supabase
-        .from("beta_waitlist")
+        .from("waitlist")
         .update({ status: "approved" })
         .eq("id", waitlistId);
 

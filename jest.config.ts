@@ -10,6 +10,7 @@ const config: Config = {
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
+    '^server-only$': '<rootDir>/__tests__/__mocks__/server-only.ts',
     '^@/(.*)$': '<rootDir>/$1',
   },
   testMatch: ['<rootDir>/__tests__/**/*.test.[jt]s?(x)'],

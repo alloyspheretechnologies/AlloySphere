@@ -1,46 +1,43 @@
-import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from 'next/server';
+import { createSupabaseAdminClient } from '@/lib/supabase/server';
+import { getAuthContext } from '@/lib/security/auth';
+import { internalError, isSameOrigin, jsonError } from '@/lib/security/http';
+import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-limit';
 
-export async function POST() {
+/**
+ * Permanently delete the signed-in user's account.
+ *
+ * - Only the caller's own account can be deleted: the user id comes from the
+ *   verified session, never from the request.
+ * - Same-origin only (CSRF protection on top of SameSite cookies).
+ * - Rate limited.
+ */
+export async function POST(req: Request) {
+  if (!isSameOrigin(req)) {
+    return jsonError(403, 'Cross-site requests are not allowed.');
+  }
+
   try {
-    // 1. Get the current authenticated user from their session cookies
-    const supabase = await createSupabaseServerClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const ctx = await getAuthContext();
+    if (!ctx) {
+      return jsonError(401, 'Unauthorized');
     }
 
-    // 2. Initialize the admin client with the SERVICE_ROLE_KEY
-    // We use the raw @supabase/supabase-js client because we don't need cookie management for admin tasks
-    const supabaseAdmin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
-      }
-    );
+    const limit = await rateLimit(RATE_LIMITS.accountDelete, ctx.user.id);
+    if (!limit.allowed) return tooManyRequests(limit);
 
-    // 3. Delete the user entirely from the auth.users table
-    // This will cascade and delete the user's profile and other data automatically
-    // due to the ON DELETE CASCADE constraint on the database.
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(user.id);
+    // Deleting from auth.users cascades to the profile and owned rows (ON DELETE CASCADE).
+    const supabaseAdmin = await createSupabaseAdminClient();
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(ctx.user.id);
 
     if (error) {
-      console.error("Error deleting user from auth:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return internalError('api/auth/delete-account', error);
     }
 
-    // 4. Sign out the user session as well
-    await supabase.auth.signOut();
+    await ctx.supabase.auth.signOut();
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error("Delete account error:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  } catch (error) {
+    return internalError('api/auth/delete-account', error);
   }
 }

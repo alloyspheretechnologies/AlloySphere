@@ -1,27 +1,70 @@
 import 'server-only';
 import { Resend } from 'resend';
+import { escapeHtml, singleLine } from '@/lib/security/sanitize';
 
-// Initialize Resend
-// We only initialize if the API key is present. In development/testing, it might not be.
-const resendApiKey = process.env.RESEND_API_KEY || 're_mock_key';
-const resend = new Resend(resendApiKey);
+/**
+ * Transactional email via Resend. Server-only: the API key never reaches the
+ * browser. Without RESEND_API_KEY, sending is disabled (no fake key fallback).
+ *
+ * Every value interpolated into HTML is escaped, because titles, names and
+ * message previews come from user-generated content. Links are only rendered
+ * when they point at the configured site URL.
+ */
+
+const resendApiKey = process.env.RESEND_API_KEY?.trim();
+const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 // Replace with a verified domain
 const FROM_EMAIL = 'AlloySphere <noreply@alloysphere.online>';
+
+function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://alloysphere.online').replace(/\/+$/, '');
+}
+
+/** Only allow links to our own site in emails. */
+function safeActionUrl(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const target = new URL(url);
+    const base = new URL(siteUrl());
+    if (target.origin !== base.origin) return null;
+    return target.toString();
+  } catch {
+    return null;
+  }
+}
+
+function button(url: string | null, label: string, color = '#0ea5e9') {
+  if (!url) return '';
+  return `<a href="${escapeHtml(url)}" style="display: inline-block; padding: 12px 24px; background-color: ${color}; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">${escapeHtml(label)}</a>`;
+}
+
+async function send(kind: string, to: string, subject: string, html: string) {
+  if (!resend) {
+    console.warn(`[email] RESEND_API_KEY not configured; skipped ${kind} email.`);
+    return { data: null, error: new Error('Email sending is not configured') };
+  }
+  try {
+    const data = await resend.emails.send({ from: FROM_EMAIL, to, subject: singleLine(subject, 150), html });
+    return { data, error: null };
+  } catch (error) {
+    console.error(`[email] Failed to send ${kind} email:`, error);
+    return { data: null, error };
+  }
+}
 
 export const emailService = {
   /**
    * Send a welcome email when a user completes onboarding
    */
   async sendWelcomeEmail(toEmail: string, name: string) {
-    try {
-      const data = await resend.emails.send({
-        from: FROM_EMAIL,
-        to: toEmail,
-        subject: 'Welcome to AlloySphere!',
-        html: `
+    return send(
+      'welcome',
+      toEmail,
+      'Welcome to AlloySphere!',
+      `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <h2>Welcome to AlloySphere, ${name}!</h2>
+            <h2>Welcome to AlloySphere, ${escapeHtml(singleLine(name, 100))}!</h2>
             <p>We're thrilled to have you join our ecosystem of visionary founders, top-tier talent, and active investors.</p>
             <p>Next steps to get the most out of AlloySphere:</p>
             <ul>
@@ -31,130 +74,99 @@ export const emailService = {
             </ul>
             <br/>
             <p>Ready to jump in?</p>
-            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/home" style="display: inline-block; padding: 12px 24px; background-color: #0ea5e9; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">Go to Dashboard</a>
+            ${button(`${siteUrl()}/home`, 'Go to Dashboard')}
             <br/><br/>
             <p>Best,<br/>The AlloySphere Team</p>
           </div>
-        `
-      });
-      return { data, error: null };
-    } catch (error) {
-      console.error('Failed to send welcome email:', error);
-      return { data: null, error };
-    }
+        `,
+    );
   },
 
   /**
    * Send an email notification
    */
   async sendNotificationEmail(toEmail: string, subject: string, message: string, actionUrl?: string, actionText?: string) {
-    try {
-      const actionHtml = actionUrl && actionText ? `
-        <br/><br/>
-        <a href="${actionUrl}" style="display: inline-block; padding: 12px 24px; background-color: #0ea5e9; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">${actionText}</a>
-      ` : '';
-
-      const data = await resend.emails.send({
-        from: FROM_EMAIL,
-        to: toEmail,
-        subject: subject,
-        html: `
+    const url = safeActionUrl(actionUrl);
+    const actionHtml = url && actionText ? `<br/><br/>${button(url, actionText)}` : '';
+    return send(
+      'notification',
+      toEmail,
+      subject,
+      `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
             <h2>AlloySphere Notification</h2>
-            <p>${message}</p>
+            <p>${escapeHtml(message)}</p>
             ${actionHtml}
             <br/><br/>
             <p style="font-size: 12px; color: #888;">You received this email because you are registered on AlloySphere. You can update your notification preferences in your Settings.</p>
           </div>
-        `
-      });
-      return { data, error: null };
-    } catch (error) {
-      console.error('Failed to send notification email:', error);
-      return { data: null, error };
-    }
+        `,
+    );
   },
 
   /**
    * Send a connection request email
    */
   async sendConnectionEmail(toEmail: string, title: string, message: string, actionUrl: string) {
-    try {
-      const data = await resend.emails.send({
-        from: FROM_EMAIL,
-        to: toEmail,
-        subject: 'New Connection Request on AlloySphere',
-        html: `
+    return send(
+      'connection',
+      toEmail,
+      'New Connection Request on AlloySphere',
+      `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
             <div style="text-align: center; margin-bottom: 20px;">
-              <h2 style="color: #0ea5e9;">${title}</h2>
+              <h2 style="color: #0ea5e9;">${escapeHtml(title)}</h2>
             </div>
-            <p>${message}</p>
+            <p>${escapeHtml(message)}</p>
             <p>Expand your network and collaborate with the best in the ecosystem.</p>
             <br/>
             <div style="text-align: center;">
-              <a href="${actionUrl}" style="display: inline-block; padding: 12px 24px; background-color: #0ea5e9; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">View Request</a>
+              ${button(safeActionUrl(actionUrl), 'View Request')}
             </div>
           </div>
-        `
-      });
-      return { data, error: null };
-    } catch (error) {
-      console.error('Failed to send connection email:', error);
-      return { data: null, error };
-    }
+        `,
+    );
   },
 
   /**
    * Send a direct message notification email
    */
   async sendMessageEmail(toEmail: string, senderName: string, messagePreview: string, actionUrl: string) {
-    try {
-      const data = await resend.emails.send({
-        from: FROM_EMAIL,
-        to: toEmail,
-        subject: `New message from ${senderName}`,
-        html: `
+    const name = singleLine(senderName, 80) || 'A user';
+    return send(
+      'message',
+      toEmail,
+      `New message from ${name}`,
+      `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <p style="font-size: 16px;"><strong>${senderName}</strong> sent you a message on AlloySphere:</p>
+            <p style="font-size: 16px;"><strong>${escapeHtml(name)}</strong> sent you a message on AlloySphere:</p>
             <blockquote style="border-left: 4px solid #0ea5e9; padding-left: 16px; color: #555; font-style: italic;">
-              "${messagePreview}"
+              "${escapeHtml(String(messagePreview ?? '').slice(0, 500))}"
             </blockquote>
             <br/>
-            <a href="${actionUrl}" style="display: inline-block; padding: 12px 24px; background-color: #0ea5e9; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">Reply</a>
+            ${button(safeActionUrl(actionUrl), 'Reply')}
           </div>
-        `
-      });
-      return { data, error: null };
-    } catch (error) {
-      console.error('Failed to send message email:', error);
-      return { data: null, error };
-    }
+        `,
+    );
   },
 
   /**
    * Send an application/opportunity email
    */
   async sendApplicationEmail(toEmail: string, title: string, message: string, actionUrl: string) {
-    try {
-      const data = await resend.emails.send({
-        from: FROM_EMAIL,
-        to: toEmail,
-        subject: 'New Application Received!',
-        html: `
+    return send(
+      'application',
+      toEmail,
+      'New Application Received!',
+      `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <h2 style="color: #10b981;">${title}</h2>
-            <p>${message}</p>
+            <h2 style="color: #10b981;">${escapeHtml(title)}</h2>
+            <p>${escapeHtml(message)}</p>
             <p>Review this candidate's profile and decide if they are the right fit for your team.</p>
             <br/>
-            <a href="${actionUrl}" style="display: inline-block; padding: 12px 24px; background-color: #10b981; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">Review Application</a>
+            ${button(safeActionUrl(actionUrl), 'Review Application', '#10b981')}
           </div>
-        `
-      });
-      return { data, error: null };
-    } catch (error) {
-      console.error('Failed to send application email:', error);
-      return { data: null, error };
-    }
-  }
+        `,
+    );
+  },
 };

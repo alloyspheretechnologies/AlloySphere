@@ -3,11 +3,7 @@
 
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders as buildCors, serverError } from '../_shared/security.ts';
 
 function generateSlug(name: string): string {
   return name
@@ -18,6 +14,7 @@ function generateSlug(name: string): string {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCors(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -50,7 +47,7 @@ serve(async (req) => {
     const body = await req.json();
     const { name, industry, stage, description, website, visibility } = body;
 
-    if (!name) {
+    if (typeof name !== 'string' || !name.trim() || name.length > 120) {
       return new Response(JSON.stringify({ error: 'name is required' }), { status: 400, headers: corsHeaders });
     }
 
@@ -67,7 +64,7 @@ serve(async (req) => {
         stage: stage ?? 'idea',
         description,
         website,
-        visibility: visibility ?? 'public',
+        visibility: ['public', 'private', 'invite_only'].includes(visibility) ? visibility : 'public',
       })
       .select()
       .single();
@@ -97,9 +94,6 @@ serve(async (req) => {
       { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return serverError(req, 'create-startup', error);
   }
 });

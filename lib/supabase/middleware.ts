@@ -168,6 +168,14 @@ export async function updateSession(request: NextRequest) {
         url.pathname = hasSelectedRole ? '/onboarding' : '/role-selection';
         return NextResponse.redirect(url);
       }
+
+      // Defence in depth: admin pages also check the role server-side, but
+      // non-admins are turned away here before any admin code runs.
+      if (pathname.startsWith('/admin') && profile.role !== 'admin') {
+        const url = request.nextUrl.clone();
+        url.pathname = '/home';
+        return NextResponse.redirect(url);
+      }
     }
   }
 
