@@ -31,7 +31,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background text-foreground relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 bg-background text-foreground relative overflow-hidden">
       {/* Background Particles */}
       <div className="absolute inset-0 z-[0] overflow-hidden opacity-30 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[120px] mix-blend-screen"></div>
