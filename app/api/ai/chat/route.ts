@@ -17,8 +17,16 @@
 
 import { streamText, convertToModelMessages, type UIMessage } from 'ai';
 import { DEFAULT_MODEL, DEFAULT_GENERATION_CONFIG, type AIModel } from '@/lib/ai/config';
+import { aiAssistAllowed } from '@/lib/billing/limits';
 
 export async function POST(req: Request) {
+  if (!(await aiAssistAllowed())) {
+    return Response.json(
+      { error: 'You have used your 10 free AI assists this month. Upgrade to Founder Pro for unlimited assists.', code: 'upgrade_required' },
+      { status: 402 }
+    );
+  }
+
   const { messages, model, system } = (await req.json()) as {
     messages: UIMessage[];
     model?: AIModel;

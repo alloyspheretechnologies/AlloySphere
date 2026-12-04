@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: "/discover", label: "Discover Startups" },
   { href: "/opportunities", label: "Opportunities" },
   { href: "/insights", label: "Insights" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

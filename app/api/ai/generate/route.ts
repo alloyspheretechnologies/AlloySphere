@@ -22,8 +22,16 @@
  */
 
 import { generate } from '@/lib/ai';
+import { aiAssistAllowed } from '@/lib/billing/limits';
 
 export async function POST(req: Request) {
+  if (!(await aiAssistAllowed())) {
+    return Response.json(
+      { error: 'You have used your 10 free AI assists this month. Upgrade to Founder Pro for unlimited assists.', code: 'upgrade_required' },
+      { status: 402 }
+    );
+  }
+
   const { prompt, system, model, temperature, maxTokens } = (await req.json()) as {
     prompt: string;
     system?: string;
