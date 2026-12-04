@@ -1,172 +1,218 @@
 import 'server-only';
 import { Resend } from 'resend';
-import { escapeHtml, singleLine } from '@/lib/security/sanitize';
+import { COMPANY } from '@/lib/company';
+import { singleLine } from '@/lib/security/sanitize';
+import { CATEGORY_LABELS, type EmailCategoryOrAccount, type EmailPlan } from '@/lib/email/catalog';
+import { renderEmail } from '@/lib/email/templates';
 
 /**
- * Transactional email via Resend. Server-only: the API key never reaches the
- * browser. Without RESEND_API_KEY, sending is disabled (no fake key fallback).
+ * Transactional and product-update email via Resend. Server-only: the API key
+ * never reaches the browser. Without RESEND_API_KEY, sending is disabled and
+ * every call reports `skipped` (no fake key fallback).
  *
- * Every value interpolated into HTML is escaped, because titles, names and
- * message previews come from user-generated content. Links are only rendered
- * when they point at the configured site URL.
+ * Every email carries a plain-text part, an "Email settings" link and, for
+ * anything the person can switch off, RFC 8058 one-click unsubscribe headers
+ * (required by Gmail and Yahoo for bulk senders, and good for deliverability).
  */
 
-const resendApiKey = process.env.RESEND_API_KEY?.trim();
-const resend = resendApiKey ? new Resend(resendApiKey) : null;
+const DEFAULT_FROM = 'AlloySphere <notifications@alloysphere.online>';
 
-// Replace with a verified domain
-const FROM_EMAIL = 'AlloySphere <noreply@alloysphere.online>';
+let client: Resend | null | undefined;
+function resend(): Resend | null {
+  if (client === undefined) {
+    const key = process.env.RESEND_API_KEY?.trim();
+    client = key ? new Resend(key) : null;
+  }
+  return client;
+}
 
-function siteUrl(): string {
+/** Test hook: forget the cached client so env changes take effect. */
+export function __resetEmailClient() {
+  client = undefined;
+}
+
+export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://alloysphere.online').replace(/\/+$/, '');
 }
 
-/** Only allow links to our own site in emails. */
-function safeActionUrl(url?: string): string | null {
-  if (!url) return null;
+function fromAddress() {
+  return process.env.EMAIL_FROM?.trim() || DEFAULT_FROM;
+}
+
+function replyTo() {
+  return process.env.EMAIL_REPLY_TO?.trim() || COMPANY.supportEmail;
+}
+
+export function emailLinks(token: string | null, category: EmailCategoryOrAccount) {
+  const site = siteUrl();
+  const preferencesUrl = `${site}/settings?section=notifications`;
+  if (!token) return { preferencesUrl, unsubscribeUrl: null, oneClickUrl: null };
+  // Account emails can only be stopped with the master switch.
+  const c = category === 'account' ? 'all' : category;
+  const qs = `token=${encodeURIComponent(token)}&c=${encodeURIComponent(c)}`;
+  return {
+    preferencesUrl,
+    unsubscribeUrl: `${site}/unsubscribe?${qs}`,
+    oneClickUrl: `${site}/api/email/unsubscribe?${qs}`,
+  };
+}
+
+export interface SendResult {
+  id: string | null;
+  error: string | null;
+  skipped?: 'not_configured';
+}
+
+export interface OutgoingEmail {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  oneClickUrl?: string | null;
+  tags?: { name: string; value: string }[];
+  idempotencyKey?: string;
+}
+
+function headersFor(email: OutgoingEmail): Record<string, string> | undefined {
+  if (!email.oneClickUrl) return undefined;
+  return {
+    'List-Unsubscribe': `<${email.oneClickUrl}>, <mailto:${COMPANY.supportEmail}?subject=unsubscribe>`,
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+  };
+}
+
+// Resend tag values allow only ASCII letters, numbers, underscores and dashes.
+const tagValue = (v: string) => v.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 256);
+
+function payload(email: OutgoingEmail) {
+  return {
+    from: fromAddress(),
+    to: email.to,
+    replyTo: replyTo(),
+    subject: singleLine(email.subject, 150),
+    html: email.html,
+    text: email.text,
+    headers: headersFor(email),
+    tags: email.tags?.map((t) => ({ name: tagValue(t.name), value: tagValue(t.value) })),
+  };
+}
+
+export async function sendEmail(email: OutgoingEmail): Promise<SendResult> {
+  const r = resend();
+  if (!r) {
+    console.warn('[email] RESEND_API_KEY not configured; email skipped.');
+    return { id: null, error: null, skipped: 'not_configured' };
+  }
   try {
-    const target = new URL(url);
-    const base = new URL(siteUrl());
-    if (target.origin !== base.origin) return null;
-    return target.toString();
-  } catch {
-    return null;
+    const { data, error } = await r.emails.send(
+      payload(email),
+      email.idempotencyKey ? { idempotencyKey: email.idempotencyKey.slice(0, 256) } : undefined,
+    );
+    if (error) return { id: null, error: `${error.name}: ${error.message}` };
+    return { id: data?.id ?? null, error: null };
+  } catch (err) {
+    console.error('[email] send failed:', err);
+    return { id: null, error: err instanceof Error ? err.message : 'send failed' };
   }
 }
 
-function button(url: string | null, label: string, color = '#0ea5e9') {
-  if (!url) return '';
-  return `<a href="${escapeHtml(url)}" style="display: inline-block; padding: 12px 24px; background-color: ${color}; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">${escapeHtml(label)}</a>`;
+/** Send up to 100 emails in one Resend call. Returns one result per input, in order. */
+export async function sendEmailBatch(emails: OutgoingEmail[]): Promise<SendResult[]> {
+  const r = resend();
+  if (!r) return emails.map(() => ({ id: null, error: null, skipped: 'not_configured' as const }));
+  const results: SendResult[] = [];
+  for (let i = 0; i < emails.length; i += 100) {
+    const chunk = emails.slice(i, i + 100);
+    try {
+      const { data, error } = await r.batch.send(chunk.map(payload));
+      if (error) {
+        results.push(...chunk.map(() => ({ id: null, error: `${error.name}: ${error.message}` })));
+        continue;
+      }
+      const ids = data?.data ?? [];
+      results.push(...chunk.map((_, j) => ({ id: ids[j]?.id ?? null, error: null })));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'batch send failed';
+      results.push(...chunk.map(() => ({ id: null, error: message })));
+    }
+  }
+  return results;
 }
 
-async function send(kind: string, to: string, subject: string, html: string) {
-  if (!resend) {
-    console.warn(`[email] RESEND_API_KEY not configured; skipped ${kind} email.`);
-    return { data: null, error: new Error('Email sending is not configured') };
-  }
-  try {
-    const data = await resend.emails.send({ from: FROM_EMAIL, to, subject: singleLine(subject, 150), html });
-    return { data, error: null };
-  } catch (error) {
-    console.error(`[email] Failed to send ${kind} email:`, error);
-    return { data: null, error };
-  }
+export interface Recipient {
+  email: string;
+  name: string | null;
+  unsubscribeToken: string | null;
 }
 
-export const emailService = {
-  /**
-   * Send a welcome email when a user completes onboarding
-   */
-  async sendWelcomeEmail(toEmail: string, name: string) {
-    return send(
-      'welcome',
-      toEmail,
-      'Welcome to AlloySphere!',
-      `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <h2>Welcome to AlloySphere, ${escapeHtml(singleLine(name, 100))}!</h2>
-            <p>We're thrilled to have you join our ecosystem of visionary founders, top-tier talent, and active investors.</p>
-            <p>Next steps to get the most out of AlloySphere:</p>
-            <ul>
-              <li><strong>Complete your profile:</strong> A complete profile helps you stand out.</li>
-              <li><strong>Discover startups:</strong> Find your next big opportunity or investment.</li>
-              <li><strong>Build your network:</strong> Connect with peers and join conversations on the community feed.</li>
-            </ul>
-            <br/>
-            <p>Ready to jump in?</p>
-            ${button(`${siteUrl()}/home`, 'Go to Dashboard')}
-            <br/><br/>
-            <p>Best,<br/>The AlloySphere Team</p>
-          </div>
-        `,
-    );
-  },
+function firstName(name: string | null) {
+  const first = singleLine(name ?? '', 60).split(' ')[0];
+  return first ? `Hi ${first},` : undefined;
+}
 
-  /**
-   * Send an email notification
-   */
-  async sendNotificationEmail(toEmail: string, subject: string, message: string, actionUrl?: string, actionText?: string) {
-    const url = safeActionUrl(actionUrl);
-    const actionHtml = url && actionText ? `<br/><br/>${button(url, actionText)}` : '';
-    return send(
-      'notification',
-      toEmail,
-      subject,
-      `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <h2>AlloySphere Notification</h2>
-            <p>${escapeHtml(message)}</p>
-            ${actionHtml}
-            <br/><br/>
-            <p style="font-size: 12px; color: #888;">You received this email because you are registered on AlloySphere. You can update your notification preferences in your Settings.</p>
-          </div>
-        `,
-    );
-  },
+function reasonFor(category: EmailCategoryOrAccount) {
+  if (category === 'account') return 'You are getting this email because you created an AlloySphere account.';
+  return `You are getting this email because "${CATEGORY_LABELS[category].label}" emails are on in your AlloySphere settings.`;
+}
 
-  /**
-   * Send a connection request email
-   */
-  async sendConnectionEmail(toEmail: string, title: string, message: string, actionUrl: string) {
-    return send(
-      'connection',
-      toEmail,
-      'New Connection Request on AlloySphere',
-      `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <div style="text-align: center; margin-bottom: 20px;">
-              <h2 style="color: #0ea5e9;">${escapeHtml(title)}</h2>
-            </div>
-            <p>${escapeHtml(message)}</p>
-            <p>Expand your network and collaborate with the best in the ecosystem.</p>
-            <br/>
-            <div style="text-align: center;">
-              ${button(safeActionUrl(actionUrl), 'View Request')}
-            </div>
-          </div>
-        `,
-    );
-  },
+/** Build (but do not send) the email for a planned notification. */
+export function composeNotificationEmail(recipient: Recipient, plan: EmailPlan): OutgoingEmail {
+  const links = emailLinks(recipient.unsubscribeToken, plan.category);
+  const { html, text } = renderEmail({
+    preheader: plan.preheader,
+    greeting: firstName(recipient.name),
+    heading: plan.heading,
+    paragraphs: plan.paragraphs,
+    quote: plan.quote,
+    cta: { label: plan.ctaLabel, url: `${siteUrl()}${plan.ctaPath}` },
+    reason: reasonFor(plan.category),
+    preferencesUrl: links.preferencesUrl,
+    unsubscribeUrl: links.unsubscribeUrl,
+    unsubscribeLabel: plan.category === 'account' ? 'Turn off all emails' : 'Unsubscribe from these emails',
+  });
+  return {
+    to: recipient.email,
+    subject: plan.subject,
+    html,
+    text,
+    oneClickUrl: links.oneClickUrl,
+    tags: [{ name: 'category', value: plan.category }],
+    idempotencyKey: plan.dedupeKey,
+  };
+}
 
-  /**
-   * Send a direct message notification email
-   */
-  async sendMessageEmail(toEmail: string, senderName: string, messagePreview: string, actionUrl: string) {
-    const name = singleLine(senderName, 80) || 'A user';
-    return send(
-      'message',
-      toEmail,
-      `New message from ${name}`,
-      `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <p style="font-size: 16px;"><strong>${escapeHtml(name)}</strong> sent you a message on AlloySphere:</p>
-            <blockquote style="border-left: 4px solid #0ea5e9; padding-left: 16px; color: #555; font-style: italic;">
-              "${escapeHtml(String(messagePreview ?? '').slice(0, 500))}"
-            </blockquote>
-            <br/>
-            ${button(safeActionUrl(actionUrl), 'Reply')}
-          </div>
-        `,
-    );
-  },
+export interface ProductUpdate {
+  subject: string;
+  heading: string;
+  body: string;
+  ctaLabel?: string;
+  ctaPath?: string;
+}
 
-  /**
-   * Send an application/opportunity email
-   */
-  async sendApplicationEmail(toEmail: string, title: string, message: string, actionUrl: string) {
-    return send(
-      'application',
-      toEmail,
-      'New Application Received!',
-      `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-            <h2 style="color: #10b981;">${escapeHtml(title)}</h2>
-            <p>${escapeHtml(message)}</p>
-            <p>Review this candidate's profile and decide if they are the right fit for your team.</p>
-            <br/>
-            ${button(safeActionUrl(actionUrl), 'Review Application', '#10b981')}
-          </div>
-        `,
-    );
-  },
-};
+export function composeProductUpdateEmail(recipient: Recipient, update: ProductUpdate, idempotencyKey?: string): OutgoingEmail {
+  const links = emailLinks(recipient.unsubscribeToken, 'product_updates');
+  const paragraphs = update.body
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const { html, text } = renderEmail({
+    preheader: singleLine(paragraphs[0] ?? update.heading, 140),
+    greeting: firstName(recipient.name),
+    heading: update.heading,
+    paragraphs,
+    cta: update.ctaLabel && update.ctaPath ? { label: update.ctaLabel, url: `${siteUrl()}${update.ctaPath}` } : null,
+    reason: reasonFor('product_updates'),
+    preferencesUrl: links.preferencesUrl,
+    unsubscribeUrl: links.unsubscribeUrl,
+    unsubscribeLabel: 'Unsubscribe from product updates',
+  });
+  return {
+    to: recipient.email,
+    subject: update.subject,
+    html,
+    text,
+    oneClickUrl: links.oneClickUrl,
+    tags: [{ name: 'category', value: 'product_updates' }],
+    idempotencyKey,
+  };
+}

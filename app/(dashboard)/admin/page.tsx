@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { NOINDEX_ROBOTS } from '@/lib/seo/config';
 import { AdminApproveButton } from '@/components/admin/admin-approve-button';
+import { ProductUpdateComposer } from '@/components/admin/product-update-composer';
 
 export const metadata: Metadata = {
   title: 'Admin Operations',
@@ -152,6 +153,17 @@ export default async function AdminDashboardPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Product update email */}
+      <div className="glass-panel rounded-2xl border border-white/10 p-6 space-y-4">
+        <div>
+          <h2 className="text-xl font-bold text-white">Product update email</h2>
+          <p className="text-sm text-on-surface-variant mt-1">
+            Tell users what is new. Goes only to people who have product updates switched on, with an unsubscribe link in every email.
+          </p>
+        </div>
+        <ProductUpdateComposer />
       </div>
     </div>
   );

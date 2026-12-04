@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { emailService } from '@/lib/services/email.service';
+import { composeNotificationEmail, sendEmail } from '@/lib/services/email.service';
+import { planNotificationEmail } from '@/lib/email/catalog';
+import { allowsCategory, claimEmail, finishEmail, resolveRecipient } from '@/lib/email/recipients';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { getClientIp, handleRouteError, jsonError, parseJsonBody, timingSafeEqual } from '@/lib/security/http';
 import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-limit';
-import { safeRelativePath, singleLine } from '@/lib/security/sanitize';
 
 /**
  * Supabase database webhook: on INSERT into public.notifications, email the user.
+ *
+ * Flow: plan the email from the notification type (lib/email/catalog), look up
+ * the recipient's verified address and email preferences, claim a dedupe key
+ * in email_log (so duplicate triggers and retries send once), then send.
+ * Skips return 200 so Supabase does not retry them.
  *
  * Configure the webhook in Supabase with header
  *   Authorization: Bearer <WEBHOOK_SECRET>
@@ -24,6 +30,7 @@ const payloadSchema = z.object({
   schema: z.string().optional(),
   record: z
     .object({
+      id: uuidLike.optional(),
       user_id: uuidLike,
       type: z.string().max(64),
       title: z.string().max(500),
@@ -60,46 +67,47 @@ export async function POST(req: Request) {
     }
     const notification = payload.record;
 
-    // notifications.user_id is a profiles.id; resolve to the auth user to get the email.
-    const supabase = await createSupabaseAdminClient();
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('user_id')
-      .eq('id', notification.user_id)
-      .maybeSingle();
-    const authUserId = profile?.user_id ?? notification.user_id;
+    const plan = planNotificationEmail({
+      id: typeof notification.id === 'string' ? notification.id : null,
+      user_id: notification.user_id,
+      type: notification.type,
+      title: notification.title,
+      body: notification.body ?? null,
+      data: (notification.data as Record<string, unknown> | null | undefined) ?? null,
+      link: notification.link ?? null,
+    });
 
-    const { data: userData } = await supabase.auth.admin.getUserById(authUserId);
-    const userEmail = userData?.user?.email;
-    if (!userEmail) {
-      return jsonError(404, 'Recipient not found');
+    const admin = await createSupabaseAdminClient();
+    const recipient = await resolveRecipient(admin, notification.user_id);
+    if (!recipient) return NextResponse.json({ skipped: 'no_recipient' });
+    if (!allowsCategory(recipient.prefs, plan.category)) {
+      return NextResponse.json({ skipped: 'preference_off' });
     }
 
-    const site = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/+$/, '');
-    const rawLink = (notification.data as Record<string, unknown> | null | undefined)?.link ?? notification.link;
-    const path = safeRelativePath(rawLink);
-    const linkUrl = site && path ? `${site}${path}` : '';
+    const claimed = await claimEmail(admin, {
+      dedupeKey: plan.dedupeKey,
+      userId: recipient.profileId,
+      notificationId: typeof notification.id === 'string' ? notification.id : null,
+      kind: `notification:${notification.type}`,
+    });
+    if (!claimed) return NextResponse.json({ skipped: 'duplicate' });
 
-    const title = singleLine(notification.title, 200);
-    const body = notification.body ?? undefined;
+    const email = composeNotificationEmail(
+      { email: recipient.email, name: recipient.name, unsubscribeToken: recipient.prefs.unsubscribe_token },
+      plan,
+    );
+    const result = await sendEmail(email);
 
-    if (notification.type === 'message') {
-      const senderName = title.replace(/^New message from /, '') || 'A user';
-      await emailService.sendMessageEmail(userEmail, senderName, body || 'You have a new message.', linkUrl);
-    } else if (notification.type === 'connection_request') {
-      await emailService.sendConnectionEmail(userEmail, title, body || 'Someone wants to connect with you.', linkUrl);
-    } else if (notification.type === 'application_received') {
-      await emailService.sendApplicationEmail(userEmail, title, body || 'A new application has been submitted.', linkUrl);
-    } else {
-      await emailService.sendNotificationEmail(
-        userEmail,
-        title,
-        body || 'You have a new notification on AlloySphere.',
-        linkUrl || undefined,
-        linkUrl ? 'View Notification' : undefined,
-      );
+    if (result.skipped) {
+      await finishEmail(admin, plan.dedupeKey, { status: 'skipped', error: result.skipped });
+      return NextResponse.json({ skipped: result.skipped });
     }
-
+    if (result.error) {
+      await finishEmail(admin, plan.dedupeKey, { status: 'failed', error: result.error });
+      console.error('[webhook] email send failed:', result.error);
+      return jsonError(502, 'Email provider error');
+    }
+    await finishEmail(admin, plan.dedupeKey, { status: 'sent', providerId: result.id });
     return NextResponse.json({ success: true });
   } catch (err) {
     return handleRouteError('api/webhooks/notifications', err);
