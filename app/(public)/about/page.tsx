@@ -184,7 +184,7 @@ export default function AboutPage() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/discover"
-            className="px-5 py-2.5 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors"
+            className="px-5 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors"
           >
             Discover Startups
           </Link>

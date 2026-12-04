@@ -72,7 +72,7 @@ export default function ApplicationsPage() {
         {["all", "applied", "reviewing", "interview", "accepted", "rejected"].map((s) => (
           <button key={s} onClick={() => setFilter(s)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
-              filter === s ? "bg-white text-black border-white" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+              filter === s ? "bg-primary text-on-primary border-primary" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
             }`}>
             {s === "all" ? `All (${applications.length})` : `${s} (${applications.filter(a => a.status === s).length})`}
           </button>
@@ -123,7 +123,7 @@ export default function ApplicationsPage() {
                     const isActive = i <= currentIdx && app.status !== "rejected";
                     return (
                       <div key={step} className="flex items-center gap-2 sm:flex-1 min-w-0">
-                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-white" : "bg-white/10"}`} />
+                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-white/10"}`} />
                         <span className={`text-[10px] uppercase tracking-wider truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{step}</span>
                         {i < 3 && <div className={`hidden sm:block flex-1 h-px ${isActive && i < currentIdx ? "bg-white/30" : "bg-white/5"}`} />}
                       </div>
@@ -139,7 +139,7 @@ export default function ApplicationsPage() {
           <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block">description</span>
           <h3 className="text-lg font-bold text-white mb-2">No applications yet</h3>
           <p className="text-sm text-on-surface-variant mb-6">Browse opportunities and apply to your first role.</p>
-          <Link href="/jobs" className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 inline-block">
+          <Link href="/jobs" className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 inline-block">
             Browse Opportunities
           </Link>
         </div>

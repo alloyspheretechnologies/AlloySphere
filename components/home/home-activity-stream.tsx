@@ -15,7 +15,7 @@ const getActivityIcon = (action: string, entityType: string | null) => {
   if (action.includes("applied") || entityType === "application") return { icon: "description", color: "text-blue-400" };
   if (action.includes("completed") && entityType === "task") return { icon: "check_circle", color: "text-emerald-400" };
   if (action.includes("milestone")) return { icon: "flag", color: "text-amber-400" };
-  if (action.includes("joined") || action.includes("member")) return { icon: "group_add", color: "text-purple-400" };
+  if (action.includes("joined") || action.includes("member")) return { icon: "group_add", color: "text-primary" };
   if (action.includes("post") || action.includes("update")) return { icon: "edit_note", color: "text-white/50" };
   if (action.includes("follow")) return { icon: "person_add", color: "text-blue-400" };
   return { icon: "bolt", color: "text-on-surface-variant" };

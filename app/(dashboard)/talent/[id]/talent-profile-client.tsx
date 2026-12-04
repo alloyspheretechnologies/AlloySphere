@@ -61,7 +61,7 @@ export function TalentProfileClient({
   return (
     <>
       <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-blue-500/10 to-transparent" />
+        <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-primary/10 to-transparent" />
 
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
           {profile.avatar_url ? (
@@ -74,14 +74,14 @@ export function TalentProfileClient({
               className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container"
             />
           ) : (
-            <div className="w-24 h-24 rounded-2xl bg-blue-500/20 border-4 border-surface-container flex items-center justify-center text-4xl font-bold text-blue-400 shadow-lg">
+            <div className="w-24 h-24 rounded-2xl bg-primary/15 border-4 border-surface-container flex items-center justify-center text-4xl font-bold text-primary shadow-lg">
               {profile.name?.charAt(0)}
             </div>
           )}
 
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
-            <p className="text-sm text-blue-400 uppercase font-bold tracking-wider">
+            <p className="text-sm text-primary uppercase font-bold tracking-wider">
               {profile.headline || "Talent"}
             </p>
             <p className="text-on-surface-variant mt-1 text-sm">
@@ -94,7 +94,7 @@ export function TalentProfileClient({
               <>
                 <button
                   onClick={() => router.push("/workspace/recruitment")}
-                  className="px-5 py-2 bg-blue-500 text-white rounded-xl text-sm font-semibold hover:bg-blue-400 transition-all flex items-center gap-2"
+                  className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all flex items-center gap-2"
                 >
                   <span
                     aria-hidden="true"
@@ -141,7 +141,7 @@ export function TalentProfileClient({
             ) : (
               <Link
                 href="/login"
-                className="px-5 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors"
+                className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors"
               >
                 Sign In to Connect
               </Link>
@@ -162,7 +162,7 @@ export function TalentProfileClient({
                   href={profile.portfolio_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-blue-400 hover:underline"
+                  className="flex items-center gap-2 text-primary hover:underline"
                 >
                   <span
                     aria-hidden="true"
@@ -178,7 +178,7 @@ export function TalentProfileClient({
                   href={profile.linkedin_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-blue-400 hover:underline"
+                  className="flex items-center gap-2 text-primary hover:underline"
                 >
                   <span
                     aria-hidden="true"
@@ -194,7 +194,7 @@ export function TalentProfileClient({
                   href={profile.github_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-blue-400 hover:underline"
+                  className="flex items-center gap-2 text-primary hover:underline"
                 >
                   <span
                     aria-hidden="true"

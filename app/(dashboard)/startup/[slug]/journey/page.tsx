@@ -86,7 +86,7 @@ export default async function StartupJourneyPage({
         </div>
         <Link
           href={`/startup/${startup.slug}`}
-          className="px-4 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors shrink-0 text-center"
+          className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0 text-center"
         >
           View Startup Profile
         </Link>

@@ -47,7 +47,7 @@ export function PublicNavbar() {
         >
           <span
             aria-hidden="true"
-            className="material-symbols-outlined text-white text-2xl"
+            className="material-symbols-outlined text-primary text-2xl"
           >
             change_history
           </span>
@@ -85,7 +85,7 @@ export function PublicNavbar() {
           </Link>
           <Link
             href="/role-selection"
-            className="hidden sm:inline-flex items-center px-4 py-2 glass-panel text-white rounded-lg font-semibold hover:bg-white/10 transition-all border border-white/20 text-sm min-h-[40px]"
+            className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary/90 transition-all text-sm min-h-[40px]"
           >
             Sign Up
           </Link>
@@ -142,7 +142,7 @@ export function PublicNavbar() {
             <Link
               href="/role-selection"
               onClick={() => setMenuOpen(false)}
-              className="py-2.5 text-center rounded-xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors"
+              className="py-2.5 text-center rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 transition-colors"
             >
               Sign Up
             </Link>

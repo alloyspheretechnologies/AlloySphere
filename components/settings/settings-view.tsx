@@ -273,7 +273,7 @@ export default function SettingsView() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-6 py-2.5 bg-gradient-to-r from-primary to-secondary text-on-primary rounded-lg text-sm font-semibold hover:shadow-[0_0_15px_rgba(221,183,255,0.4)] transition-all btn-glow flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 bg-primary text-on-primary hover:bg-primary/90 rounded-lg text-sm font-semibold hover:shadow-[0_0_15px_rgba(255,210,63,0.4)] transition-all btn-glow flex items-center gap-2 disabled:opacity-50"
             >
               {saving ? (
                 <>

@@ -146,7 +146,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
                       </span>
                       <span className="text-sm">{item.label}</span>
                       {isActive && (
-                        <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(255,255,255,0.5)]" />
+                        <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(255,210,63,0.6)]" />
                       )}
                     </Link>
                   );

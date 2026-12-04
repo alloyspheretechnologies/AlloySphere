@@ -14,7 +14,7 @@ export default function AnalyticsPage() {
           View live role, application, and pitch request telemetry from your Founder Dashboard or Recruitment console.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/home" className="px-5 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90">
+          <Link href="/home" className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90">
             Founder Dashboard
           </Link>
           <Link href="/workspace/recruitment" className="px-5 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-white/10">

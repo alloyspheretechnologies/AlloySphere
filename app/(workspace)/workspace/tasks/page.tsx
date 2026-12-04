@@ -14,7 +14,7 @@ export default function TasksPage() {
           Coordinate your team in Workspace Overview or invite collaborators before tracking sprint deliverables.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/workspace" className="px-5 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90">
+          <Link href="/workspace" className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90">
             Workspace Overview
           </Link>
           <Link href="/workspace/team" className="px-5 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-white/10">

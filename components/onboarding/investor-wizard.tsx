@@ -116,7 +116,7 @@ export default function InvestorWizard() {
       <div className="flex items-center gap-2 mb-2">
         {[1, 2, 3].map((s) => (
           <div key={s} className="flex-1">
-            <div className={`h-1.5 rounded-full transition-all duration-500 ${s <= step ? "bg-white" : "bg-white/10"}`} />
+            <div className={`h-1.5 rounded-full transition-all duration-500 ${s <= step ? "bg-primary" : "bg-white/10"}`} />
           </div>
         ))}
       </div>
@@ -165,7 +165,7 @@ export default function InvestorWizard() {
                 <button key={s.value} onClick={() => toggleStage(s.value)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                     selectedStages.includes(s.value)
-                      ? "bg-white text-black border-white"
+                      ? "bg-primary text-on-primary border-primary"
                       : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/30"
                   }`}>
                   {s.label}
@@ -181,7 +181,7 @@ export default function InvestorWizard() {
                 <button key={ind} onClick={() => toggleIndustry(ind)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                     selectedIndustries.includes(ind)
-                      ? "bg-white text-black border-white"
+                      ? "bg-primary text-on-primary border-primary"
                       : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/30"
                   }`}>
                   {ind}
@@ -234,7 +234,7 @@ export default function InvestorWizard() {
           Back
         </button>
         <button onClick={handleNext} disabled={!canProceed() || saving}
-          className="px-8 py-2.5 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50 transition-all">
+          className="px-8 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all">
           {saving ? (
             <span className="flex items-center gap-2">
               <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />

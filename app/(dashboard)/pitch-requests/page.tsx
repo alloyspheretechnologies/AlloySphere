@@ -102,7 +102,7 @@ export default function PitchRequestsPage() {
         {["all", "pending", "accepted", "declined"].map((s) => (
           <button key={s} onClick={() => setFilter(s)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
-              filter === s ? "bg-white text-black border-white" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+              filter === s ? "bg-primary text-on-primary border-primary" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
             }`}>
             {s === "all" ? `All (${requests.length})` : `${s} (${requests.filter(r => r.status === s).length})`}
           </button>

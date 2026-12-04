@@ -116,7 +116,7 @@ export default function FounderView() {
           <h2 className="text-2xl font-bold mb-3">Launch Your Startup</h2>
           <p className="text-on-surface-variant mb-8">Create your startup to unlock your workspace, recruit talent, and track execution.</p>
           <button onClick={() => setShowCreateStartup(true)}
-            className="px-8 py-3 bg-white text-black rounded-xl font-semibold hover:bg-white/90 transition-all">
+            className="px-8 py-3 bg-primary text-on-primary rounded-xl font-semibold hover:bg-primary/90 transition-all">
             Create Startup
           </button>
         </div>
@@ -151,7 +151,7 @@ export default function FounderView() {
             <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
               <button onClick={() => setShowCreateStartup(false)} className="px-4 py-2 text-sm text-on-surface-variant hover:text-white">Cancel</button>
               <button onClick={handleCreateStartup} disabled={!newName.trim() || creating}
-                className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50 transition-all">
+                className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all">
                 {creating ? "Creating..." : "Create Startup"}
               </button>
             </div>
@@ -223,8 +223,8 @@ export default function FounderView() {
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                 <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} stroke="rgba(255,255,255,0.4)" fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={{ backgroundColor: "#111", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#fff" }} />
-                <Bar dataKey="count" fill="#ffffff" radius={[6, 6, 0, 0]} />
+                <Tooltip contentStyle={{ backgroundColor: "#22252a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#f4f4f1" }} />
+                <Bar dataKey="count" fill="#ffd23f" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

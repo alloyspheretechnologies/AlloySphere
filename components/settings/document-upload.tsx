@@ -154,7 +154,7 @@ export function DocumentUpload({
             <button 
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="px-4 py-1.5 text-xs font-semibold bg-blue-500 text-white rounded-lg hover:bg-blue-400 transition-colors disabled:opacity-50 flex items-center gap-1"
+              className="px-4 py-1.5 text-xs font-semibold bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-1"
             >
               <span className="material-symbols-outlined text-[16px]">upload_file</span>
               {uploading ? "Uploading..." : "Upload"}

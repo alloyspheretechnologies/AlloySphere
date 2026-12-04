@@ -126,7 +126,7 @@ export default function FounderWizard() {
       <div className="flex items-center gap-2 mb-2">
         {[1, 2, 3].map((s) => (
           <div key={s} className="flex items-center gap-2 flex-1">
-            <div className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${s <= step ? "bg-white" : "bg-white/10"}`} />
+            <div className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${s <= step ? "bg-primary" : "bg-white/10"}`} />
           </div>
         ))}
       </div>
@@ -296,7 +296,7 @@ export default function FounderWizard() {
         <button
           onClick={handleNext}
           disabled={!canProceed() || saving}
-          className="px-8 py-2.5 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50 transition-all"
+          className="px-8 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all"
         >
           {saving ? (
             <span className="flex items-center gap-2">

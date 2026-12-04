@@ -118,7 +118,7 @@ export default function PublicProfilePage() {
                 } finally { setConnectLoading(false); }
               }}
               className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
-                isConnected ? 'bg-white/10 text-white/70 cursor-default' : 'bg-white text-black hover:bg-white/90'
+                isConnected ? 'bg-white/10 text-white/70 cursor-default' : 'bg-primary text-on-primary hover:bg-primary/90'
               }`}>
               <span className="material-symbols-outlined text-[18px]">{isConnected ? 'check' : 'person_add'}</span>
               {isConnected ? 'Connected' : connectLoading ? 'Sending...' : 'Connect'}

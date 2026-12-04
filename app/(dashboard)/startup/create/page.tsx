@@ -160,7 +160,7 @@ export default function CreateStartupPage() {
             <button
               onClick={handleCreate}
               disabled={!canProceed() || saving}
-              className="px-8 py-3 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50 transition-all flex items-center gap-2 shadow-glow"
+              className="px-8 py-3 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all flex items-center gap-2 shadow-glow"
             >
               {saving ? (
                 <>

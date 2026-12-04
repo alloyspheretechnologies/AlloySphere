@@ -57,7 +57,7 @@ export default function TeamPage() {
           <p className="text-sm text-on-surface-variant mt-1">{members.length} member{members.length !== 1 ? "s" : ""} in {startup?.name || "your startup"}</p>
         </div>
         <button type="button" onClick={() => setShowInvite(true)}
-          className="px-5 py-2.5 bg-white text-black rounded-xl font-semibold text-sm hover:bg-white/90 transition-all flex items-center justify-center gap-2 shrink-0">
+          className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shrink-0">
           <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span> Invite Member
         </button>
       </header>
@@ -140,7 +140,7 @@ export default function TeamPage() {
                   setInviting(false);
                 }
               }}
-              className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50"
+              className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {inviting ? "Sending..." : "Send Invite"}
             </button>

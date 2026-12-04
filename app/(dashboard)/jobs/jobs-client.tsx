@@ -150,7 +150,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                 onClick={() => setFilterCommit(c)}
                 className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all capitalize ${
                   filterCommit === c
-                    ? "bg-white text-black border-white"
+                    ? "bg-primary text-on-primary border-primary"
                     : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
                 }`}
               >
@@ -265,7 +265,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       setApplyOpp(opp);
                       setShowApply(true);
                     }}
-                    className="bg-white text-black px-6 py-2 rounded-xl transition-all font-semibold text-sm hover:bg-white/90"
+                    className="bg-primary text-on-primary px-6 py-2 rounded-xl transition-all font-semibold text-sm hover:bg-primary/90"
                   >
                     Apply
                   </button>
@@ -333,7 +333,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
             <button
               onClick={handleApply}
               disabled={applying}
-              className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50"
+              className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {applying ? "Submitting..." : "Submit Application"}
             </button>

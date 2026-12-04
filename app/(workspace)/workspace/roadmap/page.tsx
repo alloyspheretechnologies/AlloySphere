@@ -14,7 +14,7 @@ export default function RoadmapPage() {
           Keep your startup stage and profile up to date in Workspace Settings, or review your public startup profile.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/startup" className="px-5 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90">
+          <Link href="/startup" className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90">
             Startup Profile
           </Link>
           <Link href="/workspace/settings" className="px-5 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-white/10">

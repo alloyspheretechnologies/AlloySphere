@@ -14,7 +14,7 @@ export default function DiscussionsPage() {
           Post public updates in the Community Feed or coordinate directly with members on your team roster.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/feed" className="px-5 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90">
+          <Link href="/feed" className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90">
             Open Community Feed
           </Link>
           <Link href="/workspace/team" className="px-5 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-white/10">

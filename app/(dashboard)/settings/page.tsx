@@ -371,7 +371,7 @@ export default function SettingsPage() {
               {/* Save */}
               <div className="pt-6 border-t border-white/10 flex justify-end">
                 <button onClick={handleSave} disabled={saving}
-                  className="px-8 py-3 bg-white text-black rounded-xl text-sm font-bold hover:bg-white/90 transition-all disabled:opacity-50 btn-glow">
+                  className="px-8 py-3 bg-primary text-on-primary rounded-xl text-sm font-bold hover:bg-primary/90 transition-all disabled:opacity-50 btn-glow">
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
@@ -478,7 +478,7 @@ export default function SettingsPage() {
                       }}
                       aria-label={`Toggle ${item.label}`}
                       aria-pressed={item.state}
-                      className={`w-11 h-6 rounded-full transition-all relative shrink-0 ${item.state ? "bg-white" : "bg-white/10"}`}
+                      className={`w-11 h-6 rounded-full transition-all relative shrink-0 ${item.state ? "bg-primary" : "bg-white/10"}`}
                     >
                       <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${
                         item.state ? "left-[22px] bg-black" : "left-0.5 bg-white/40"
@@ -506,7 +506,7 @@ export default function SettingsPage() {
                   </div>
                   <button
                     onClick={() => setProfilePublic(!profilePublic)}
-                    className={`w-11 h-6 rounded-full transition-all relative ${profilePublic ? "bg-white" : "bg-white/10"}`}
+                    className={`w-11 h-6 rounded-full transition-all relative ${profilePublic ? "bg-primary" : "bg-white/10"}`}
                   >
                     <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${
                       profilePublic ? "left-[22px] bg-black" : "left-0.5 bg-white/40"
@@ -520,7 +520,7 @@ export default function SettingsPage() {
                   </div>
                   <button
                     onClick={() => setShowEmail(!showEmail)}
-                    className={`w-11 h-6 rounded-full transition-all relative ${showEmail ? "bg-white" : "bg-white/10"}`}
+                    className={`w-11 h-6 rounded-full transition-all relative ${showEmail ? "bg-primary" : "bg-white/10"}`}
                   >
                     <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${
                       showEmail ? "left-[22px] bg-black" : "left-0.5 bg-white/40"

@@ -55,7 +55,7 @@ export class AppErrorBoundary extends Component<Props, State> {
               this.setState({ hasError: false, error: null });
               window.location.reload();
             }}
-            className="px-6 py-2.5 bg-white text-black font-semibold rounded-xl hover:bg-white/90 transition-colors"
+            className="px-6 py-2.5 bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary/90 transition-colors"
           >
             Refresh Page
           </button>

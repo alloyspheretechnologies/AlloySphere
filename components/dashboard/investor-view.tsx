@@ -114,7 +114,7 @@ export default function InvestorView() {
           ) : (
             <div className="glass-panel p-8 rounded-xl border border-white/10 text-center">
               <p className="text-sm text-on-surface-variant mb-4">No startups saved yet. Discover promising ventures to track.</p>
-              <Link href="/discover" className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-all inline-block">
+              <Link href="/discover" className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all inline-block">
                 Discover Startups
               </Link>
             </div>

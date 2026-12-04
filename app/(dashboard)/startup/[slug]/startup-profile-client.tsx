@@ -390,7 +390,7 @@ export function StartupProfileClient({
                 className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
                   isFollowing
                     ? "bg-white/10 text-white border border-white/10"
-                    : "bg-white text-black hover:bg-white/90"
+                    : "bg-primary text-on-primary hover:bg-primary/90"
                 }`}
               >
                 {followersCount} {isFollowing ? "Following" : "Follow"}
@@ -643,7 +643,7 @@ export function StartupProfileClient({
                   </div>
                   <Link
                     href={`/opportunities/${opp.id}`}
-                    className="px-4 py-1.5 bg-white text-black rounded-lg text-xs font-semibold hover:bg-white/90"
+                    className="px-4 py-1.5 bg-primary text-on-primary rounded-lg text-xs font-semibold hover:bg-primary/90"
                   >
                     View &amp; Apply
                   </Link>

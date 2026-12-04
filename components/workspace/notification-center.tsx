@@ -134,7 +134,7 @@ export function NotificationCenter() {
                         )}
                       </div>
                       {!notif.is_read && (
-                        <div className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0 shadow-[0_0_8px_rgba(14,165,233,0.8)]"></div>
+                        <div className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0 shadow-[0_0_8px_rgba(255,210,63,0.8)]"></div>
                       )}
                     </div>
                   ))}

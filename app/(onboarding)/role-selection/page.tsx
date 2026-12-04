@@ -89,10 +89,10 @@ export default function RoleSelectionPage() {
           <button 
             onClick={() => selectRole("talent")}
             disabled={loading}
-            className="glass-panel p-8 rounded-2xl flex flex-col items-center text-center border border-white/10 hover:border-tertiary/50 transition-all holographic-lift group disabled:opacity-50"
+            className="glass-panel p-8 rounded-2xl flex flex-col items-center text-center border border-white/10 hover:border-primary/50 transition-all holographic-lift group disabled:opacity-50"
           >
-            <div className="w-20 h-20 rounded-full bg-tertiary/10 border border-tertiary/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-              <span className="material-symbols-outlined text-[40px] text-tertiary" style={{ fontVariationSettings: "'FILL' 1" }}>code_blocks</span>
+            <div className="w-20 h-20 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <span className="material-symbols-outlined text-[40px] text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>code_blocks</span>
             </div>
             <h2 className="text-2xl font-bold text-on-surface mb-3">Talent / Builder</h2>
             <p className="text-sm text-on-surface-variant">
@@ -104,10 +104,10 @@ export default function RoleSelectionPage() {
           <button 
             onClick={() => selectRole("investor")}
             disabled={loading}
-            className="glass-panel p-8 rounded-2xl flex flex-col items-center text-center border border-white/10 hover:border-secondary/50 transition-all holographic-lift group disabled:opacity-50"
+            className="glass-panel p-8 rounded-2xl flex flex-col items-center text-center border border-white/10 hover:border-primary/50 transition-all holographic-lift group disabled:opacity-50"
           >
-            <div className="w-20 h-20 rounded-full bg-secondary/10 border border-secondary/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-              <span className="material-symbols-outlined text-[40px] text-secondary" style={{ fontVariationSettings: "'FILL' 1" }}>monitoring</span>
+            <div className="w-20 h-20 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <span className="material-symbols-outlined text-[40px] text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>monitoring</span>
             </div>
             <h2 className="text-2xl font-bold text-on-surface mb-3">Investor</h2>
             <p className="text-sm text-on-surface-variant">

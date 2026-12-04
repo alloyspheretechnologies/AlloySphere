@@ -54,7 +54,7 @@ export default function WorkspacePage() {
           <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block" style={{ fontVariationSettings: "'FILL' 1" }}>grid_view</span>
           <h2 className="text-xl font-bold mb-2">No Workspace Found</h2>
           <p className="text-sm text-on-surface-variant mb-6">Create a startup from the dashboard to set up your workspace.</p>
-          <Link href="/startup" className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-all inline-block">
+          <Link href="/startup" className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all inline-block">
             Go to Startup
           </Link>
         </div>

@@ -58,7 +58,7 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
   };
 
   return (
-    <header className="bg-background/85 backdrop-blur-xl w-full z-50 fixed top-0 border-b border-white/10 shadow-[0_0_20px_rgba(132,43,210,0.1)]">
+    <header className="bg-background/85 backdrop-blur-xl w-full z-50 fixed top-0 border-b border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.25)]">
       <nav
         aria-label="Workspace top navigation"
         className="flex justify-between items-center w-full px-3 sm:px-6 md:px-8 py-1.5 md:py-2 max-w-[1920px] mx-auto gap-2"
@@ -192,7 +192,7 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
           />
           <button
             type="submit"
-            className="px-4 py-2 bg-white text-black rounded-xl text-xs font-semibold shrink-0"
+            className="px-4 py-2 bg-primary text-on-primary rounded-xl text-xs font-semibold shrink-0"
           >
             Search
           </button>

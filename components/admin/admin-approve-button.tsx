@@ -52,7 +52,7 @@ export function AdminApproveButton({
       type="button"
       onClick={handleApprove}
       disabled={approving}
-      className="text-blue-400 hover:text-blue-300 font-medium transition-colors disabled:opacity-50"
+      className="text-primary hover:text-primary/80 font-medium transition-colors disabled:opacity-50"
     >
       {approving ? "Approving..." : "Approve"}
     </button>
