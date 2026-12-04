@@ -91,7 +91,9 @@ export const startupService = {
 
     let query = supabase
       .from('startups')
-      .select('*', { count: 'exact' });
+      // 'estimated' is exact for small result sets and switches to the query
+      // planner's estimate for large ones, so paging stays fast at scale.
+      .select('*', { count: 'estimated' });
 
     if (options?.industry) query = query.eq('industry', options.industry);
     if (options?.stage) query = query.eq('stage', options.stage);

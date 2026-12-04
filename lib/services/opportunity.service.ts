@@ -1,3 +1,4 @@
+import { sanitizeSearchInput } from '@/lib/utils';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { Opportunity, OpportunityInsert, OpportunityUpdate, OpportunityListingView } from '@/lib/types';
 
@@ -38,14 +39,19 @@ export const opportunityService = {
 
     let query = supabase
       .from('opportunity_listing_view')
-      .select('*', { count: 'exact' })
+      // 'estimated' is exact for small result sets and uses the planner's
+      // estimate for large ones, so paging stays fast at scale.
+      .select('*', { count: 'estimated' })
       .eq('status', 'open');
 
     if (options?.startupId) query = query.eq('startup_id', options.startupId);
     if (options?.commitment) query = query.eq('commitment', options.commitment);
     if (options?.skills?.length) query = query.overlaps('required_skills', options.skills);
     if (options?.search) {
-      query = query.or(`title.ilike.%${options.search}%,description.ilike.%${options.search}%`);
+      // Escape the search text: commas and parentheses would otherwise break
+      // (or rewrite) the PostgREST filter expression.
+      const q = sanitizeSearchInput(options.search);
+      query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`);
     }
 
     const { data, error, count } = await query

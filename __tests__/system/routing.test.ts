@@ -47,15 +47,15 @@ import { createServerClient } from '@supabase/ssr';
 jest.mock('@supabase/ssr', () => ({
   createServerClient: jest.fn().mockImplementation(() => ({
     auth: {
-      getUser: jest.fn().mockResolvedValue({
-        data: { user: { id: 'auth-123' } },
+      getClaims: jest.fn().mockResolvedValue({
+        data: { claims: { sub: 'auth-123' } },
         error: null,
       }),
     },
     from: jest.fn().mockReturnValue({
       select: jest.fn().mockReturnValue({
         eq: jest.fn().mockReturnValue({
-          single: jest.fn().mockResolvedValue({
+          maybeSingle: jest.fn().mockResolvedValue({
             data: { role: 'founder', onboarding_complete: true },
             error: null,
           }),
@@ -78,7 +78,7 @@ describe('System Routing & Middleware', () => {
     // Override the mock for this specific test
     (createServerClient as jest.Mock).mockImplementationOnce(() => ({
       auth: {
-        getUser: jest.fn().mockResolvedValue({ data: { user: null }, error: null }),
+        getClaims: jest.fn().mockResolvedValue({ data: null, error: null }),
       },
     }));
 
@@ -91,7 +91,7 @@ describe('System Routing & Middleware', () => {
   it('should allow unauthenticated access to public routes', async () => {
     (createServerClient as jest.Mock).mockImplementationOnce(() => ({
       auth: {
-        getUser: jest.fn().mockResolvedValue({ data: { user: null }, error: null }),
+        getClaims: jest.fn().mockResolvedValue({ data: null, error: null }),
       },
     }));
 
@@ -107,5 +107,41 @@ describe('System Routing & Middleware', () => {
     const res = await middleware(req);
     
     expect(new URL(res.headers.get('location')!).pathname).toBe('/home');
+  });
+
+  it('should not send a signed-in user to onboarding when the profile lookup fails', async () => {
+    (createServerClient as jest.Mock).mockImplementationOnce(() => ({
+      auth: {
+        getClaims: jest.fn().mockResolvedValue({ data: { claims: { sub: 'auth-123' } }, error: null }),
+      },
+      from: jest.fn().mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            maybeSingle: jest.fn().mockResolvedValue({ data: null, error: { message: 'timeout' } }),
+          }),
+        }),
+      }),
+    }));
+
+    const res = await middleware(createRequest('/home'));
+    expect(res.headers.get('location')).toBeNull();
+  });
+
+  it('should send a signed-in user without a finished profile to role selection', async () => {
+    (createServerClient as jest.Mock).mockImplementationOnce(() => ({
+      auth: {
+        getClaims: jest.fn().mockResolvedValue({ data: { claims: { sub: 'auth-123' } }, error: null }),
+      },
+      from: jest.fn().mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+          }),
+        }),
+      }),
+    }));
+
+    const res = await middleware(createRequest('/home'));
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/role-selection');
   });
 });

@@ -39,11 +39,14 @@ export default function FeedPage() {
       const supabase = getSupabaseBrowserClient();
       
       // Load Posts
-      const { data } = await supabase
+      const { data, error: postsError } = await supabase
         .from("posts")
         .select("*, author:profiles!posts_author_id_fkey(*), startup:startups!posts_startup_id_fkey(name, slug)")
         .order("created_at", { ascending: false })
         .limit(50);
+      if (postsError) {
+        toast.error("Couldn't load the feed. Please refresh to try again.");
+      }
       setPosts(data || []);
 
       if (prof) {
@@ -80,19 +83,31 @@ export default function FeedPage() {
       const supabase = getSupabaseBrowserClient();
       const { postService } = await import('@/lib/services/post.service');
       
-      const { data: userStartups } = await supabase.from("startup_members").select("startup_id").eq("user_id", profile.id).eq("role", "owner").maybeSingle();
+      // limit(1): a founder who owns several startups would otherwise make
+      // maybeSingle() fail and the post would silently lose its startup link.
+      const { data: userStartups } = await supabase.from("startup_members").select("startup_id").eq("user_id", profile.id).eq("role", "owner").limit(1).maybeSingle();
 
       const mediaUrls: string[] = [];
       const attachments: any[] = [];
 
+      // Stop if any upload fails, rather than publishing a post that is
+      // silently missing the files the user attached.
       for (const file of mediaFiles) {
-        const { data } = await postService.uploadAttachment(profile.id, file, 'media');
-        if (data) mediaUrls.push(data.url);
+        const { data, error: uploadError } = await postService.uploadAttachment(profile.id, file, 'media');
+        if (uploadError || !data) {
+          toast.error(`Couldn't upload "${file.name}". Your post was not published.`);
+          return;
+        }
+        mediaUrls.push(data.url);
       }
 
       for (const file of docFiles) {
-        const { data } = await postService.uploadAttachment(profile.id, file, 'document');
-        if (data) attachments.push(data);
+        const { data, error: uploadError } = await postService.uploadAttachment(profile.id, file, 'document');
+        if (uploadError || !data) {
+          toast.error(`Couldn't upload "${file.name}". Your post was not published.`);
+          return;
+        }
+        attachments.push(data);
       }
 
       const { error: postErr } = await postService.createPost({
