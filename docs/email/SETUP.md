@@ -64,17 +64,18 @@ Run `supabase/migrations/20261204000038_email_notifications.sql` once in the
 Supabase SQL Editor (after a backup, as in `docs/security/RUNBOOK.md`). It is
 safe to re-run. It needs the security-hardening migration (00034) first.
 
-### 4. Create the Database Webhook (Supabase dashboard)
-**Database > Webhooks > Create a new hook** (this enables the `pg_net`
-extension the first time):
+### 4. Connect the database to the site
+Run `supabase/migrations/20261204000039_email_webhook.sql` in the SQL Editor,
+then store the secret in Vault (same value as `WEBHOOK_SECRET` in Vercel):
 
-- Name: `email_notifications`
-- Table: `public.notifications`, Events: **Insert** only
-- Type: **HTTP Request**, Method **POST**
-- URL: `https://alloysphere.online/api/webhooks/notifications`
-- Timeout: `5000` ms
-- HTTP Headers: `Authorization` = `Bearer <WEBHOOK_SECRET from step 2>`,
-  `Content-Type` = `application/json`
+```sql
+select vault.create_secret('<WEBHOOK_SECRET>', 'email_webhook_secret');
+```
+
+The trigger POSTs every new notification to
+`https://alloysphere.online/api/webhooks/notifications` with
+`Authorization: Bearer <secret>`. Without the Vault secret it does nothing.
+Delivery attempts are visible in `net._http_response`.
 
 ### 5. Test
 1. Sign in as an admin, open **Admin > Product update email**, fill it in and
