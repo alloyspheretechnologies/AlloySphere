@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuthStore } from "@/lib/store/useAuthStore";
 
 const NAV_LINKS = [
   { href: "/discover", label: "Discover Startups" },
@@ -15,6 +16,7 @@ const NAV_LINKS = [
 
 export function PublicNavbar() {
   const pathname = usePathname();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const menuOpen = openPath === pathname;
   const setMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
@@ -78,18 +80,29 @@ export function PublicNavbar() {
 
         {/* Desktop Auth + Mobile Hamburger */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link
-            href="/login"
-            className="hidden sm:inline-flex items-center text-sm font-semibold text-on-surface-variant hover:text-white transition-colors px-3 py-2 min-h-[40px]"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/role-selection"
-            className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary/90 transition-all text-sm min-h-[40px]"
-          >
-            Sign Up
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              href="/home"
+              className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary/90 transition-all text-sm min-h-[40px]"
+            >
+              Go to dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden sm:inline-flex items-center text-sm font-semibold text-on-surface-variant hover:text-white transition-colors px-3 py-2 min-h-[40px]"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/role-selection"
+                className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary/90 transition-all text-sm min-h-[40px]"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
 
           <button
             type="button"
@@ -132,6 +145,17 @@ export function PublicNavbar() {
               );
             })}
           </div>
+          {isAuthenticated ? (
+            <div className="pt-3 border-t border-white/10">
+              <Link
+                href="/home"
+                onClick={() => setMenuOpen(false)}
+                className="block py-2.5 text-center rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 transition-colors"
+              >
+                Go to dashboard
+              </Link>
+            </div>
+          ) : (
           <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-3">
             <Link
               href="/login"
@@ -148,6 +172,7 @@ export function PublicNavbar() {
               Sign Up
             </Link>
           </div>
+          )}
         </div>
       )}
     </header>
