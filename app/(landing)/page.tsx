@@ -73,13 +73,13 @@ export default function LandingPage() {
         >
           <div className="relative z-10 space-y-6 max-w-4xl mx-auto">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white text-xs font-label-md tracking-wider uppercase mb-4 holographic-lift">
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
               System Online v3.0
             </div>
 
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-display-lg font-bold tracking-tight text-white leading-tight">
               The Startup <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-primary">
                 Operating System
               </span>
             </h1>
@@ -92,7 +92,7 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
               <Link
                 href="/role-selection"
-                className="px-8 py-3 bg-white text-black rounded-lg font-semibold hover:bg-gray-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] w-full sm:w-auto"
+                className="px-8 py-3 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary/90 transition-all shadow-[0_0_24px_rgba(255,210,63,0.3)] w-full sm:w-auto"
               >
                 Start Building
               </Link>

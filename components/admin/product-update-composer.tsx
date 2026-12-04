@@ -92,7 +92,7 @@ export function ProductUpdateComposer() {
           type="button"
           disabled={!ready || !tested || busy !== null}
           onClick={() => submit("send")}
-          className="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-black hover:bg-white/90 disabled:opacity-40"
+          className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:bg-primary/90 disabled:opacity-40"
         >
           {busy === "send" ? "Sending..." : "Send to users"}
         </button>

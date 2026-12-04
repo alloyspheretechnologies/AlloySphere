@@ -16,9 +16,9 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#000000",
+          background: "#1c1e22",
           borderRadius: 14,
-          border: "2px solid rgba(255,255,255,0.2)",
+          border: "2px solid rgba(255,210,63,0.35)",
         }}
       >
         <svg
@@ -30,7 +30,7 @@ export default function Icon() {
         >
           <path
             d="M12 4L3.5 19H20.5L12 4Z"
-            stroke="#FFFFFF"
+            stroke="#FFD23F"
             strokeWidth="2.2"
             strokeLinejoin="round"
           />

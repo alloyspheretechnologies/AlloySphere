@@ -40,10 +40,10 @@ export function ThreeBackground() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-[-1] pointer-events-none bg-black"
+      className="fixed inset-0 z-[-1] pointer-events-none bg-background"
     >
       {shouldRender && <ThreeBackgroundCanvas />}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_20%,_#000000_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_20%,_#141619_100%)]" />
     </div>
   );
 }

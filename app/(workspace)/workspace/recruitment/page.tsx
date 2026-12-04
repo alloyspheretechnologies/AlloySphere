@@ -175,7 +175,7 @@ export default function RecruitmentPage() {
         </p>
         <Link
           href="/startup/create"
-          className="px-6 py-2.5 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 inline-block"
+          className="px-6 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 inline-block"
         >
           Launch Startup
         </Link>
@@ -197,7 +197,7 @@ export default function RecruitmentPage() {
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="px-5 py-2.5 bg-white text-black rounded-xl font-semibold text-sm hover:bg-white/90 transition-all flex items-center justify-center gap-2 shrink-0"
+          className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shrink-0"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
             add
@@ -302,7 +302,7 @@ export default function RecruitmentPage() {
                   aria-pressed={appFilter === f.id}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                     appFilter === f.id
-                      ? "bg-white text-black border-white"
+                      ? "bg-primary text-on-primary border-primary"
                       : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
                   }`}
                 >
@@ -488,7 +488,7 @@ export default function RecruitmentPage() {
               type="button"
               onClick={handleCreateRole}
               disabled={!title.trim() || creating}
-              className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50"
+              className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {creating ? "Publishing..." : "Publish Role"}
             </button>

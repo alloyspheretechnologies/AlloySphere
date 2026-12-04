@@ -22,7 +22,7 @@ export function NoWorkspace() {
         </p>
         <Link
           href={isFounder ? "/startup/create" : "/jobs"}
-          className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-all inline-block"
+          className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all inline-block"
         >
           {isFounder ? "Create your startup" : "Browse open roles"}
         </Link>

@@ -86,7 +86,7 @@ export function InvestorPreferencesEditor({
 
   const chip = (active: boolean) =>
     `px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-      active ? "bg-white text-black border-white" : "bg-white/5 border-white/10 text-on-surface-variant hover:border-white/20"
+      active ? "bg-primary text-on-primary border-primary" : "bg-white/5 border-white/10 text-on-surface-variant hover:border-white/20"
     }`;
 
   return (
@@ -94,7 +94,7 @@ export function InvestorPreferencesEditor({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-4 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors flex items-center gap-2"
+        className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2"
       >
         <span aria-hidden="true" className="material-symbols-outlined text-[18px]">tune</span> Edit investment preferences
       </button>
@@ -154,7 +154,7 @@ export function InvestorPreferencesEditor({
             <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 text-sm text-on-surface-variant hover:text-white">
               Cancel
             </button>
-            <button type="button" onClick={save} disabled={saving} className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50">
+            <button type="button" onClick={save} disabled={saving} className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50">
               {saving ? "Saving..." : "Save preferences"}
             </button>
           </div>

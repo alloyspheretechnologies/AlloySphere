@@ -14,7 +14,7 @@ export function PublicFooter() {
             aria-label="AlloySphere Home"
             className="inline-flex items-center gap-2 text-white"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-xl">
+            <span aria-hidden="true" className="material-symbols-outlined text-xl text-primary">
               change_history
             </span>
             <span className="font-bold text-base">AlloySphere</span>

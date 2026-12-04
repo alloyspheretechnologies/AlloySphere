@@ -118,7 +118,7 @@ export default function WorkspaceSettingsPage() {
 
         <div className="pt-6 border-t border-white/10 flex justify-end">
           <button type="button" onClick={handleSave} disabled={saving}
-            className="w-full sm:w-auto px-8 py-3 bg-white text-black rounded-xl text-sm font-bold hover:bg-white/90 transition-all disabled:opacity-50 btn-glow">
+            className="w-full sm:w-auto px-8 py-3 bg-primary text-on-primary rounded-xl text-sm font-bold hover:bg-primary/90 transition-all disabled:opacity-50 btn-glow">
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>

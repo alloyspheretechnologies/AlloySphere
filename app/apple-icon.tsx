@@ -17,7 +17,7 @@ export default function AppleIcon() {
           alignItems: "center",
           justifyContent: "center",
           background:
-            "linear-gradient(135deg, #18181b 0%, #09090b 60%, #000000 100%)",
+            "linear-gradient(135deg, #2a2d33 0%, #1c1e22 60%, #141619 100%)",
           borderRadius: 36,
         }}
       >
@@ -30,7 +30,7 @@ export default function AppleIcon() {
         >
           <path
             d="M12 4L3.5 19H20.5L12 4Z"
-            stroke="#FFFFFF"
+            stroke="#FFD23F"
             strokeWidth="2.1"
             strokeLinejoin="round"
           />

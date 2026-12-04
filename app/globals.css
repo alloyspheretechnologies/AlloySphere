@@ -11,26 +11,52 @@
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   
-  /* Monochromatic Premium Scale */
-  --color-primary: #ffffff;
-  --color-on-primary: #000000;
-  
-  --color-secondary: #a1a1aa;
-  --color-on-secondary: #000000;
-  
-  --color-tertiary: #d4d4d8;
-  --color-on-tertiary: #000000;
+  /*
+   * AlloySphere brand palette
+   *   Deep Graphite   #1C1E22  (canvas and surfaces)
+   *   Soft Cloud White #F4F4F1 (text and light surfaces)
+   *   Sunshine Yellow #FFD23F  (primary actions, highlights, focus)
+   * Tailwind's white/black are remapped so existing utilities such as
+   * text-white, border-white/10 and text-black follow the brand palette.
+   */
+  --color-white: #f4f4f1;
+  --color-black: #141619;
 
-  --color-surface: #0a0a0a;
-  --color-on-surface: #ffffff;
-  --color-surface-variant: #171717;
-  --color-on-surface-variant: #a1a1aa;
-  
-  --color-surface-container-lowest: #000000;
-  --color-surface-container-low: #0a0a0a;
-  --color-surface-container: #111111;
-  --color-surface-container-high: #171717;
-  --color-surface-container-highest: #262626;
+  --color-graphite: #1c1e22;
+  --color-cloud: #f4f4f1;
+  --color-sunshine: #ffd23f;
+
+  --color-primary: #ffd23f;
+  --color-on-primary: #1c1e22;
+  --color-primary-foreground: #1c1e22;
+
+  --color-secondary: #a9adb5;
+  --color-on-secondary: #1c1e22;
+  --color-secondary-container: #ffd23f;
+
+  --color-tertiary: #d3d5d9;
+  --color-on-tertiary: #1c1e22;
+
+  --color-surface: #1c1e22;
+  --color-on-surface: #f4f4f1;
+  --color-surface-variant: #2a2d33;
+  --color-on-surface-variant: #a9adb5;
+
+  --color-surface-container-lowest: #141619;
+  --color-surface-container-low: #1c1e22;
+  --color-surface-container: #22252a;
+  --color-surface-container-high: #2a2d33;
+  --color-surface-container-highest: #34383f;
+
+  --color-muted: #2a2d33;
+  --color-muted-foreground: #a9adb5;
+  --color-card: #22252a;
+  --color-card-foreground: #f4f4f1;
+  --color-accent: #34383f;
+  --color-accent-foreground: #f4f4f1;
+  --color-popover: #22252a;
+  --color-popover-foreground: #f4f4f1;
+  --color-destructive: #f87171;
 
   /* Fonts */
   --font-headline-lg: "Inter", sans-serif;
@@ -49,20 +75,20 @@
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
 
-  --color-border: #262626;
-  --color-input: #171717;
-  --color-ring: #ffffff;
+  --color-border: #34383f;
+  --color-input: #2a2d33;
+  --color-ring: #ffd23f;
 }
 
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #1c1e22;
+  --foreground: #f4f4f1;
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #1c1e22;
+  --foreground: #f4f4f1;
 }
 
 @layer base {
@@ -74,37 +100,46 @@
   }
   html {
     @apply font-sans;
+    color-scheme: dark;
+  }
+  ::selection {
+    background: rgba(255, 210, 63, 0.35);
+    color: #f4f4f1;
+  }
+  :focus-visible {
+    outline: 2px solid #ffd23f;
+    outline-offset: 2px;
   }
 }
 
 @layer utilities {
   .glass-panel {
-    background: rgba(10, 10, 10, 0.7);
+    background: rgba(34, 37, 42, 0.72);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(244, 244, 241, 0.1);
     box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.5);
   }
   
-  /* Removed purple neon-glow, replaced with subtle white ambient glow */
+  /* Subtle sunshine ambient glow */
   .neon-glow {
-    box-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0 30px rgba(255, 210, 63, 0.08);
   }
 
   .avatar-glow {
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 15px rgba(255, 210, 63, 0.18);
   }
 
-  /* Crisp lift animation, no purple */
+  /* Crisp lift animation */
   .holographic-lift {
     transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
   
   .holographic-lift:hover {
     transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(17, 17, 17, 0.8);
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 210, 63, 0.25);
+    border-color: rgba(255, 210, 63, 0.3);
+    background: rgba(42, 45, 51, 0.85);
   }
 
   .btn-glow {
@@ -112,7 +147,7 @@
   }
   
   .btn-glow:hover {
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 20px rgba(255, 210, 63, 0.25);
     transform: translateY(-1px);
   }
 }
@@ -169,7 +204,7 @@
   /* Custom scrollbar for overflow containers */
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    scrollbar-color: rgba(244, 244, 241, 0.1) transparent;
   }
   .custom-scrollbar::-webkit-scrollbar {
     width: 4px;
@@ -178,11 +213,11 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(244, 244, 241, 0.1);
     border-radius: 2px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(244, 244, 241, 0.2);
   }
 }
 

@@ -309,7 +309,7 @@ export default function FeedPage() {
           <p className="text-on-surface-variant mt-1">Updates, milestones, and announcements.</p>
         </div>
         <button onClick={() => setShowCreate(true)}
-          className="px-5 py-2 bg-white text-black rounded-xl font-semibold text-sm hover:bg-white/90 transition-all flex items-center gap-2 shadow-glow">
+          className="px-5 py-2 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center gap-2 shadow-glow">
           <span className="material-symbols-outlined text-[18px]">add</span> Create Post
         </button>
       </header>
@@ -583,7 +583,7 @@ export default function FeedPage() {
           <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
             <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm text-on-surface-variant hover:text-white">Cancel</button>
             <button onClick={handlePost} disabled={(!newContent.trim() && mediaFiles.length === 0 && docFiles.length === 0) || posting}
-              className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 disabled:opacity-50 flex items-center gap-2">
+              className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2">
               {posting ? "Posting..." : "Post"} <span className="material-symbols-outlined text-[16px]">send</span>
             </button>
           </div>

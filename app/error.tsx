@@ -25,7 +25,7 @@ export default function GlobalError({
       <div className="flex gap-4">
         <button
           onClick={() => reset()}
-          className="px-6 py-3 bg-white text-black font-semibold rounded-xl hover:bg-white/90 transition-all btn-glow"
+          className="px-6 py-3 bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary/90 transition-all btn-glow"
         >
           Try again
         </button>

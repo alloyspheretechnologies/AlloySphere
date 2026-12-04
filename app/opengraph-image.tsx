@@ -20,8 +20,8 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "72px",
           background:
-            "radial-gradient(circle at 80% 20%, #1f2937 0%, #09090b 55%, #000000 100%)",
-          color: "#ffffff",
+            "radial-gradient(circle at 80% 20%, #34383f 0%, #1c1e22 55%, #141619 100%)",
+          color: "#f4f4f1",
           fontFamily: "sans-serif",
         }}
       >
@@ -40,7 +40,8 @@ export default function OpenGraphImage() {
               width: 44,
               height: 44,
               borderRadius: 12,
-              border: "2px solid rgba(255,255,255,0.25)",
+              border: "2px solid #ffd23f",
+              color: "#ffd23f",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -67,7 +68,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: 26,
-              color: "#a1a1aa",
+              color: "#a9adb5",
               maxWidth: "860px",
               lineHeight: 1.4,
             }}
@@ -82,10 +83,10 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid rgba(255,255,255,0.12)",
+            borderTop: "1px solid rgba(244,244,241,0.12)",
             paddingTop: "24px",
             fontSize: 20,
-            color: "#d4d4d8",
+            color: "#d3d5d9",
           }}
         >
           <span>alloysphere.online</span>

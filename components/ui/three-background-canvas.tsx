@@ -35,7 +35,7 @@ function ParticleNetwork() {
       <Points ref={ref} positions={positions} stride={3} frustumCulled={false}>
         <PointMaterial
           transparent
-          color="#ffffff"
+          color="#ffd23f"
           size={0.05}
           sizeAttenuation={true}
           depthWrite={false}
@@ -53,10 +53,10 @@ export default function ThreeBackgroundCanvas() {
       dpr={[1, 2]}
       gl={{ powerPreference: "high-performance", antialias: false }}
       onCreated={(state) => {
-        state.gl.setClearColor("#000000");
+        state.gl.setClearColor("#1c1e22");
       }}
     >
-      <fog attach="fog" args={["#000000", 5, 25]} />
+      <fog attach="fog" args={["#1c1e22", 5, 25]} />
       <ParticleNetwork />
     </Canvas>
   );

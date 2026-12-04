@@ -65,7 +65,7 @@ export default async function UnsubscribePage({
           <input type="hidden" name="c" value={parsed.scope} />
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-black hover:bg-white/90 transition-colors"
+            className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:bg-primary/90 transition-colors"
           >
             Unsubscribe
           </button>

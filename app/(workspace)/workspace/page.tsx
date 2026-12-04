@@ -100,7 +100,7 @@ export default function WorkspacePage() {
             <span aria-hidden="true" className="material-symbols-outlined text-[18px]">visibility</span> Public profile
           </Link>
           {canManage && (
-            <Link href="/workspace/recruitment" className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm bg-white text-black font-semibold hover:bg-white/90 transition-colors">
+            <Link href="/workspace/recruitment" className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm bg-primary text-on-primary font-semibold hover:bg-primary/90 transition-colors">
               <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span> Post a role
             </Link>
           )}

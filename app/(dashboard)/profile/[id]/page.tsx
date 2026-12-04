@@ -88,7 +88,7 @@ export default function PublicProfilePage() {
             <button
               type="button"
               onClick={() => router.push(`/messages?to=${id}`)}
-              className="px-5 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors flex items-center gap-2">
+              className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
               Message
             </button>

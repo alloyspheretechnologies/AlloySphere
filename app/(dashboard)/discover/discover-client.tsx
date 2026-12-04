@@ -159,7 +159,7 @@ export function DiscoverClient({
                 onClick={() => setFilterStage(stage)}
                 className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all capitalize ${
                   filterStage === stage
-                    ? "bg-white text-black border-white"
+                    ? "bg-primary text-on-primary border-primary"
                     : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
                 }`}
               >
@@ -268,7 +268,7 @@ export function DiscoverClient({
                 </Link>
                 <button
                   onClick={() => handleFollow(startup.id)}
-                  className="py-2 px-4 bg-white text-black rounded-xl transition-all text-sm font-semibold hover:bg-white/90"
+                  className="py-2 px-4 bg-primary text-on-primary rounded-xl transition-all text-sm font-semibold hover:bg-primary/90"
                 >
                   Follow
                 </button>

@@ -70,7 +70,7 @@ export default function TeamPage() {
         </div>
         {canManage && (
           <Link href="/workspace/recruitment"
-            className="px-5 py-2.5 bg-white text-black rounded-xl font-semibold text-sm hover:bg-white/90 transition-all flex items-center justify-center gap-2 shrink-0">
+            className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shrink-0">
             <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span> Add people via Hiring
           </Link>
         )}

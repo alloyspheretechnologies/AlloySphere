@@ -30,7 +30,7 @@ const geistMono = Geist({
 const googleVerification = getGoogleVerificationToken();
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#1c1e22",
   width: "device-width",
   initialScale: 1,
 };

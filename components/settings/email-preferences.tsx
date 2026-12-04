@@ -19,7 +19,7 @@ function Toggle({ on, label, disabled, onChange }: { on: boolean; label: string;
       disabled={disabled}
       aria-label={label}
       aria-pressed={on}
-      className={`w-11 h-6 rounded-full transition-all relative shrink-0 disabled:opacity-40 ${on ? "bg-white" : "bg-white/10"}`}
+      className={`w-11 h-6 rounded-full transition-all relative shrink-0 disabled:opacity-40 ${on ? "bg-primary" : "bg-white/10"}`}
     >
       <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${on ? "left-[22px] bg-black" : "left-0.5 bg-white/40"}`} />
     </button>

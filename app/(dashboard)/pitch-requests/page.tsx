@@ -133,7 +133,7 @@ export default function PitchRequestsPage() {
         {["all", "pending", "accepted", "declined"].map((s) => (
           <button key={s} onClick={() => setFilter(s)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
-              filter === s ? "bg-white text-black border-white" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+              filter === s ? "bg-primary text-on-primary border-primary" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
             }`}>
             {s === "all" ? `All (${requests.length})` : `${s} (${requests.filter(r => r.status === s).length})`}
           </button>
@@ -202,7 +202,7 @@ export default function PitchRequestsPage() {
                       )}
                       {req.status === "accepted" && (
                         <Link href={`/messages?to=${req.founder_id}`}
-                          className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-white text-black hover:bg-white/90 transition-colors">
+                          className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-primary text-on-primary hover:bg-primary/90 transition-colors">
                           Message founder
                         </Link>
                       )}
@@ -211,7 +211,7 @@ export default function PitchRequestsPage() {
 
                   {role !== 'investor' && req.status === "accepted" && (
                     <Link href={`/messages?to=${req.investor_id}`}
-                      className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-white text-black hover:bg-white/90 transition-colors shrink-0">
+                      className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-primary text-on-primary hover:bg-primary/90 transition-colors shrink-0">
                       Message investor
                     </Link>
                   )}
@@ -256,7 +256,7 @@ export default function PitchRequestsPage() {
           <p className="text-sm text-on-surface-variant mb-6">
             {role === 'investor' ? "Find a startup you like and use Request Pitch on its profile." : "When investors request a pitch from your startup, they will appear here."}
           </p>
-          <Link href={role === 'investor' ? "/discover" : "/startup"} className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 inline-block">
+          <Link href={role === 'investor' ? "/discover" : "/startup"} className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 inline-block">
             {role === 'investor' ? "Discover startups" : "Polish your startup profile"}
           </Link>
         </div>

@@ -119,7 +119,7 @@ export default async function OpportunityDetailPage({
 
           <Link
             href={`/jobs?apply=${opp.id}`}
-            className="px-6 py-2.5 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors text-center shrink-0"
+            className="px-6 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors text-center shrink-0"
           >
             Apply for this role
           </Link>
