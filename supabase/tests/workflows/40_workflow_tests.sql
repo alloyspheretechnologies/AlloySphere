@@ -1,7 +1,7 @@
--- Founder / investor / talent workflow tests for 20261204000036_workflow_sync.sql.
+-- Founder / investor / talent workflow tests for 20261204000037_workflow_sync.sql.
 -- Uses the RLS test harness (supabase/tests/rls: stub, live extras, helpers, seed).
 -- Run after scripts/test-rls.sh has built the test database:
---   psql -v ON_ERROR_STOP=1 -d alloysphere_rls_test -f supabase/migrations/20261204000036_workflow_sync.sql
+--   psql -v ON_ERROR_STOP=1 -d alloysphere_rls_test -f supabase/migrations/20261204000037_workflow_sync.sql
 --   psql -v ON_ERROR_STOP=1 -d alloysphere_rls_test -f supabase/tests/workflows/40_workflow_tests.sql
 -- Everything runs in a transaction that is rolled back.
 
