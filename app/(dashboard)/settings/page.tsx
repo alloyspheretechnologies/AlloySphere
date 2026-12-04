@@ -9,6 +9,7 @@ import { investorService } from "@/lib/services/investor.service";
 import AvatarUpload from "@/components/settings/avatar-upload";
 import { DocumentUpload } from "@/components/settings/document-upload";
 import { toast } from "@/components/shared/toast";
+import { EmailPreferences } from "@/components/settings/email-preferences";
 
 type SettingsSection = "profile" | "account" | "notifications" | "privacy" | "danger";
 
@@ -39,17 +40,16 @@ export default function SettingsPage() {
   const [investorProfileUrl, setInvestorProfileUrl] = useState<string | null>(null);
   const [portfolioOverviewUrl, setPortfolioOverviewUrl] = useState<string | null>(null);
 
-  // Notification prefs (visual placeholders)
-  const [emailNotifs, setEmailNotifs] = useState(true);
-  const [pushNotifs, setPushNotifs] = useState(true);
-  const [appActivity, setAppActivity] = useState(true);
-  const [weeklyDigest, setWeeklyDigest] = useState(false);
-
   // Privacy prefs (explicit opt-in for public talent directory)
   const [profilePublic, setProfilePublic] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
 
   const loadData = async () => {
+    // Deep link from emails: /settings?section=notifications
+    const section = new URLSearchParams(window.location.search).get("section");
+    if (section && ["profile", "account", "notifications", "privacy", "danger"].includes(section)) {
+      setActiveSection(section as SettingsSection);
+    }
     try {
       const { data } = await profileService.getCurrentProfile();
       if (data) {
@@ -81,6 +81,7 @@ export default function SettingsPage() {
   };
 
   useEffect(() => { loadData(); }, []);
+
 
   const handleSave = async () => {
     if (!profile) return;
@@ -454,39 +455,10 @@ export default function SettingsPage() {
             <div className="glass-panel p-4 sm:p-6 md:p-8 rounded-2xl border border-white/10 space-y-6 md:space-y-8 animate-in fade-in">
               <div>
                 <h2 className="text-xl font-bold text-white mb-1">Notifications</h2>
-                <p className="text-sm text-on-surface-variant">Choose what notifications you want to receive.</p>
+                <p className="text-sm text-on-surface-variant">Choose which updates AlloySphere emails you about.</p>
               </div>
 
-              <div className="space-y-4">
-                {[
-                  { label: "Email Notifications", desc: "Receive updates via email", state: emailNotifs, set: setEmailNotifs },
-                  { label: "Push Notifications", desc: "Browser push notifications", state: pushNotifs, set: setPushNotifs },
-                  { label: "Application Updates", desc: "When your application status changes", state: appActivity, set: setAppActivity },
-                  { label: "Weekly Digest", desc: "Summary of ecosystem activity", state: weeklyDigest, set: setWeeklyDigest },
-                ].map((item) => (
-                  <div key={item.label} className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
-                    <div>
-                      <div className="text-sm font-medium text-white">{item.label}</div>
-                      <div className="text-xs text-on-surface-variant">{item.desc}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = !item.state;
-                        item.set(next);
-                        toast.success(`${item.label} ${next ? "enabled" : "disabled"}.`);
-                      }}
-                      aria-label={`Toggle ${item.label}`}
-                      aria-pressed={item.state}
-                      className={`w-11 h-6 rounded-full transition-all relative shrink-0 ${item.state ? "bg-white" : "bg-white/10"}`}
-                    >
-                      <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${
-                        item.state ? "left-[22px] bg-black" : "left-0.5 bg-white/40"
-                      }`} />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <EmailPreferences profileId={profile?.id ?? null} />
             </div>
           )}
 

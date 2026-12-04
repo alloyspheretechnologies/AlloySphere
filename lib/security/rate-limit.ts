@@ -43,6 +43,9 @@ export const RATE_LIMITS = {
   webhook: { name: 'webhook:notifications', limit: 600, windowSec: 60 },
   authCallback: { name: 'auth:callback:ip', limit: 30, windowSec: 60 * 5 },
   publicApi: { name: 'api:public:ip', limit: 120, windowSec: 60 },
+  unsubscribe: { name: 'email:unsubscribe:ip', limit: 30, windowSec: 60 * 10 },
+  emailPreferences: { name: 'email:preferences:user', limit: 60, windowSec: 60 * 10 },
+  emailBroadcast: { name: 'email:broadcast:user', limit: 10, windowSec: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 // ── In-memory fallback ──────────────────────────────────────────────────

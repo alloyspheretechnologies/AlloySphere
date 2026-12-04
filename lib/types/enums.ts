@@ -41,7 +41,10 @@ export type NotificationType =
   | 'workspace_update'
   | 'member_invited'
   | 'member_joined'
-  | 'startup_followed';
+  | 'startup_followed'
+  | 'startup_liked'
+  | 'connection_request'
+  | 'welcome';
 
 export type ConnectionStatus = 'pending' | 'accepted' | 'rejected' | 'blocked';
 

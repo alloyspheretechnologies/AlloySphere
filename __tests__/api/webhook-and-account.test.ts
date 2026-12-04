@@ -1,26 +1,34 @@
 /**
  * @jest-environment node
  */
-const mockSend = jest.fn().mockResolvedValue({ data: {}, error: null });
+const mockSend = jest.fn().mockResolvedValue({ id: 'em_1', error: null });
 jest.mock('@/lib/services/email.service', () => ({
-  emailService: {
-    sendMessageEmail: (...a: unknown[]) => mockSend('message', ...a),
-    sendConnectionEmail: (...a: unknown[]) => mockSend('connection', ...a),
-    sendApplicationEmail: (...a: unknown[]) => mockSend('application', ...a),
-    sendNotificationEmail: (...a: unknown[]) => mockSend('notification', ...a),
-  },
+  sendEmail: (...a: unknown[]) => mockSend(...a),
+  composeNotificationEmail: (recipient: { email: string }, plan: { ctaPath: string; subject: string }) => ({
+    to: recipient.email,
+    subject: plan.subject,
+    ctaPath: plan.ctaPath,
+  }),
 }));
+
+const mockResolve = jest.fn();
+const mockClaim = jest.fn().mockResolvedValue(true);
+const mockFinish = jest.fn().mockResolvedValue(undefined);
+jest.mock('@/lib/email/recipients', () => {
+  const actual = jest.requireActual('@/lib/email/recipients');
+  return {
+    allowsCategory: actual.allowsCategory,
+    DEFAULT_PREFERENCES: actual.DEFAULT_PREFERENCES,
+    resolveRecipient: (...a: unknown[]) => mockResolve(...a),
+    claimEmail: (...a: unknown[]) => mockClaim(...a),
+    finishEmail: (...a: unknown[]) => mockFinish(...a),
+  };
+});
 
 const mockDeleteUser = jest.fn().mockResolvedValue({ error: null });
 jest.mock('@/lib/supabase/server', () => ({
   createSupabaseAdminClient: async () => ({
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { user_id: 'auth-1' } }) }) }) }),
-    auth: {
-      admin: {
-        getUserById: async () => ({ data: { user: { email: 'user@example.test' } } }),
-        deleteUser: mockDeleteUser,
-      },
-    },
+    auth: { admin: { deleteUser: mockDeleteUser } },
   }),
 }));
 
@@ -30,17 +38,20 @@ jest.mock('@/lib/security/auth', () => ({ getAuthContext: () => mockGetAuthConte
 import { POST as webhook } from '@/app/api/webhooks/notifications/route';
 import { POST as deleteAccount } from '@/app/api/auth/delete-account/route';
 import { __resetMemoryRateLimits } from '@/lib/security/rate-limit';
+import { DEFAULT_PREFERENCES } from '@/lib/email/recipients';
 
 const SECRET = 'test-webhook-secret-0123456789abcdef';
+const PROFILE = '11111111-1111-1111-1111-111111111111';
 const payload = {
   type: 'INSERT',
   table: 'notifications',
   record: {
-    user_id: '11111111-1111-1111-1111-111111111111',
+    id: '22222222-2222-2222-2222-222222222222',
+    user_id: PROFILE,
     type: 'startup_liked',
     title: 'Someone liked your startup',
     body: 'hi',
-    data: { link: '//evil.example/phish' },
+    data: { link: '//evil.example/phish', startup_id: '33333333-3333-3333-3333-333333333333' },
   },
 };
 
@@ -52,9 +63,19 @@ function hook(auth?: string, body: unknown = payload) {
   });
 }
 
+const recipient = (prefs: Partial<typeof DEFAULT_PREFERENCES> = {}) => ({
+  profileId: PROFILE,
+  name: 'Asha Rao',
+  email: 'user@example.test',
+  prefs: { ...DEFAULT_PREFERENCES, unsubscribe_token: 'tok', ...prefs },
+});
+
 beforeEach(() => {
   __resetMemoryRateLimits();
-  mockSend.mockClear();
+  mockSend.mockClear().mockResolvedValue({ id: 'em_1', error: null });
+  mockClaim.mockClear().mockResolvedValue(true);
+  mockFinish.mockClear();
+  mockResolve.mockReset().mockResolvedValue(recipient());
   mockDeleteUser.mockClear();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   process.env.NEXT_PUBLIC_SITE_URL = 'https://alloysphere.online';
@@ -73,19 +94,57 @@ describe('notification webhook', () => {
     expect((await webhook(hook())).status).toBe(401);
   });
 
-  it('accepts the right secret and drops off-site links', async () => {
+  it('accepts the right secret, sends once and drops off-site links', async () => {
     process.env.WEBHOOK_SECRET = SECRET;
     const res = await webhook(hook(`Bearer ${SECRET}`));
     expect(res.status).toBe(200);
     expect(mockSend).toHaveBeenCalledTimes(1);
-    const [, , , , link] = mockSend.mock.calls[0];
-    expect(link).toBeUndefined();
+    expect(mockSend.mock.calls[0][0].ctaPath).toBe('/startup');
+    expect(mockFinish).toHaveBeenCalledWith(expect.anything(), expect.any(String), { status: 'sent', providerId: 'em_1' });
   });
 
-  it('builds on-site links from relative paths only', async () => {
+  it('keeps on-site links to pages that exist', async () => {
     process.env.WEBHOOK_SECRET = SECRET;
-    await webhook(hook(`Bearer ${SECRET}`, { ...payload, record: { ...payload.record, data: { link: '/pitch-requests' } } }));
-    expect(mockSend.mock.calls[0][4]).toBe('https://alloysphere.online/pitch-requests');
+    await webhook(hook(`Bearer ${SECRET}`, { ...payload, record: { ...payload.record, type: 'pitch_request_received', data: { link: '/pitch-requests' } } }));
+    expect(mockSend.mock.calls[0][0].ctaPath).toBe('/pitch-requests');
+  });
+
+  it('respects the category switch', async () => {
+    process.env.WEBHOOK_SECRET = SECRET;
+    mockResolve.mockResolvedValue(recipient({ email_network: false }));
+    const res = await webhook(hook(`Bearer ${SECRET}`));
+    expect(await res.json()).toEqual({ skipped: 'preference_off' });
+    expect(mockClaim).not.toHaveBeenCalled();
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it('respects the master switch, even for welcome emails', async () => {
+    process.env.WEBHOOK_SECRET = SECRET;
+    mockResolve.mockResolvedValue(recipient({ email_enabled: false }));
+    await webhook(hook(`Bearer ${SECRET}`, { ...payload, record: { ...payload.record, type: 'welcome' } }));
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it('skips duplicates already claimed', async () => {
+    process.env.WEBHOOK_SECRET = SECRET;
+    mockClaim.mockResolvedValue(false);
+    const res = await webhook(hook(`Bearer ${SECRET}`));
+    expect(await res.json()).toEqual({ skipped: 'duplicate' });
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it('skips people without a confirmed address', async () => {
+    process.env.WEBHOOK_SECRET = SECRET;
+    mockResolve.mockResolvedValue(null);
+    expect(await (await webhook(hook(`Bearer ${SECRET}`))).json()).toEqual({ skipped: 'no_recipient' });
+  });
+
+  it('releases the claim and reports 502 when the provider fails', async () => {
+    process.env.WEBHOOK_SECRET = SECRET;
+    mockSend.mockResolvedValue({ id: null, error: 'validation_error: bad from' });
+    const res = await webhook(hook(`Bearer ${SECRET}`));
+    expect(res.status).toBe(502);
+    expect(mockFinish).toHaveBeenCalledWith(expect.anything(), expect.any(String), { status: 'failed', error: 'validation_error: bad from' });
   });
 
   it('rejects malformed payloads', async () => {
