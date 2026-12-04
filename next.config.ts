@@ -10,9 +10,9 @@ const isDev = process.env.NODE_ENV !== "production";
  * - PostHog analytics, Sentry error reporting
  * - Google Fonts (Material Symbols stylesheet + font files)
  * - Google / Unsplash avatars and images
- * When Razorpay Checkout or LiveKit are added, extend script-src/frame-src
- * (https://checkout.razorpay.com, https://api.razorpay.com) and connect-src
- * (wss://*.livekit.cloud, https://*.livekit.cloud) here.
+ * - Razorpay Checkout (script, its payment iframe and API calls)
+ * When LiveKit is added, extend connect-src (wss://*.livekit.cloud,
+ * https://*.livekit.cloud) here.
  */
 const supabaseOrigin = (() => {
   try {
@@ -33,14 +33,14 @@ const posthogHost = (() => {
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js App Router inlines bootstrap scripts; nonces would force every page to render dynamically.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://*.posthog.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://*.posthog.com https://checkout.razorpay.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   `img-src 'self' data: blob: ${supabaseOrigin} https://*.supabase.co https://*.googleusercontent.com https://images.unsplash.com`,
   "font-src 'self' data: https://fonts.gstatic.com",
-  `connect-src 'self' ${supabaseOrigin} ${supabaseWs} https://*.supabase.co wss://*.supabase.co ${posthogHost} https://*.posthog.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
+  `connect-src 'self' ${supabaseOrigin} ${supabaseWs} https://*.supabase.co wss://*.supabase.co ${posthogHost} https://*.posthog.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io https://api.razorpay.com https://lumberjack.razorpay.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
   `media-src 'self' blob: ${supabaseOrigin}`,
   "worker-src 'self' blob:",
-  "frame-src 'self'",
+  "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

@@ -50,6 +50,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     {
+      url: buildCanonicalUrl("/pricing"),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: buildCanonicalUrl("/terms"),
       lastModified: now,
       changeFrequency: "yearly",

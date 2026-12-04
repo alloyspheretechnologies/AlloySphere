@@ -157,11 +157,25 @@ const SECTIONS: LegalSection[] = [
     id: "fees",
     title: "Fees",
     body: (
-      <p>
-        The Platform is currently free to use. If we introduce paid features, we will show the
-        price and terms before you are charged, and you will not be charged without your
-        agreement.
-      </p>
+      <>
+        <p>
+          Talent and investor accounts are free. Founders can use a free plan or buy paid plans
+          (Founder Pro, Investor-Ready Cohort seats and Job Boosts) at the prices shown on our{" "}
+          <a href="/pricing" className="underline">Pricing page</a>. We show the price before you
+          pay, and you are never charged without your agreement. Prices are in Indian rupees and
+          taxes are added where applicable. Payments are processed by Razorpay; we do not store
+          your card or bank details.
+        </p>
+        <p id="refunds">
+          <strong>Cancellations and refunds.</strong> You can cancel Founder Pro at any time from
+          Settings or by writing to {COMPANY.supportEmail}; you keep access until the end of the
+          period you paid for, and we do not refund part-used periods. A cohort seat is refunded in
+          full if you cancel at least 7 days before the cohort starts. A Job Boost is not
+          refundable once it is live. If you are charged twice or charged for a failed payment,
+          write to us and we will refund it to the original payment method, usually within 5 to 7
+          business days.
+        </p>
+      </>
     ),
   },
   {

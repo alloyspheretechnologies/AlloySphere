@@ -46,6 +46,8 @@ export const RATE_LIMITS = {
   unsubscribe: { name: 'email:unsubscribe:ip', limit: 30, windowSec: 60 * 10 },
   emailPreferences: { name: 'email:preferences:user', limit: 60, windowSec: 60 * 10 },
   emailBroadcast: { name: 'email:broadcast:user', limit: 10, windowSec: 60 * 60 },
+  billingCheckout: { name: 'billing:checkout:user', limit: 10, windowSec: 60 * 10 },
+  billingVerify: { name: 'billing:verify:user', limit: 30, windowSec: 60 * 10 },
 } satisfies Record<string, RateLimitRule>;
 
 // ── In-memory fallback ──────────────────────────────────────────────────

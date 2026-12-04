@@ -51,6 +51,7 @@ const ONBOARDING_EXCLUDED_PREFIXES = [
   '/terms',
   '/privacy',
   '/unsubscribe',
+  '/pricing',
   '/insights',
   '/discover',
   '/opportunities',

@@ -49,6 +49,21 @@ These variables are categorized for upcoming production analytics, tracking, and
   * **Purpose**: Used to send transactional emails (welcome emails, notifications).
   * **Example**: `re_123456789...`
 
+### Payments (Razorpay)
+Paid plans stay off until `NEXT_PUBLIC_BILLING_ENABLED=true`. Prices live in `lib/billing/plans.ts` and the `public.plans` table.
+
+* **`NEXT_PUBLIC_BILLING_ENABLED`**: `true` opens checkout on `/pricing`. Leave unset during free early access.
+* **`NEXT_PUBLIC_RAZORPAY_KEY_ID`**: Razorpay key id (`rzp_live_...` or `rzp_test_...`).
+* **`RAZORPAY_KEY_SECRET`**: Razorpay key secret. Server only.
+* **`RAZORPAY_WEBHOOK_SECRET`**: secret set on the webhook `https://alloysphere.online/api/webhooks/razorpay` in the Razorpay dashboard. Events: `payment.captured`, `order.paid`, `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`.
+* **`RAZORPAY_PLAN_FOUNDER_PRO_MONTHLY`**: Razorpay plan id for ₹499 / month.
+* **`RAZORPAY_PLAN_FOUNDER_PRO_YEARLY`**: Razorpay plan id for ₹4,999 / year.
+* **`RAZORPAY_PLAN_FOUNDER_PRO_EARLY_MONTHLY`**: Razorpay plan id for ₹299 / month (first 100 founders).
+* **`RAZORPAY_PLAN_INVESTOR_PRO_MONTHLY`** / **`RAZORPAY_PLAN_INVESTOR_PRO_YEARLY`**: for later; Investor Pro is not purchasable yet.
+
+Free-plan limits (1 startup, 10 AI assists a month for founders) are enforced only after running
+`update public.billing_settings set enforce_free_limits = true;` in the Supabase SQL editor.
+
 ## Security Warning
 > [!CAUTION]
 > **NEVER** commit `.env`, `.env.local`, `.env.production`, or any file containing real keys (especially Service Role keys or Client Secrets) to version control. They are ignored in `.gitignore` by default.

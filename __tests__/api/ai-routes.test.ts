@@ -15,6 +15,11 @@ jest.mock('@/lib/security/auth', () => ({
   getProfileContext: () => mockGetProfileContext(),
 }));
 
+const mockAiAssistAllowed = jest.fn();
+jest.mock('@/lib/billing/limits', () => ({
+  aiAssistAllowed: () => mockAiAssistAllowed(),
+}));
+
 import { POST as chat } from '@/app/api/ai/chat/route';
 import { POST as generate } from '@/app/api/ai/generate/route';
 import { __resetMemoryRateLimits } from '@/lib/security/rate-limit';
@@ -47,6 +52,8 @@ beforeEach(() => {
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
   mockGetProfileContext.mockReset();
+  mockAiAssistAllowed.mockReset();
+  mockAiAssistAllowed.mockResolvedValue(true);
   (streamText as jest.Mock).mockClear();
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -122,5 +129,24 @@ describe('/api/ai/generate', () => {
     const ok = await generate(post('/api/ai/generate', { prompt: 'hi' }));
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ text: 'generated' });
+  });
+});
+
+describe('free plan AI assist limit', () => {
+  it('returns 402 once a founder has used their free assists, without calling the model', async () => {
+    mockGetProfileContext.mockResolvedValue(signedIn);
+    mockAiAssistAllowed.mockResolvedValue(false);
+    const res = await chat(post('/api/ai/chat', chatBody));
+    expect(res.status).toBe(402);
+    expect((await res.json()).code).toBe('upgrade_required');
+    expect(streamText).not.toHaveBeenCalled();
+  });
+
+  it('does not count signed-out or invalid requests against the limit', async () => {
+    mockGetProfileContext.mockResolvedValue(null);
+    await chat(post('/api/ai/chat', chatBody));
+    mockGetProfileContext.mockResolvedValue(signedIn);
+    await generate(post('/api/ai/generate', { prompt: '' }));
+    expect(mockAiAssistAllowed).not.toHaveBeenCalled();
   });
 });

@@ -25,6 +25,7 @@ import { streamText, convertToModelMessages, type UIMessage } from 'ai';
 import { z } from 'zod';
 import { DEFAULT_MODEL, DEFAULT_GENERATION_CONFIG } from '@/lib/ai/config';
 import { AI_LIMITS, guardAiRequest, modelSchema } from '@/lib/ai/guard';
+import { aiAssistAllowed } from '@/lib/billing/limits';
 import { handleRouteError, jsonError, parseJsonBody } from '@/lib/security/http';
 
 const partSchema = z.discriminatedUnion('type', [
@@ -61,6 +62,15 @@ export async function POST(req: Request) {
     );
     if (totalChars > AI_LIMITS.maxTotalChars) {
       return jsonError(413, 'Conversation is too long. Start a new chat.');
+    }
+
+    // Counted only once the request is valid, so a rejected request never
+    // uses up a free assist.
+    if (!(await aiAssistAllowed())) {
+      return Response.json(
+        { error: 'You have used your 10 free AI assists this month. Upgrade to Founder Pro for unlimited assists.', code: 'upgrade_required' },
+        { status: 402 }
+      );
     }
 
     const result = streamText({

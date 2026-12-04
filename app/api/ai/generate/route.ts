@@ -23,6 +23,7 @@
 import { z } from 'zod';
 import { generate } from '@/lib/ai';
 import { AI_LIMITS, guardAiRequest, modelSchema } from '@/lib/ai/guard';
+import { aiAssistAllowed } from '@/lib/billing/limits';
 import { handleRouteError, parseJsonBody } from '@/lib/security/http';
 
 const bodySchema = z.object({
@@ -39,6 +40,15 @@ export async function POST(req: Request) {
 
   try {
     const { prompt, system, model, temperature, maxTokens } = await parseJsonBody(req, bodySchema, AI_LIMITS.maxBodyBytes);
+
+    // Counted only once the request is valid, so a rejected request never
+    // uses up a free assist.
+    if (!(await aiAssistAllowed())) {
+      return Response.json(
+        { error: 'You have used your 10 free AI assists this month. Upgrade to Founder Pro for unlimited assists.', code: 'upgrade_required' },
+        { status: 402 }
+      );
+    }
 
     const result = await generate({
       prompt,
