@@ -1,70 +1,58 @@
 // supabase/functions/create-profile/index.ts
-// Deno Edge Function: Create or update a user profile
-// Triggered after Google OAuth signup
-
+// Create or update the CALLER's own profile.
+// Security: the user id comes from the verified access token, never from the
+// body; 'admin' (or any non self-service role) can never be set; the role can
+// only be chosen before onboarding is complete.
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders, json, requireUser, SELF_SERVICE_ROLES, serverError, serviceClient } from '../_shared/security.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : undefined);
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
+  if (req.method !== 'POST') return json(req, { error: 'Method not allowed' }, 405);
 
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    const supabase = serviceClient();
+    const user = await requireUser(req, supabase);
+    if (!user) return json(req, { error: 'Unauthorized' }, 401);
 
-    const { user_id, name, avatar_url, role, username, bio, headline, skills } = await req.json();
+    const body = await req.json();
+    const name = str(body.name, 120);
+    if (!name) return json(req, { error: 'name is required' }, 400);
 
-    if (!user_id || !name) {
-      return new Response(
-        JSON.stringify({ error: 'user_id and name are required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const role = SELF_SERVICE_ROLES.includes(body.role) ? body.role : undefined;
+    const fields: Record<string, unknown> = {
+      name,
+      avatar_url: str(body.avatar_url, 1000),
+      username: str(body.username, 50),
+      bio: str(body.bio, 2000),
+      headline: str(body.headline, 200),
+      skills: Array.isArray(body.skills) ? body.skills.filter((s: unknown) => typeof s === 'string').slice(0, 50) : undefined,
+    };
+    Object.keys(fields).forEach((k) => fields[k] === undefined && delete fields[k]);
 
-    // Check if profile exists
     const { data: existing } = await supabase
       .from('profiles')
-      .select('id')
-      .eq('user_id', user_id)
-      .single();
+      .select('id, role, onboarding_complete')
+      .eq('user_id', user.id)
+      .maybeSingle();
 
     let result;
     if (existing) {
-      // Update existing profile
-      result = await supabase
-        .from('profiles')
-        .update({ name, avatar_url, role, username, bio, headline, skills })
-        .eq('user_id', user_id)
-        .select()
-        .single();
+      if (role && !existing.onboarding_complete && existing.role !== 'admin') fields.role = role;
+      result = await supabase.from('profiles').update(fields).eq('user_id', user.id).select().single();
     } else {
-      // Create new profile
       result = await supabase
         .from('profiles')
-        .insert({ user_id, name, avatar_url, role: role ?? 'talent', username, bio, headline, skills })
+        .insert({ ...fields, user_id: user.id, role: role ?? 'talent' })
         .select()
         .single();
     }
 
     if (result.error) throw result.error;
-
-    return new Response(
-      JSON.stringify({ data: result.data }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return json(req, { data: result.data }, 200);
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return serverError(req, 'create-profile', error);
   }
 });

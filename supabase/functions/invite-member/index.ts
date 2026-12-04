@@ -1,24 +1,26 @@
 // supabase/functions/invite-member/index.ts
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders, json, requireUser, serverError, serviceClient } from '../_shared/security.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+// 'owner' can never be granted by invitation.
+const INVITABLE_ROLES = ['admin', 'member', 'viewer'];
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
+  if (req.method !== 'POST') return json(req, { error: 'Method not allowed' }, 405);
 
   try {
-    const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '');
-    const { data: { user } } = await supabase.auth.getUser(token);
-    if (!user) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: corsHeaders });
+    const supabase = serviceClient();
+    const user = await requireUser(req, supabase);
+    if (!user) return json(req, { error: 'Unauthorized' }, 401);
 
-    const { startup_id, invitee_user_id, role } = await req.json();
+    const { startup_id, invitee_user_id, role: requestedRole } = await req.json();
     if (!startup_id || !invitee_user_id) {
-      return new Response(JSON.stringify({ error: 'startup_id and invitee_user_id required' }), { status: 400, headers: corsHeaders });
+      return json(req, { error: 'startup_id and invitee_user_id required' }, 400);
+    }
+    const role = requestedRole ?? 'member';
+    if (!INVITABLE_ROLES.includes(role)) {
+      return json(req, { error: 'Invalid role' }, 400);
     }
 
     // Verify inviter is admin/owner
@@ -28,16 +30,21 @@ serve(async (req) => {
       .select('role')
       .eq('startup_id', startup_id)
       .eq('user_id', inviterProfile?.id)
+      .eq('status', 'active')
       .single();
 
     if (!membership || !['owner', 'admin'].includes(membership.role)) {
-      return new Response(JSON.stringify({ error: 'Not authorized to invite' }), { status: 403, headers: corsHeaders });
+      return json(req, { error: 'Not authorized to invite' }, 403);
+    }
+    // Only the owner may create new admins.
+    if (role === 'admin' && membership.role !== 'owner') {
+      return json(req, { error: 'Only the owner can invite admins' }, 403);
     }
 
     // Create invitation
     const { data: member, error } = await supabase
       .from('startup_members')
-      .insert({ startup_id, user_id: invitee_user_id, role: role ?? 'member', status: 'invited' })
+      .insert({ startup_id, user_id: invitee_user_id, role, status: 'invited' })
       .select()
       .single();
 
@@ -49,12 +56,12 @@ serve(async (req) => {
       user_id: invitee_user_id,
       type: 'member_invited',
       title: `You've been invited to ${startup?.name}`,
-      body: `You've been invited to join as a ${role ?? 'member'}`,
+      body: `You've been invited to join as a ${role}`,
       data: { startup_id, membership_id: member.id },
     });
 
-    return new Response(JSON.stringify({ data: member }), { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return json(req, { data: member }, 201);
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return serverError(req, 'invite-member', error);
   }
 });

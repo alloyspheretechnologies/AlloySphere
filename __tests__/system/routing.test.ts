@@ -108,4 +108,31 @@ describe('System Routing & Middleware', () => {
     
     expect(new URL(res.headers.get('location')!).pathname).toBe('/home');
   });
+
+  it('should keep non-admin users out of /admin (server-side, not just UI)', async () => {
+    const req = createRequest('/admin');
+    const res = await middleware(req);
+
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/home');
+  });
+
+  it('should let admins reach /admin', async () => {
+    (createServerClient as jest.Mock).mockImplementationOnce(() => ({
+      auth: {
+        getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'auth-admin' } }, error: null }),
+      },
+      from: jest.fn().mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            single: jest.fn().mockResolvedValue({ data: { role: 'admin', onboarding_complete: true }, error: null }),
+          }),
+        }),
+      }),
+    }));
+
+    const req = createRequest('/admin');
+    const res = await middleware(req);
+
+    expect(res.headers.get('location')).toBeNull();
+  });
 });

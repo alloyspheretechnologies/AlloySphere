@@ -30,8 +30,17 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (never commit real values; .env.example holds placeholders only)
 .env*
+!.env.example
+
+# keys, certificates and local secret stores
+*.key
+*.p12
+*.pfx
+secrets/
+supabase/.env
+supabase/functions/.env
 
 # vercel
 .vercel

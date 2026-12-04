@@ -37,7 +37,7 @@ export default async function AdminDashboardPage() {
 
   // Fetch Waitlist
   const { data: waitlist } = await supabase
-    .from('beta_waitlist')
+    .from('waitlist')
     .select('*')
     .order('created_at', { ascending: false });
 

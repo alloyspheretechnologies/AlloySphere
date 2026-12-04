@@ -1,18 +1,17 @@
 /**
  * AI Generate API Route
  *
- * Non-streaming text generation endpoint.
- * Useful for one-shot tasks like summarization, content generation, etc.
+ * Non-streaming text generation endpoint for one-shot tasks such as
+ * summarization.
  *
  * POST /api/ai/generate
  *
+ * Security: same guard as /api/ai/chat (signed in, same-origin, rate limited,
+ * validated and size-capped input, model allowlist, capped output tokens).
+ *
  * @example Request body:
  * ```json
- * {
- *   "prompt": "Summarize this pitch deck in 3 bullet points.",
- *   "system": "You are a startup advisor.",
- *   "model": "openai/gpt-4.1-mini"
- * }
+ * { "prompt": "Summarize this pitch deck in 3 bullet points.", "system": "You are a startup advisor." }
  * ```
  *
  * @example Response:
@@ -21,28 +20,36 @@
  * ```
  */
 
+import { z } from 'zod';
 import { generate } from '@/lib/ai';
+import { AI_LIMITS, guardAiRequest, modelSchema } from '@/lib/ai/guard';
+import { handleRouteError, parseJsonBody } from '@/lib/security/http';
+
+const bodySchema = z.object({
+  prompt: z.string().trim().min(1).max(AI_LIMITS.maxPromptChars),
+  system: z.string().max(AI_LIMITS.maxSystemChars).optional(),
+  model: modelSchema,
+  temperature: z.number().min(0).max(1).optional(),
+  maxTokens: z.number().int().min(1).max(AI_LIMITS.maxOutputTokens).optional(),
+});
 
 export async function POST(req: Request) {
-  const { prompt, system, model, temperature, maxTokens } = (await req.json()) as {
-    prompt: string;
-    system?: string;
-    model?: string;
-    temperature?: number;
-    maxTokens?: number;
-  };
+  const gate = await guardAiRequest(req);
+  if ('response' in gate) return gate.response;
 
-  if (!prompt) {
-    return Response.json({ error: 'prompt is required' }, { status: 400 });
+  try {
+    const { prompt, system, model, temperature, maxTokens } = await parseJsonBody(req, bodySchema, AI_LIMITS.maxBodyBytes);
+
+    const result = await generate({
+      prompt,
+      system,
+      ...(model && { model }),
+      ...(temperature !== undefined && { temperature }),
+      ...(maxTokens !== undefined && { maxOutputTokens: maxTokens }),
+    });
+
+    return Response.json({ text: result.text });
+  } catch (err) {
+    return handleRouteError('api/ai/generate', err);
   }
-
-  const result = await generate({
-    prompt,
-    system,
-    ...(model && { model: model as Parameters<typeof generate>[0]['model'] }),
-    ...(temperature !== undefined && { temperature }),
-    ...(maxTokens !== undefined && { maxTokens }),
-  });
-
-  return Response.json({ text: result.text });
 }

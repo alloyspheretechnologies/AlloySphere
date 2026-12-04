@@ -1,11 +1,20 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { parseSelfServiceRole, safeRelativePath } from '@/lib/security/sanitize';
+import { getClientIp } from '@/lib/security/http';
+import { RATE_LIMITS, rateLimit } from '@/lib/security/rate-limit';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/role-selection';
+  // Only same-site relative paths are allowed (prevents open redirects).
+  const next = safeRelativePath(searchParams.get('next'), '/role-selection') ?? '/role-selection';
+
+  const limit = await rateLimit(RATE_LIMITS.authCallback, getClientIp(request));
+  if (!limit.allowed) {
+    return NextResponse.redirect(`${origin}/login?error=too_many_attempts`);
+  }
 
   if (code) {
     const supabase = await createSupabaseServerClient();
@@ -16,18 +25,27 @@ export async function GET(request: Request) {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const cookieStore = await cookies();
-        const pendingRole = cookieStore.get('pending_role')?.value;
+        // The cookie is client-controlled: accept only the self-service roles.
+        // ('admin' can never be chosen here; the database also blocks it.)
+        const pendingRole = parseSelfServiceRole(cookieStore.get('pending_role')?.value);
 
-        // If a role was selected pre-auth, update the profile to override the default "talent"
-        if (pendingRole) {
-          await supabase.from('profiles').update({ role: pendingRole }).eq('user_id', user.id);
-        }
-
-        const { data: profile } = await supabase
+        const { data: existingProfile } = await supabase
           .from('profiles')
           .select('role, onboarding_complete')
           .eq('user_id', user.id)
           .single();
+
+        // A role picked before sign-in may only set up a new (not yet onboarded) account.
+        let profile = existingProfile;
+        if (pendingRole && existingProfile && !existingProfile.onboarding_complete && existingProfile.role !== 'admin') {
+          const { data: updated } = await supabase
+            .from('profiles')
+            .update({ role: pendingRole })
+            .eq('user_id', user.id)
+            .select('role, onboarding_complete')
+            .single();
+          if (updated) profile = updated;
+        }
 
         let redirectUrl: string;
 
@@ -44,9 +62,14 @@ export async function GET(request: Request) {
         const response = NextResponse.redirect(redirectUrl);
 
         // Clear pending role and set role_selected for middleware
+        response.cookies.set('pending_role', '', { maxAge: 0, path: '/' });
         if (pendingRole) {
-          response.cookies.set('pending_role', '', { maxAge: 0, path: '/' });
-          response.cookies.set('role_selected', 'true', { path: '/', maxAge: 31536000 });
+          response.cookies.set('role_selected', 'true', {
+            path: '/',
+            maxAge: 31536000,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+          });
         }
 
         return response;
