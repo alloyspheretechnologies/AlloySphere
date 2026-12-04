@@ -41,10 +41,6 @@ export default function InvestorsDirectoryPage() {
   const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
   const [selectedStage, setSelectedStage] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadInvestors();
-  }, []);
-
   const loadInvestors = async () => {
     try {
       const supabase = getSupabaseBrowserClient();
@@ -100,6 +96,10 @@ export default function InvestorsDirectoryPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadInvestors();
+  }, []);
 
   // Collect all unique industries and stages for filter chips
   const allIndustries = useMemo(() => {

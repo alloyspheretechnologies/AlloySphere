@@ -26,10 +26,6 @@ export default function RecruitmentPage() {
   const [creating, setCreating] = useState(false);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
@@ -56,6 +52,10 @@ export default function RecruitmentPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   const handleCreateRole = async () => {
     if (!startup || !title.trim() || creating) return;

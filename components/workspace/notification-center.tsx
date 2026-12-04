@@ -13,17 +13,6 @@ export function NotificationCenter() {
   const [profile, setProfile] = useState<any>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    loadNotifications();
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   useRealtimeSubscription({
     table: "notifications",
     filter: profile ? `user_id=eq.${profile.id}` : undefined,
@@ -47,6 +36,17 @@ export function NotificationCenter() {
     const { count } = await notificationService.getUnreadCount(prof.id);
     setUnreadCount(count);
   };
+
+  useEffect(() => {
+    loadNotifications();
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleMarkAsRead = async (id: string, isRead: boolean) => {
     if (isRead) return;
@@ -142,7 +142,7 @@ export function NotificationCenter() {
               ) : (
                 <div className="p-8 text-center">
                   <span className="material-symbols-outlined text-4xl text-on-surface-variant/50 mb-2 block">notifications_off</span>
-                  <p className="text-sm text-on-surface-variant">You're all caught up!</p>
+                  <p className="text-sm text-on-surface-variant">You&apos;re all caught up!</p>
                 </div>
               )}
             </div>

@@ -31,10 +31,6 @@ export function DiscoverClient({
     return () => clearTimeout(timer);
   }, [search]);
 
-  useEffect(() => {
-    loadUserAndRefresh();
-  }, []);
-
   const loadUserAndRefresh = async () => {
     try {
       const [startupsRes, profileRes] = await Promise.all([
@@ -62,9 +58,13 @@ export function DiscoverClient({
     }
   };
 
+  useEffect(() => {
+    loadUserAndRefresh();
+  }, []);
+
   const handleSave = async (startupId: string) => {
     if (!profile) {
-      window.location.href = "/login";
+      window.location.assign("/login");
       return;
     }
     const supabase = getSupabaseBrowserClient();
@@ -99,7 +99,7 @@ export function DiscoverClient({
 
   const handleFollow = async (startupId: string) => {
     if (!profile) {
-      window.location.href = "/login";
+      window.location.assign("/login");
       return;
     }
     const supabase = getSupabaseBrowserClient();

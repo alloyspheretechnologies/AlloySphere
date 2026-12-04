@@ -22,11 +22,6 @@ export function TalentProfileClient({
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    if (id) loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
-
   const loadData = async () => {
     try {
       const { data: myProf } = await profileService.getCurrentProfile();
@@ -41,6 +36,11 @@ export function TalentProfileClient({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (id) loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   if (loading) {
     return (

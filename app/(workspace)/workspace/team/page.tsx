@@ -15,8 +15,6 @@ export default function TeamPage() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviting, setInviting] = useState(false);
 
-  useEffect(() => { loadData(); }, []);
-
   const loadData = async () => {
     try {
       const { data: profile } = await profileService.getCurrentProfile();
@@ -32,6 +30,8 @@ export default function TeamPage() {
       toast.error("Unable to load team members.");
     } finally { setLoading(false); }
   };
+
+  useEffect(() => { loadData(); }, []);
 
   const handleRemoveMember = async (userId: string) => {
     if (!startup || !confirm("Remove this team member?")) return;

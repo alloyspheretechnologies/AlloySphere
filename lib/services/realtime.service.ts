@@ -31,7 +31,6 @@ export const realtimeService = {
     // Add specific listener
     channel.on(
       'postgres_changes',
-      // @ts-ignore
       { event, schema, table, filter },
       (payload) => callback(payload)
     );

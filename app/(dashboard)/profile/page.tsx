@@ -16,8 +16,6 @@ export default function ProfilePage() {
   const [startups, setStartups] = useState<any[]>([]);
   const [stats, setStats] = useState({ followers: 0, following: 0, contributions: 0 });
 
-  useEffect(() => { loadData(); }, []);
-
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
@@ -67,6 +65,8 @@ export default function ProfilePage() {
       });
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
+
+  useEffect(() => { loadData(); }, []);
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">

@@ -14,10 +14,32 @@ This repository is fully prepared for local development and production deploymen
 
 ## Core Stack
 
-- **Framework**: Next.js 14+ (App Router)
-- **Styling**: Tailwind CSS
-- **Database & Auth**: Supabase (PostgreSQL)
+- **Framework**: Next.js 16 (App Router) with React 19. Request handling lives in `proxy.ts`, which replaces `middleware.ts` in Next.js 16.
+- **Styling**: Tailwind CSS 4
+- **Database & Auth**: Supabase (PostgreSQL, Auth, Storage, Edge Functions)
+- **Monitoring & Analytics**: Sentry, PostHog
+- **Email**: Resend
 - **Deployment**: Vercel
+
+## Quick Start
+
+Requires Node.js 20.9 or newer (the minimum for Next.js 16).
+
+```bash
+npm ci                 # install exactly what package-lock.json pins
+# create .env.local with the variables listed in ENVIRONMENT_VARIABLES.md
+npm run dev            # http://localhost:3000
+```
+
+Useful scripts:
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Production build |
+| `npm test` | Jest unit and system tests |
+| `npm run lint` | ESLint (errors fail; existing `any` usage and fetch-in-effect patterns are warnings for now) |
+| `npx playwright test` | End-to-end tests in `e2e/` |
+| `npm run seo:validate` | Checks SEO metadata |
 
 ## Key Features
 

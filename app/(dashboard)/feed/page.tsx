@@ -31,8 +31,6 @@ export default function FeedPage() {
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [docFiles, setDocFiles] = useState<File[]>([]);
 
-  useEffect(() => { loadData(); }, []);
-
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
@@ -63,6 +61,8 @@ export default function FeedPage() {
 
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
+
+  useEffect(() => { loadData(); }, []);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;

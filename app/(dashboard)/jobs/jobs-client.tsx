@@ -30,10 +30,6 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
     new Map()
   );
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     try {
       const [oppsRes, profileRes] = await Promise.all([
@@ -65,6 +61,10 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   const handleApply = async () => {
     if (!profile || !applyOpp) return;

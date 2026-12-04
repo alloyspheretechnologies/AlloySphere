@@ -22,8 +22,6 @@ export default function PitchRequestsPage() {
   const [responseText, setResponseText] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => { loadData(); }, []);
-
   const loadData = async () => {
     try {
       const { data: profile } = await profileService.getCurrentProfile();
@@ -41,6 +39,8 @@ export default function PitchRequestsPage() {
       }
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
+
+  useEffect(() => { loadData(); }, []);
 
   const handleOpenModal = (req: any, type: 'accepted' | 'declined') => {
     setSelectedRequest(req);
