@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { SlideOver } from "@/components/shared/slide-over";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { useAuthStore } from "@/lib/store/useAuthStore";
+import { getNavSections, isNavItemActive } from "@/lib/navigation";
 
 export function MobileDrawer({ profile }: { profile: any }) {
   const [open, setOpen] = useState(false);
@@ -29,64 +30,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
     router.push("/");
   };
 
-  const getNavSections = () => {
-    const common = [
-      { icon: "home", label: "Home", href: "/home" },
-      { icon: "explore", label: "Discover", href: "/discover" },
-    ];
-
-    if (role === "founder") {
-      return [
-        {
-          title: "Core",
-          items: [
-            ...common,
-            { icon: "rocket_launch", label: "Startup", href: "/startup" },
-            { icon: "grid_view", label: "Workspace", href: "/workspace" },
-            { icon: "handshake", label: "Pitch Requests", href: "/pitch-requests" },
-          ],
-        },
-        {
-          title: "Network",
-          items: [
-            { icon: "dynamic_feed", label: "Community Feed", href: "/feed" },
-            { icon: "account_balance_wallet", label: "Investors", href: "/investments" },
-          ],
-        },
-      ];
-    }
-
-    if (role === "investor") {
-      return [
-        {
-          title: "Core",
-          items: [
-            ...common,
-            { icon: "account_balance_wallet", label: "Portfolio", href: "/investments" },
-            { icon: "handshake", label: "Pitch Requests", href: "/pitch-requests" },
-            { icon: "dynamic_feed", label: "Community Feed", href: "/feed" },
-          ],
-        },
-      ];
-    }
-
-    return [
-      {
-        title: "Core",
-        items: [
-          ...common,
-          { icon: "work", label: "Opportunities", href: "/jobs" },
-          { icon: "description", label: "Applications", href: "/applications" },
-        ],
-      },
-      {
-        title: "Network",
-        items: [{ icon: "dynamic_feed", label: "Community Feed", href: "/feed" }],
-      },
-    ];
-  };
-
-  const sections = getNavSections();
+  const sections = getNavSections(role);
 
   return (
     <SlideOver open={open} onClose={() => setOpen(false)} title="Menu" width="sm">
@@ -125,10 +69,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
               </h4>
               <div className="space-y-0.5">
                 {section.items.map((item) => {
-                  const isActive =
-                    item.href === "/home" || item.href === "/workspace"
-                      ? pathname === item.href
-                      : pathname.startsWith(item.href);
+                  const isActive = isNavItemActive(pathname, item.href);
                   return (
                     <Link
                       key={item.label}

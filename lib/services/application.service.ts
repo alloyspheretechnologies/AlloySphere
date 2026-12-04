@@ -30,9 +30,15 @@ export const applicationService = {
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
+    // Query the table (not application_pipeline_view): the live view has no
+    // applicant_id column, so filtering it by applicant failed for every talent.
     let query = supabase
-      .from('application_pipeline_view')
-      .select('*', { count: 'exact' })
+      .from('applications')
+      .select(`
+        id, status, cover_letter, applied_at, reviewed_at, opportunity_id, startup_id, applicant_id,
+        opportunity:opportunities(title, commitment, location),
+        startup:startups(name, slug, logo_url, owner_id)
+      `, { count: 'exact' })
       .eq('applicant_id', applicantId);
 
     if (options?.status) query = query.eq('status', options.status);
@@ -41,7 +47,19 @@ export const applicationService = {
       .order('applied_at', { ascending: false })
       .range(from, to);
 
-    return { data: data ?? [], count: count ?? 0, page, pageSize, error };
+    // Flatten to the shape the pages already use (same field names as the view).
+    const rows = (data ?? []).map((row: any) => ({
+      ...row,
+      opportunity_title: row.opportunity?.title ?? null,
+      commitment: row.opportunity?.commitment ?? null,
+      location: row.opportunity?.location ?? null,
+      startup_name: row.startup?.name ?? null,
+      startup_slug: row.startup?.slug ?? null,
+      startup_logo: row.startup?.logo_url ?? null,
+      startup_owner_id: row.startup?.owner_id ?? null,
+    }));
+
+    return { data: rows, count: count ?? 0, page, pageSize, error };
   },
 
   async getStartupApplications(startupId: string, options?: { status?: ApplicationStatus; opportunityId?: string; page?: number; pageSize?: number }) {
@@ -75,7 +93,9 @@ export const applicationService = {
   async updateStatus(appId: string, status: ApplicationStatus) {
     const supabase = getSupabaseBrowserClient();
     const updates: Partial<Application> = { status };
-    if (status !== 'applied') updates.reviewed_at = new Date().toISOString();
+    // Only the hiring team may set reviewed_at (enforced by enforce_application_rules);
+    // an applicant withdrawing must send the status change alone.
+    if (status !== 'applied' && status !== 'withdrawn') updates.reviewed_at = new Date().toISOString();
 
     const { data, error } = await supabase
       .from('applications')
@@ -84,61 +104,9 @@ export const applicationService = {
       .select()
       .single();
 
-    if (status === 'accepted' && data && !error) {
-      // Automatically add user to the startup team
-      await supabase.from('startup_members').insert({
-        startup_id: data.startup_id,
-        user_id: data.applicant_id,
-        role: 'member',
-        status: 'active'
-      });
-
-      // Notify the talent that they were accepted
-      const { data: opp } = await supabase
-        .from('opportunities')
-        .select('title')
-        .eq('id', data.opportunity_id)
-        .single();
-
-      const { data: startup } = await supabase
-        .from('startups')
-        .select('name')
-        .eq('id', data.startup_id)
-        .single();
-
-      await supabase.from('notifications').insert({
-        user_id: data.applicant_id,
-        type: 'application_accepted',
-        title: `You've been accepted!`,
-        body: `Your application for ${opp?.title || 'a role'} at ${startup?.name || 'a startup'} has been accepted. Welcome to the team!`,
-        data: {
-          application_id: appId,
-          startup_id: data.startup_id,
-          opportunity_id: data.opportunity_id,
-          link: '/applications',
-        },
-      });
-    }
-
-    if (status === 'rejected' && data && !error) {
-      // Notify the talent that they were rejected
-      const { data: opp } = await supabase
-        .from('opportunities')
-        .select('title')
-        .eq('id', data.opportunity_id)
-        .single();
-
-      await supabase.from('notifications').insert({
-        user_id: data.applicant_id,
-        type: 'application_rejected',
-        title: 'Application Update',
-        body: `Your application for ${opp?.title || 'a role'} was not selected. Keep exploring opportunities!`,
-        data: {
-          application_id: appId,
-          link: '/applications',
-        },
-      });
-    }
+    // Notifications and the "accepted applicant joins the team" step run in the
+    // database (trigger notify_application_status) so they happen atomically and
+    // are not blocked by row-level security on notifications/startup_members.
 
     return { data: data as Application | null, error };
   },

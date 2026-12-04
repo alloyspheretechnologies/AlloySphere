@@ -6,6 +6,7 @@ import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
+import { InvestorPreferencesEditor } from "@/components/investor/investor-preferences-editor";
 
 export default function InvestorProfilePage() {
   const params = useParams();
@@ -80,36 +81,25 @@ export default function InvestorProfilePage() {
             <p className="text-on-surface-variant mt-1">{profile.headline || 'No headline provided'}</p>
           </div>
           
+          {myProfileId && myProfileId !== id && (
           <div className="flex gap-3 mt-4 md:mt-0">
             <button
-              onClick={async () => {
-                if (!myProfileId) return;
-                const supabase = getSupabaseBrowserClient();
-                const { data: existing } = await supabase.rpc('find_or_create_dm', {
-                  p_user_a: myProfileId,
-                  p_user_b: id,
-                });
-                if (existing) {
-                  router.push(`/messages/${existing}`);
-                } else {
-                  const { data: conv } = await supabase
-                    .from('conversations')
-                    .insert({ created_by: myProfileId, type: 'direct' })
-                    .select('id')
-                    .single();
-                  if (conv) {
-                    await supabase.from('conversation_participants').insert([
-                      { conversation_id: conv.id, user_id: myProfileId },
-                      { conversation_id: conv.id, user_id: id },
-                    ]);
-                    router.push(`/messages/${conv.id}`);
-                  }
-                }
-              }}
+              type="button"
+              onClick={() => router.push(`/messages?to=${id}`)}
               className="px-4 py-2 bg-white/5 text-white rounded-xl text-sm font-semibold border border-white/10 hover:bg-white/10 transition-colors flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">chat</span> Message
             </button>
           </div>
+          )}
+          {myProfileId && myProfileId === id && (
+            <div className="flex gap-3 mt-4 md:mt-0">
+              <InvestorPreferencesEditor
+                profileId={id}
+                initial={investorData}
+                onSaved={(prefs) => setInvestorData((prev: any) => ({ ...(prev || {}), ...prefs }))}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -129,6 +119,11 @@ export default function InvestorProfilePage() {
                 <span className="text-on-surface-variant block mb-1">Portfolio</span>
                 <span className="text-white font-bold">{investorData?.portfolio_count || 0} Startups</span>
               </div>
+              {myProfileId && myProfileId !== id && (
+                <Link href={`/messages?to=${id}`} className="block text-center w-full py-2 rounded-xl bg-white/5 border border-white/10 text-white text-xs font-semibold hover:bg-white/10">
+                  Introduce your startup
+                </Link>
+              )}
             </div>
           </div>
           

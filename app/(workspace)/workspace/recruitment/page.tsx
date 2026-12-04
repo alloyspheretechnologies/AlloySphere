@@ -3,12 +3,28 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
-import { startupService } from "@/lib/services/startup.service";
+import { workflowService } from "@/lib/services/workflow.service";
 import { opportunityService } from "@/lib/services/opportunity.service";
 import { applicationService } from "@/lib/services/application.service";
 import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { toast } from "@/components/shared/toast";
+
+const APP_FILTERS: { id: string; label: string; statuses: string[] }[] = [
+  { id: "active", label: "To review", statuses: ["applied", "reviewing", "interview"] },
+  { id: "accepted", label: "Accepted", statuses: ["accepted"] },
+  { id: "closed", label: "Declined / withdrawn", statuses: ["rejected", "withdrawn"] },
+  { id: "all", label: "All", statuses: ["applied", "reviewing", "interview", "accepted", "rejected", "withdrawn"] },
+];
+
+const STATUS_STYLE: Record<string, string> = {
+  applied: "bg-white/10 text-white",
+  reviewing: "bg-blue-500/20 text-blue-300",
+  interview: "bg-amber-500/20 text-amber-300",
+  accepted: "bg-emerald-500/20 text-emerald-300",
+  rejected: "bg-red-500/20 text-red-300",
+  withdrawn: "bg-white/5 text-on-surface-variant",
+};
 
 export default function RecruitmentPage() {
   const [startup, setStartup] = useState<any>(null);
@@ -25,23 +41,23 @@ export default function RecruitmentPage() {
   const [skillsInput, setSkillsInput] = useState("");
   const [creating, setCreating] = useState(false);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
+  const [appFilter, setAppFilter] = useState<string>("active");
 
   const loadData = async () => {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
       if (!prof) return;
 
-      const { data: myStartups } = await startupService.getMyStartups(prof.id);
-      const myStartup = myStartups?.[0];
-      if (!myStartup) {
+      const { startup: myStartup, memberRole } = await workflowService.getWorkspaceContext(prof.id);
+      if (!myStartup || (memberRole !== "owner" && memberRole !== "admin")) {
         setLoading(false);
         return;
       }
 
       setStartup(myStartup);
       const [oppsRes, appsRes] = await Promise.all([
-        opportunityService.listOpportunities({ startupId: myStartup.id, pageSize: 50 }),
-        applicationService.getStartupApplications(myStartup.id, { pageSize: 50 }),
+        workflowService.listStartupRoles(myStartup.id),
+        applicationService.getStartupApplications(myStartup.id, { pageSize: 100 }),
       ]);
       setOpportunities(oppsRes.data || []);
       setApplications(appsRes.data || []);
@@ -97,10 +113,24 @@ export default function RecruitmentPage() {
     }
   };
 
+  const handleRoleStatus = async (opp: any, status: "open" | "paused" | "closed") => {
+    const { error } = await workflowService.setRoleStatus(opp.id, status);
+    if (error) {
+      toast.error("Could not update the role.");
+      return;
+    }
+    toast.success(
+      status === "open" ? `"${opp.title}" is open for applications.` : `"${opp.title}" is ${status}. It no longer accepts applications.`
+    );
+    setOpportunities((prev) => prev.map((o) => (o.id === opp.id ? { ...o, status } : o)));
+  };
+
   const handleApplicationStatus = async (
     appId: string,
     status: "reviewing" | "interview" | "accepted" | "rejected"
   ) => {
+    if (status === "accepted" && !confirm("Accept this applicant? They will join your team workspace.")) return;
+    if (status === "rejected" && !confirm("Decline this applicant? They will be notified.")) return;
     if (updatingAppId) return;
     setUpdatingAppId(appId);
     try {
@@ -109,7 +139,13 @@ export default function RecruitmentPage() {
         toast.error("Failed to update application status.");
         return;
       }
-      toast.success(`Application marked as ${status}.`);
+      toast.success(
+        status === "accepted"
+          ? "Applicant accepted and added to your team."
+          : status === "rejected"
+          ? "Applicant declined and notified."
+          : `Application moved to ${status}. The applicant has been notified.`
+      );
       await loadData();
     } catch {
       toast.error("Unable to update application status.");
@@ -117,6 +153,10 @@ export default function RecruitmentPage() {
       setUpdatingAppId(null);
     }
   };
+
+  const visibleApplications = applications.filter((a) =>
+    (APP_FILTERS.find((f) => f.id === appFilter) ?? APP_FILTERS[0]).statuses.includes(a.status)
+  );
 
   if (loading) {
     return (
@@ -129,9 +169,9 @@ export default function RecruitmentPage() {
   if (!startup) {
     return (
       <div className="w-full max-w-[900px] mx-auto glass-panel p-8 sm:p-12 rounded-2xl border border-white/10 text-center">
-        <h1 className="text-2xl font-bold text-white mb-2">Recruitment</h1>
+        <h1 className="text-2xl font-bold text-white mb-2">Hiring</h1>
         <p className="text-sm text-on-surface-variant mb-6">
-          Create or join a startup to post open roles and review applicants.
+          Create your startup to post open roles and review applicants. Only a startup&apos;s owner and admins can manage hiring.
         </p>
         <Link
           href="/startup/create"
@@ -148,7 +188,7 @@ export default function RecruitmentPage() {
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">
-            Recruitment
+            Hiring
           </h1>
           <p className="text-sm text-on-surface-variant mt-1">
             Manage open opportunities and incoming applications for {startup.name}.
@@ -169,7 +209,7 @@ export default function RecruitmentPage() {
       {/* Open Roles */}
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-white">
-          Open Roles ({opportunities.length})
+          Roles ({opportunities.filter((o) => o.status === "open").length} open)
         </h2>
         {opportunities.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -181,13 +221,16 @@ export default function RecruitmentPage() {
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <h3 className="text-base font-bold text-white">{opp.title}</h3>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase shrink-0">
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${
+                      opp.status === "open" ? "bg-emerald-500/20 text-emerald-400" : "bg-white/10 text-on-surface-variant"
+                    }`}>
                       {opp.status}
                     </span>
                   </div>
                   <p className="text-xs text-on-surface-variant capitalize">
                     {opp.commitment?.replace("_", " ")} &bull; {opp.location}
                     {opp.equity_range ? ` • ${opp.equity_range} equity` : ""}
+                    {` • ${applications.filter((a) => a.opportunity_id === opp.id).length} applicants`}
                   </p>
                   {opp.description && (
                     <p className="text-xs text-on-surface-variant mt-2 line-clamp-2">
@@ -200,12 +243,22 @@ export default function RecruitmentPage() {
                     href={`/opportunities/${opp.id}`}
                     className="text-white hover:underline"
                   >
-                    View Public Listing &rarr;
+                    View listing &rarr;
                   </Link>
+                  <div className="flex items-center gap-3">
+                  {opp.status === "open" ? (
+                    <button type="button" onClick={() => handleRoleStatus(opp, "closed")} className="text-on-surface-variant hover:text-white font-medium">
+                      Close
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => handleRoleStatus(opp, "open")} className="text-emerald-400 hover:text-emerald-300 font-medium">
+                      Reopen
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={async () => {
-                      if (!confirm(`Delete role "${opp.title}"?`)) return;
+                      if (!confirm(`Delete role "${opp.title}"? Its applications are deleted too. Close the role instead to keep them.`)) return;
                       const { error } = await opportunityService.deleteOpportunity(opp.id);
                       if (error) {
                         toast.error("Failed to delete role.");
@@ -218,6 +271,7 @@ export default function RecruitmentPage() {
                   >
                     Delete
                   </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -225,7 +279,7 @@ export default function RecruitmentPage() {
         ) : (
           <div className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
             <p className="text-sm text-on-surface-variant">
-              No open roles posted yet. Click &ldquo;Post Role&rdquo; to recruit builders.
+              No roles posted yet. Click &ldquo;Post Role&rdquo; to recruit builders.
             </p>
           </div>
         )}
@@ -233,15 +287,41 @@ export default function RecruitmentPage() {
 
       {/* Applications */}
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-white">
-          Incoming Applications ({applications.length})
-        </h2>
-        {applications.length > 0 ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-white">
+            Applications ({applications.length})
+          </h2>
+          <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter applications">
+            {APP_FILTERS.map((f) => {
+              const n = applications.filter((a) => f.statuses.includes(a.status)).length;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setAppFilter(f.id)}
+                  aria-pressed={appFilter === f.id}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                    appFilter === f.id
+                      ? "bg-white text-black border-white"
+                      : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+                  }`}
+                >
+                  {f.label} ({n})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {visibleApplications.length > 0 ? (
           <div className="space-y-3">
-            {applications.map((app: any) => (
+            {visibleApplications.map((app: any) => {
+              const applicant = app.applicant || {};
+              const busy = updatingAppId === app.id;
+              const open = app.status === "applied" || app.status === "reviewing" || app.status === "interview";
+              return (
               <div
                 key={app.id}
-                className="glass-panel p-5 rounded-2xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="glass-panel p-5 rounded-2xl border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -250,56 +330,78 @@ export default function RecruitmentPage() {
                       role="talent"
                       className="text-sm font-bold text-white hover:underline"
                     >
-                      {app.applicant_name || "Applicant"}
+                      {applicant.name || "Applicant"}
                     </ProfileLink>
-                    <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-white/10 text-white font-bold">
+                    <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${STATUS_STYLE[app.status] || "bg-white/10 text-white"}`}>
                       {app.status}
                     </span>
                   </div>
+                  {applicant.headline && (
+                    <p className="text-xs text-on-surface-variant">{applicant.headline}</p>
+                  )}
                   <p className="text-xs text-on-surface-variant">
-                    Applied for {app.opportunity_title || "Role"} &bull;{" "}
-                    {new Date(app.applied_at || app.created_at).toLocaleDateString()}
+                    Applied for {app.opportunity?.title || "a role"} &bull;{" "}
+                    {new Date(app.applied_at).toLocaleDateString()}
                   </p>
+                  {Array.isArray(applicant.skills) && applicant.skills.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {applicant.skills.slice(0, 6).map((sk: string) => (
+                        <span key={sk} className="px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] text-on-surface-variant">{sk}</span>
+                      ))}
+                    </div>
+                  )}
                   {app.cover_letter && (
-                    <p className="text-xs text-on-surface-variant mt-2 line-clamp-2">
+                    <p className="text-xs text-on-surface-variant mt-2 whitespace-pre-wrap">
                       &ldquo;{app.cover_letter}&rdquo;
                     </p>
+                  )}
+                  {app.resume_url && (
+                    <a href={app.resume_url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-2 inline-block">
+                      View resume
+                    </a>
                   )}
                 </div>
 
                 <div className="flex flex-wrap gap-2 shrink-0">
-                  <button
-                    type="button"
-                    disabled={updatingAppId === app.id}
-                    onClick={() => handleApplicationStatus(app.id, "interview")}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 disabled:opacity-50"
+                  <Link
+                    href={`/messages?to=${app.applicant_id}`}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-white hover:bg-white/10"
                   >
-                    Interview
-                  </button>
-                  <button
-                    type="button"
-                    disabled={updatingAppId === app.id}
-                    onClick={() => handleApplicationStatus(app.id, "accepted")}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    disabled={updatingAppId === app.id}
-                    onClick={() => handleApplicationStatus(app.id, "rejected")}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-300 hover:bg-red-500/25 disabled:opacity-50"
-                  >
-                    Decline
-                  </button>
+                    Message
+                  </Link>
+                  {app.status === "applied" && (
+                    <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "reviewing")}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 disabled:opacity-50">
+                      Start review
+                    </button>
+                  )}
+                  {(app.status === "applied" || app.status === "reviewing") && (
+                    <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "interview")}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 disabled:opacity-50">
+                      Interview
+                    </button>
+                  )}
+                  {open && (
+                    <>
+                      <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "accepted")}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50">
+                        Accept
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "rejected")}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-300 hover:bg-red-500/25 disabled:opacity-50">
+                        Decline
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
             <p className="text-sm text-on-surface-variant">
-              No applications received yet.
+              {applications.length === 0 ? "No applications received yet." : "No applications in this view."}
             </p>
           </div>
         )}

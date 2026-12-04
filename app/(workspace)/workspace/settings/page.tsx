@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
+import { workflowService } from "@/lib/services/workflow.service";
 import { toast } from "@/components/shared/toast";
 
 export default function WorkspaceSettingsPage() {
@@ -21,9 +22,9 @@ export default function WorkspaceSettingsPage() {
       const { data: prof } = await profileService.getCurrentProfile();
       if (!prof) return;
 
-      const { data: startups } = await startupService.listStartups({ pageSize: 50 });
-      const myStartup = startups?.find(s => s.owner_id === prof.id) || startups?.[0];
-      if (myStartup) {
+      const { startup: myStartup, memberRole } = await workflowService.getWorkspaceContext(prof.id);
+      // Only the owner and admins can edit the startup (RLS enforces the same rule).
+      if (myStartup && (memberRole === "owner" || memberRole === "admin")) {
         setStartup(myStartup);
         setName(myStartup.name || "");
         setIndustry(myStartup.industry || "");
@@ -60,7 +61,14 @@ export default function WorkspaceSettingsPage() {
 
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" /></div>;
 
-  if (!startup) return <div className="text-center py-20 text-on-surface-variant">No startup found</div>;
+  if (!startup) {
+    return (
+      <div className="w-full max-w-[700px] mx-auto glass-panel p-8 rounded-2xl border border-white/10 text-center">
+        <h1 className="text-xl font-bold text-white mb-2">Workspace settings</h1>
+        <p className="text-sm text-on-surface-variant">Only the startup owner and admins can change these settings.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-[800px] mx-auto animate-in fade-in pb-12">

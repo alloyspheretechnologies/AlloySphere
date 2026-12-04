@@ -9,6 +9,24 @@ import { ProfileLink } from "@/components/shared/profile-link";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
 
+/** Renders text with http(s) links made clickable (e.g. a pitch deck link in a founder's reply). */
+function Linkified({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        /^https?:\/\//.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noopener noreferrer nofollow" className="text-primary underline break-all">
+            {part}
+          </a>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
 export default function PitchRequestsPage() {
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,6 +95,17 @@ export default function PitchRequestsPage() {
     }
   };
 
+  const handleWithdraw = async (req: any) => {
+    if (!confirm(`Withdraw your pitch request to ${req.startup?.name || "this startup"}?`)) return;
+    const { error } = await pitchRequestService.cancelPitchRequest(req.id);
+    if (error) {
+      toast.error("Could not withdraw the request. Please try again.");
+      return;
+    }
+    toast.success("Pitch request withdrawn.");
+    setRequests((prev) => prev.filter((r) => r.id !== req.id));
+  };
+
   const filtered = filter === "all" ? requests : requests.filter((r) => r.status === filter);
 
   const statusConfig: Record<string, { bg: string; text: string }> = {
@@ -94,7 +123,9 @@ export default function PitchRequestsPage() {
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-on-surface">Pitch Requests</h1>
         <p className="text-on-surface-variant mt-2">
-          {role === 'investor' ? "Track your pitch requests and view reports from founders." : "Manage incoming pitch requests from investors."}
+          {role === 'investor'
+            ? "Track the pitches you've requested. When a founder accepts, their pitch appears here and you can message them."
+            : "Investors who want to hear your pitch. Accept to share your deck or a short pitch, then continue in Messages."}
         </p>
       </header>
 
@@ -152,7 +183,7 @@ export default function PitchRequestsPage() {
                       </ProfileLink>
                       <div>
                         <h3 className="text-base font-bold text-white flex items-center gap-2">
-                          {investor.name || "Investor"}
+                          <ProfileLink profileId={investor.id} role="investor" className="hover:underline">{investor.name || "Investor"}</ProfileLink>
                           <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-bold ${cfg.bg} ${cfg.text}`}>{req.status}</span>
                         </h3>
                         <p className="text-sm text-on-surface-variant">{investor.headline || "Investor"}</p>
@@ -161,6 +192,30 @@ export default function PitchRequestsPage() {
                     </div>
                   )}
                   
+                  {role === 'investor' && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      {req.status === "pending" && (
+                        <button type="button" onClick={() => handleWithdraw(req)}
+                          className="px-4 py-1.5 text-xs font-semibold rounded-lg border border-white/10 text-on-surface-variant hover:text-red-400 hover:bg-white/5 transition-colors">
+                          Withdraw
+                        </button>
+                      )}
+                      {req.status === "accepted" && (
+                        <Link href={`/messages?to=${req.founder_id}`}
+                          className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-white text-black hover:bg-white/90 transition-colors">
+                          Message founder
+                        </Link>
+                      )}
+                    </div>
+                  )}
+
+                  {role !== 'investor' && req.status === "accepted" && (
+                    <Link href={`/messages?to=${req.investor_id}`}
+                      className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-white text-black hover:bg-white/90 transition-colors shrink-0">
+                      Message investor
+                    </Link>
+                  )}
+
                   {role !== 'investor' && req.status === "pending" && (
                     <div className="flex items-center gap-2 shrink-0">
                       <button onClick={() => handleOpenModal(req, 'declined')}
@@ -177,15 +232,17 @@ export default function PitchRequestsPage() {
                 
                 {req.message && (
                   <div className="mt-2 bg-surface-container-high rounded-xl p-4 border border-white/5">
-                    <div className="text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">Message from investor</div>
+                    <div className="text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">{role === 'investor' ? "Your message" : "Message from investor"}</div>
                     <p className="text-sm text-white">&ldquo;{req.message}&rdquo;</p>
                   </div>
                 )}
                 
                 {req.response && (
                   <div className="mt-3 bg-white/5 rounded-xl p-4 border border-white/5">
-                    <div className="text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">Your Response</div>
-                    <p className="text-sm text-white">&ldquo;{req.response}&rdquo;</p>
+                    <div className="text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">
+                      {role === 'investor' ? "Founder's response" : "Your response"}
+                    </div>
+                    <p className="text-sm text-white whitespace-pre-wrap break-words"><Linkified text={req.response} /></p>
                   </div>
                 )}
               </div>
@@ -196,9 +253,12 @@ export default function PitchRequestsPage() {
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
           <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block">handshake</span>
           <h3 className="text-lg font-bold text-white mb-2">No pitch requests</h3>
-          <p className="text-sm text-on-surface-variant">
-            {role === 'investor' ? "You have not requested any pitches yet." : "When investors request a pitch from your startup, they will appear here."}
+          <p className="text-sm text-on-surface-variant mb-6">
+            {role === 'investor' ? "Find a startup you like and use Request Pitch on its profile." : "When investors request a pitch from your startup, they will appear here."}
           </p>
+          <Link href={role === 'investor' ? "/discover" : "/startup"} className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 inline-block">
+            {role === 'investor' ? "Discover startups" : "Polish your startup profile"}
+          </Link>
         </div>
       )}
 

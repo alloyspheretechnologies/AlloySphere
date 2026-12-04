@@ -69,7 +69,7 @@ export default function ApplicationsPage() {
       </header>
 
       <div className="flex gap-2 mb-6 flex-wrap">
-        {["all", "applied", "reviewing", "interview", "accepted", "rejected"].map((s) => (
+        {["all", "applied", "reviewing", "interview", "accepted", "rejected", "withdrawn"].map((s) => (
           <button key={s} onClick={() => setFilter(s)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
               filter === s ? "bg-white text-black border-white" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
@@ -92,12 +92,29 @@ export default function ApplicationsPage() {
                     </div>
                     <div>
                       <h3 className="text-base font-bold text-white">{app.opportunity_title || "Role"}</h3>
-                      <p className="text-sm text-on-surface-variant">{app.startup_name || "Startup"} • Applied {new Date(app.applied_at || app.created_at).toLocaleDateString()}</p>
+                      <p className="text-sm text-on-surface-variant">
+                        {app.startup_slug ? (
+                          <Link href={`/startup/${app.startup_slug}`} className="hover:underline text-white/80">{app.startup_name || "Startup"}</Link>
+                        ) : (
+                          app.startup_name || "Startup"
+                        )}{" "}
+                        • Applied {new Date(app.applied_at).toLocaleDateString()}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`text-xs uppercase tracking-wider px-3 py-1 rounded font-bold ${cfg.bg} ${cfg.text}`}>{app.status}</span>
-                    {(app.status === "applied" || app.status === "reviewing") && (
+                    {app.status === "accepted" && (
+                      <Link href="/workspace" className="text-xs px-3 py-1 rounded-lg bg-white text-black font-semibold hover:bg-white/90">
+                        Open team workspace
+                      </Link>
+                    )}
+                    {app.startup_owner_id && app.status !== "withdrawn" && (
+                      <Link href={`/messages?to=${app.startup_owner_id}`} className="text-xs text-white px-3 py-1 border border-white/10 rounded-lg hover:bg-white/5">
+                        Message founder
+                      </Link>
+                    )}
+                    {(app.status === "applied" || app.status === "reviewing" || app.status === "interview") && (
                       <button
                         type="button"
                         onClick={() => handleWithdraw(app.id)}
@@ -120,7 +137,7 @@ export default function ApplicationsPage() {
                   {["applied", "reviewing", "interview", "accepted"].map((step, i) => {
                     const stepOrder = ["applied", "reviewing", "interview", "accepted"];
                     const currentIdx = stepOrder.indexOf(app.status);
-                    const isActive = i <= currentIdx && app.status !== "rejected";
+                    const isActive = i <= currentIdx;
                     return (
                       <div key={step} className="flex items-center gap-2 sm:flex-1 min-w-0">
                         <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-white" : "bg-white/10"}`} />

@@ -8,13 +8,15 @@ export function MobileBottomNav({ role }: { role: string | null }) {
 
   const navItems = [
     { icon: "home", label: "Home", href: "/home" },
-    { icon: "explore", label: "Discover", href: "/discover" },
-    { 
-      icon: role === 'founder' ? "rocket_launch" : role === 'investor' ? "account_balance_wallet" : "work", 
-      label: role === 'founder' ? "Startup" : role === 'investor' ? "Portfolio" : "Jobs", 
-      href: role === 'founder' ? "/startup" : role === 'investor' ? "/investments" : "/jobs" 
-    },
-    { icon: "dynamic_feed", label: "Feed", href: "/feed" },
+    role === "founder"
+      ? { icon: "rocket_launch", label: "Startup", href: "/startup" }
+      : role === "investor"
+      ? { icon: "explore", label: "Deal Flow", href: "/discover" }
+      : { icon: "work", label: "Jobs", href: "/jobs" },
+    role === "founder" || role === "investor"
+      ? { icon: "handshake", label: "Pitches", href: "/pitch-requests" }
+      : { icon: "description", label: "Applied", href: "/applications" },
+    { icon: "chat", label: "Messages", href: "/messages" },
     { icon: "menu", label: "More", href: "#drawer", action: "drawer" }
   ];
 

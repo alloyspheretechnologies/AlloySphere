@@ -6,7 +6,8 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 
 interface InvestorCard {
-  user_id: string;
+  /** profiles.id — investor_profiles.user_id and /investor/[id] both use this. */
+  id: string;
   name: string;
   avatar_url: string | null;
   headline: string | null;
@@ -48,7 +49,7 @@ export default function InvestorsDirectoryPage() {
       // Fetch all investor profiles joined with their base profile
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, name, avatar_url, headline, location, linkedin_url, github_url, portfolio_url")
+        .select("id, name, avatar_url, headline, location, linkedin_url, github_url, portfolio_url")
         .eq("role", "investor")
         .order("name", { ascending: true });
 
@@ -57,8 +58,8 @@ export default function InvestorsDirectoryPage() {
         return;
       }
 
-      // Fetch investor_profiles for all investor user_ids
-      const userIds = profiles.map((p) => p.user_id);
+      // investor_profiles.user_id references profiles.id (not the auth user id)
+      const userIds = profiles.map((p) => p.id);
       const { data: investorProfiles } = await supabase
         .from("investor_profiles")
         .select("user_id, firm_name, investment_thesis, check_size_min, check_size_max, preferred_industries, preferred_stages, portfolio_count, website")
@@ -68,9 +69,9 @@ export default function InvestorsDirectoryPage() {
       (investorProfiles || []).forEach((ip) => invMap.set(ip.user_id, ip));
 
       const merged: InvestorCard[] = profiles.map((p) => {
-        const inv = invMap.get(p.user_id);
+        const inv = invMap.get(p.id);
         return {
-          user_id: p.user_id,
+          id: p.id,
           name: p.name,
           avatar_url: p.avatar_url,
           headline: p.headline,
@@ -256,7 +257,7 @@ export default function InvestorsDirectoryPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((inv) => (
             <div
-              key={inv.user_id}
+              key={inv.id}
               className="glass-panel rounded-2xl border border-white/10 hover:border-white/25 transition-all group relative overflow-hidden"
             >
               {/* Subtle gradient accent */}
@@ -389,7 +390,7 @@ export default function InvestorsDirectoryPage() {
                     )}
                   </div>
                   <Link
-                    href={`/investor/${inv.user_id}`}
+                    href={`/investor/${inv.id}`}
                     className="px-4 py-1.5 text-xs font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all"
                   >
                     View Profile

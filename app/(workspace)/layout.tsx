@@ -4,21 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
-import { startupService } from "@/lib/services/startup.service";
+import { workflowService, type WorkspaceMemberRole } from "@/lib/services/workflow.service";
 import { useWorkspaceStore } from "@/lib/store/useWorkspaceStore";
 import { TopNav } from "@/components/workspace/top-nav";
 import { SlideOver } from "@/components/shared/slide-over";
 
 const navItems = [
-  { label: "Overview", href: "/workspace", icon: "grid_view" },
-  { label: "Tasks", href: "/workspace/tasks", icon: "task_alt" },
-  { label: "Discussions", href: "/workspace/discussions", icon: "forum" },
-  { label: "Documents", href: "/workspace/documents", icon: "description" },
-  { label: "Roadmap", href: "/workspace/roadmap", icon: "timeline" },
-  { label: "Analytics", href: "/workspace/analytics", icon: "analytics" },
-  { label: "Team", href: "/workspace/team", icon: "group" },
-  { label: "Recruitment", href: "/workspace/recruitment", icon: "work" },
-  { label: "Settings", href: "/workspace/settings", icon: "settings" },
+  { label: "Overview", href: "/workspace", icon: "grid_view", adminOnly: false },
+  { label: "Team", href: "/workspace/team", icon: "group", adminOnly: false },
+  { label: "Hiring", href: "/workspace/recruitment", icon: "work", adminOnly: true },
+  { label: "Pitch Requests", href: "/pitch-requests", icon: "handshake", adminOnly: true },
+  { label: "Messages", href: "/messages", icon: "chat", adminOnly: false },
+  { label: "Settings", href: "/workspace/settings", icon: "settings", adminOnly: true },
 ];
 
 export default function WorkspaceGroupLayout({
@@ -31,6 +28,7 @@ export default function WorkspaceGroupLayout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { setStartup } = useWorkspaceStore();
   const [localStartup, setLocalStartup] = useState<any>(null);
+  const [memberRole, setMemberRole] = useState<WorkspaceMemberRole | null>(null);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -41,16 +39,12 @@ export default function WorkspaceGroupLayout({
       const { data: profile } = await profileService.getCurrentProfile();
       if (!profile) return;
 
-      const { data: startups } = await startupService.listStartups({
-        pageSize: 50,
-      });
-      const myStartup =
-        startups?.find((s) => s.owner_id === profile.id) || startups?.[0];
+      const { startup: myStartup, memberRole: role } =
+        await workflowService.getWorkspaceContext(profile.id);
 
-      if (myStartup) {
-        setStartup(myStartup);
-        setLocalStartup(myStartup);
-      }
+      setStartup(myStartup);
+      setLocalStartup(myStartup);
+      setMemberRole(role);
     } catch (e) {
       console.error("Failed to initialize workspace:", e);
     } finally {
@@ -73,7 +67,9 @@ export default function WorkspaceGroupLayout({
 
   const renderNavLinks = (onSelect?: () => void) => (
     <nav className="flex-1 overflow-y-auto px-4 space-y-1 pb-6" aria-label="Workspace navigation">
-      {navItems.map((item) => {
+      {navItems
+        .filter((item) => !item.adminOnly || memberRole === "owner" || memberRole === "admin")
+        .map((item) => {
         const isActive =
           item.href === "/workspace"
             ? pathname === "/workspace"

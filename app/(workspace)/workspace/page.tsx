@@ -4,38 +4,59 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
-import { workspaceService } from "@/lib/services/workspace.service";
+import { workflowService } from "@/lib/services/workflow.service";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
+import { NoWorkspace } from "@/components/workspace/no-workspace";
+
+interface Pipeline {
+  openRoles: number;
+  newApplications: number;
+  inInterview: number;
+  pendingPitches: number;
+}
 
 export default function WorkspacePage() {
   const [startup, setStartup] = useState<any>(null);
-  const [workspace, setWorkspace] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
+  const [canManage, setCanManage] = useState(false);
+  const [myProfileId, setMyProfileId] = useState<string | null>(null);
+  const [pipeline, setPipeline] = useState<Pipeline | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadWorkspace = async () => {
-    try {
-      const { data: profile } = await profileService.getCurrentProfile();
-      if (!profile) return;
-
-      const { data: startups } = await startupService.listStartups({ pageSize: 50 });
-      const myStartup = startups?.find((s) => s.owner_id === profile.id) || startups?.[0];
-      if (!myStartup) { setLoading(false); return; }
-
-      setStartup(myStartup);
-      const { data: ws } = await workspaceService.getWorkspaceByStartup(myStartup.id);
-      setWorkspace(ws);
-
-      const { data: mems } = await startupService.getMembers(myStartup.id);
-      setMembers(mems || []);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const loadWorkspace = async () => {
+      try {
+        const { data: profile } = await profileService.getCurrentProfile();
+        if (!profile) return;
+        setMyProfileId(profile.id);
+
+        const { startup: myStartup, memberRole } = await workflowService.getWorkspaceContext(profile.id);
+        if (!myStartup) return;
+        const manager = memberRole === "owner" || memberRole === "admin";
+        setStartup(myStartup);
+        setCanManage(manager);
+
+        const { data: mems } = await startupService.getMembers(myStartup.id);
+        setMembers(mems || []);
+
+        if (manager) {
+          const supabase = getSupabaseBrowserClient();
+          const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+          const [openRoles, newApplications, inInterview, pendingPitches] = await Promise.all([
+            count(supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "open")),
+            count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).in("status", ["applied", "reviewing"])),
+            count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "interview")),
+            count(supabase.from("pitch_requests").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "pending")),
+          ]);
+          setPipeline({ openRoles, newApplications, inInterview, pendingPitches });
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    };
     loadWorkspace();
   }, []);
 
@@ -47,45 +68,60 @@ export default function WorkspacePage() {
     );
   }
 
-  if (!startup || !workspace) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center max-w-md">
-          <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block" style={{ fontVariationSettings: "'FILL' 1" }}>grid_view</span>
-          <h2 className="text-xl font-bold mb-2">No Workspace Found</h2>
-          <p className="text-sm text-on-surface-variant mb-6">Create a startup from the dashboard to set up your workspace.</p>
-          <Link href="/startup" className="px-6 py-2 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-all inline-block">
-            Go to Startup
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  if (!startup) return <NoWorkspace />;
+
+  const stats = pipeline
+    ? [
+        { label: "Open roles", value: pipeline.openRoles, href: "/workspace/recruitment" },
+        { label: "Applications to review", value: pipeline.newApplications, href: "/workspace/recruitment" },
+        { label: "In interview", value: pipeline.inInterview, href: "/workspace/recruitment" },
+        { label: "Pitch requests waiting", value: pipeline.pendingPitches, href: "/pitch-requests" },
+      ]
+    : [];
 
   return (
     <div className="flex-1 flex flex-col gap-8 w-full max-w-[1600px] mx-auto pb-12 animate-in fade-in">
-      {/* Header */}
       <header className="flex flex-col md:flex-row justify-between md:items-end gap-6">
         <div>
-          <h1 className="text-3xl font-bold text-on-surface mb-2 flex items-center gap-3">
+          <h1 className="text-3xl font-bold text-on-surface mb-2 flex flex-wrap items-center gap-3">
             {startup.name} Workspace
-            <span className="bg-white/5 text-on-surface-variant px-2 py-1 rounded text-xs font-semibold capitalize border border-white/10">{startup.stage?.replace("_", " ")}</span>
+            {startup.stage && (
+              <span className="bg-white/5 text-on-surface-variant px-2 py-1 rounded text-xs font-semibold capitalize border border-white/10">
+                {startup.stage.replace("_", " ")}
+              </span>
+            )}
           </h1>
-          <p className="text-on-surface-variant">{members.length} team member{members.length !== 1 ? "s" : ""}</p>
+          <p className="text-on-surface-variant">
+            {members.length} team member{members.length !== 1 ? "s" : ""}
+          </p>
         </div>
-        <div className="flex gap-3">
-          <Link href="/workspace/team" className="glass-panel px-4 py-2 rounded-lg flex items-center gap-2 text-sm text-on-surface hover:bg-white/5 transition-colors border border-white/10">
-            <span className="material-symbols-outlined text-[18px]">person_add</span> Invite
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/startup/${startup.slug}`} className="glass-panel px-4 py-2 rounded-lg flex items-center gap-2 text-sm text-on-surface hover:bg-white/5 transition-colors border border-white/10">
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">visibility</span> Public profile
           </Link>
+          {canManage && (
+            <Link href="/workspace/recruitment" className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm bg-white text-black font-semibold hover:bg-white/90 transition-colors">
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span> Post a role
+            </Link>
+          )}
         </div>
       </header>
 
-      {/* Main Grid */}
+      {stats.length > 0 && (
+        <section aria-label="Pipeline" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {stats.map((s) => (
+            <Link key={s.label} href={s.href} className="glass-panel p-4 rounded-2xl border border-white/10 hover:border-white/20 transition-colors">
+              <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">{s.label}</div>
+              <div className="text-2xl font-bold text-white">{s.value}</div>
+            </Link>
+          ))}
+        </section>
+      )}
+
       <div className="grid grid-cols-1 gap-6">
-        {/* Team */}
         <div className="glass-panel rounded-2xl p-6 border border-white/10 max-w-2xl">
           <h3 className="text-base font-bold text-on-surface mb-4 flex items-center gap-2">
-            <span className="material-symbols-outlined text-on-surface-variant">group</span> Team Members
+            <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant">group</span> Team Members
           </h3>
           <div className="space-y-3">
             {members.map((m: any, i: number) => (
@@ -101,12 +137,16 @@ export default function WorkspacePage() {
                   <div className="text-base font-medium text-white truncate">{m.profile?.name || "Member"}</div>
                   <div className="text-sm text-on-surface-variant capitalize">{m.role}</div>
                 </div>
-                <div className="w-2 h-2 rounded-full bg-emerald-400/60" title="Active" />
+                {m.user_id !== myProfileId && (
+                  <Link href={`/messages?to=${m.user_id}`} aria-label={`Message ${m.profile?.name || "member"}`} className="p-2 rounded-lg text-on-surface-variant hover:text-white hover:bg-white/5">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
+                  </Link>
+                )}
               </div>
             ))}
           </div>
           <Link href="/workspace/team" className="mt-6 w-full py-2 border border-white/10 rounded-lg text-sm text-white hover:bg-white/5 transition-colors text-center block font-semibold">
-            Manage Team
+            {canManage ? "Manage Team" : "View Team"}
           </Link>
         </div>
       </div>
