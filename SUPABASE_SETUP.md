@@ -1,57 +1,56 @@
-# Supabase Pre-Deployment Setup Guide
+# Supabase Production Setup
 
-Before deploying AlloySphere to Vercel, you must properly configure your production/staging Supabase instance. This guide covers the essential steps.
+AlloySphere runs in production at **https://alloysphere.online** (apex, no `www`). This guide covers the Supabase side of the launch. The full launch checklist (DNS, Vercel, Google, Search Console) lives in the project's launch doc; this file is the repo copy of the Supabase steps.
 
-## 1. Project Creation
-1. Log in to the [Supabase Dashboard](https://supabase.com/dashboard).
-2. Create a new project. Select your desired region (e.g., US East) and set a strong database password.
-3. Once provisioned, go to **Project Settings -> API** and copy the `URL` and `anon public` key. Add these to your Vercel environment variables.
+## 1. Project and keys
+1. In the [Supabase Dashboard](https://supabase.com/dashboard), open the production project (or create one, choosing a region close to your users, such as Mumbai `ap-south-1`).
+2. Go to **Project Settings → API** and copy the project URL, the anon key and the service_role key into Vercel as `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` (see `ENVIRONMENT_VARIABLES.md`).
+3. If you use a different project than the one in `next.config.ts` (`images.remotePatterns`), update that hostname too.
 
-## 2. Apply Database Migrations
-Since we are moving from a local environment to staging/production, we need to push the schema.
-Assuming your Supabase CLI is authenticated:
-1. Link your local project to the remote Supabase project:
-   ```bash
-   npx supabase link --project-ref <your-project-ref>
-   ```
-2. Push your migrations to the remote database:
-   ```bash
-   npx supabase db push
-   ```
-This will automatically execute `00001_enums_and_extensions.sql` through `00021_roadmap_enhancements.sql`.
+## 2. Apply database migrations
+```bash
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+This applies every file in `supabase/migrations/` in order. Never run `supabase/seed.sql` against production.
 
-## 3. Configure Authentication
-AlloySphere relies on Google OAuth and email login.
-1. Go to **Authentication -> Providers**.
-2. Enable **Google**.
-3. You will need your Google Client ID and Secret (refer to `GOOGLE_AUTH_SETUP.md`).
-4. Enable **Email** provider. Decide if you want to require Email Confirmation before allowing logins.
+## 3. Storage buckets
+The migrations create these buckets. Check they exist under **Storage**:
+`avatars`, `attachments`, `documents`, `startup-logos`, `startup-covers`, `profile_documents`, `startup_documents`, `conference_files`.
 
-## 4. Redirect URLs
-This is **CRITICAL** for successful deployment.
-1. Go to **Authentication -> URL Configuration**.
-2. **Site URL**: Set this to your primary production domain (e.g., `https://alloysphere.vercel.app`).
-3. **Redirect URLs**: You MUST add the following URLs to allow successful OAuth redirects:
-   - `http://localhost:3000/**` (For local development)
-   - `https://alloysphere.vercel.app/**` (For production)
-   - `https://*-alloyspheretechnologies.vercel.app/**` (Wildcard for Vercel preview deployments)
-
-## 5. Storage Buckets
-AlloySphere utilizes Supabase Storage for avatars, cover photos, documents, and media posts.
-If your migrations did not automatically create them, manually create the following buckets under **Storage**:
-- `avatars` (Public)
-- `covers` (Public)
-- `documents` (Public)
-
-## 6. Edge Functions (Future Proofing)
-If AlloySphere uses Edge Functions (e.g., for Stripe webhooks or Resend emails), deploy them via CLI:
+## 4. Edge functions
 ```bash
 npx supabase functions deploy
 ```
+Deploys `audit-log`, `create-profile`, `create-startup`, `handle-application`, `invite-member` and `send-notification`. They use `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase injects automatically.
 
-## Verification Checklist
-- [ ] Database tables are populated.
-- [ ] RLS policies exist and are enforced.
-- [ ] Google OAuth Provider is enabled.
-- [ ] Site URL and Redirect URLs are configured.
-- [ ] Storage buckets are created and marked public.
+## 5. Notification webhook
+If you send notification emails, create a **Database Webhook** on `INSERT` into `public.notifications`:
+- URL: `https://alloysphere.online/api/webhooks/notifications`
+- Method: `POST`
+- Header: `Authorization: Bearer <WEBHOOK_SECRET>` (the same value as in Vercel)
+
+## 6. Authentication
+Sign-in is Google only.
+1. **Authentication → Sign In / Providers → Google**: enable it and paste the Client ID and Secret (see `GOOGLE_AUTH_SETUP.md`).
+2. **Authentication → URL Configuration**:
+   - **Site URL**: `https://alloysphere.online`
+   - **Redirect URLs**:
+     - `https://alloysphere.online/auth/callback`
+     - `https://alloysphere.online/**`
+     - `https://www.alloysphere.online/**`
+     - `https://*-<your-vercel-team>.vercel.app/**` (Vercel preview deployments)
+     - `http://localhost:3000/**` (local development)
+3. **Authentication → Emails → SMTP Settings**: replace the built-in sender (rate limited, not for production) with Resend SMTP: host `smtp.resend.com`, port `465`, user `resend`, password = your Resend API key, sender `noreply@alloysphere.online`. The domain must be verified in Resend first.
+
+## 7. Before launch
+- Run **Advisors → Security** and **Advisors → Performance** and fix anything flagged, especially tables without RLS.
+- Confirm the plan: the free tier pauses inactive projects and has no daily backups. Use Pro before real users sign up.
+
+## Verification checklist
+- [ ] All migrations applied (`npx supabase migration list` shows remote = local).
+- [ ] Storage buckets listed above exist.
+- [ ] Edge functions deployed.
+- [ ] Google provider enabled; Site URL and Redirect URLs set for alloysphere.online.
+- [ ] Custom SMTP (Resend) configured.
+- [ ] Security Advisor shows no RLS errors.
