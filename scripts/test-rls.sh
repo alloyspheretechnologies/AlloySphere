@@ -62,6 +62,18 @@ echo "== After hardening =="
 for f in 20261204000035 20261204000036 20261204000037 20261204000038 20261204000040; do
   "${PSQL[@]}" -d "$DB" -f "$(ls "$MIG"/${f}_*.sql)" >/dev/null 2>&1
 done
+# Investor-ready migration (20261206100041; 035-037 were applied above;
+# runs before the talent tests, which change seed rows):
+# apply it twice to prove it re-runs, then the workflow and investor-ready
+# tests (each runs in a rolled-back transaction).
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261206100041_investor_ready_fundraising.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261206100041_investor_ready_fundraising.sql" >/dev/null
+
+echo "== Workflow tests =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/40_workflow_tests.sql" | tail -n 1
+echo "== Investor-ready tests =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/50_investor_ready_tests.sql" | tail -n 1
+
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261206000041_talent_experience.sql" >/dev/null 2>&1
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261206000041_talent_experience.sql" >/dev/null 2>&1
 echo "== Talent experience (00041) =="

@@ -32,12 +32,20 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
           { icon: "rocket_launch", label: "My Startup", href: "/startup" },
           WORKSPACE,
           { icon: "work", label: "Hiring", href: "/workspace/recruitment" },
-          PITCHES,
           MESSAGES,
           ASSISTANT,
         ],
       },
-      { title: "Network", items: [INVESTORS, DISCOVER, COMMUNITY] },
+      {
+        title: "Fundraising",
+        items: [
+          { icon: "monitoring", label: "Investor Profile", href: "/workspace/fundraising" },
+          { icon: "folder_shared", label: "Data Room", href: "/workspace/data-room" },
+          { ...PITCHES, label: "Investor Requests" },
+          { ...INVESTORS, label: "Find Investors" },
+        ],
+      },
+      { title: "Network", items: [DISCOVER, COMMUNITY] },
     ];
   }
 
@@ -45,7 +53,14 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
     return [
       {
         title: "Core",
-        items: [HOME, { ...DISCOVER, label: "Deal Flow" }, PITCHES, MESSAGES, ASSISTANT],
+        items: [
+          HOME,
+          { ...DISCOVER, label: "Deal Flow" },
+          { icon: "bookmarks", label: "Shortlist", href: "/shortlist" },
+          { ...PITCHES, label: "Pitches & Intros" },
+          MESSAGES,
+          ASSISTANT,
+        ],
       },
       { title: "Network", items: [{ ...INVESTORS, label: "Investor Network" }, COMMUNITY] },
     ];

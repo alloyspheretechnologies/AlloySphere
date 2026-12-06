@@ -12,6 +12,9 @@ import { pitchRequestService } from "@/lib/services/pitch-request.service";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
+import { InvestorView } from "@/components/fundraising/investor-view";
+import { fundraisingService } from "@/lib/services/fundraising.service";
+import { formatMoney, labelFor, ROUND_TYPES, type StartupFundraising } from "@/lib/fundraising";
 import type {
   PublicStartup,
   PublicOpportunity,
@@ -56,6 +59,19 @@ export function StartupProfileClient({
   const [showPitchModal, setShowPitchModal] = useState(false);
   const [pitchMessage, setPitchMessage] = useState("");
   const [sendingPitch, setSendingPitch] = useState(false);
+  const [fundraising, setFundraising] = useState<StartupFundraising | null>(null);
+  const [fundraisingOpened, setFundraisingOpened] = useState(false);
+  useEffect(() => {
+    if (activeTab === "fundraising") setFundraisingOpened(true);
+  }, [activeTab]);
+
+  // Deep links such as /startup/acme?tab=fundraising open that tab.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t && ["overview", "fundraising", "team", "opportunities", "updates"].includes(t)) {
+      setActiveTab(t);
+    }
+  }, []);
 
   const loadData = async () => {
     try {
@@ -106,6 +122,9 @@ export function StartupProfileClient({
         setIsFollowing(isFollowing);
         setIsLiked(isLiked);
         setIsSaved(!!savedData);
+
+        const { data: fr } = await fundraisingService.get(s.id);
+        setFundraising(fr);
 
         if (prof.role === "investor") {
           const { data: pitchData } = await pitchRequestService.hasPitchRequest(
@@ -267,7 +286,13 @@ export function StartupProfileClient({
     );
   }
 
-  const tabs = ["overview", "team", "opportunities", "updates"];
+  const tabs = [
+    { key: "overview", label: "Overview" },
+    { key: "fundraising", label: "Fundraising" },
+    { key: "team", label: "Team" },
+    { key: "opportunities", label: "Opportunities" },
+    { key: "updates", label: "Updates" },
+  ];
 
   return (
     <>
@@ -311,7 +336,17 @@ export function StartupProfileClient({
                   <span className="capitalize">
                     {startup.stage?.replace("_", " ")}
                   </span>{" "}
-                  &bull; {startup.team_size || members.length || 1} Members
+                  &bull; {Math.max(startup.team_size || 0, members.length, 1)} Members
+                  {fundraising?.is_raising && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("fundraising")}
+                      className="ml-2 px-2 py-0.5 bg-emerald-500/15 text-emerald-400 rounded-full text-xs font-bold border border-emerald-500/20 hover:bg-emerald-500/25"
+                    >
+                      Raising{fundraising.ask_amount ? ` ${formatMoney(fundraising.ask_amount, fundraising.currency)}` : ""}
+                      {fundraising.round_type ? ` • ${labelFor(ROUND_TYPES, fundraising.round_type)}` : ""}
+                    </button>
+                  )}
                   {rankScore > 0 && (
                     <span className="ml-2 px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded-full text-xs font-bold border border-emerald-500/20">
                       Rank Score: {rankScore}
@@ -420,15 +455,16 @@ export function StartupProfileClient({
       <div className="flex gap-1 mb-8 border-b border-white/5 pb-px overflow-x-auto">
         {tabs.map((tab) => (
           <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2.5 text-sm font-medium capitalize transition-colors border-b-2 -mb-px whitespace-nowrap ${
-              activeTab === tab
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            aria-pressed={activeTab === tab.key}
+            className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap ${
+              activeTab === tab.key
                 ? "text-white border-white"
                 : "text-on-surface-variant border-transparent hover:text-white"
             }`}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -512,6 +548,18 @@ export function StartupProfileClient({
               </div>
             </section>
           )}
+        </div>
+      )}
+
+      {/* Kept mounted once opened so switching tabs doesn't refetch. */}
+      {fundraisingOpened && (
+        <div className={activeTab === "fundraising" ? "" : "hidden"}>
+          <InvestorView
+            startup={startup}
+            viewer={profile}
+            members={members}
+            onLoaded={setFundraising}
+          />
         </div>
       )}
 

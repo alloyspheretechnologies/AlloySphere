@@ -344,11 +344,14 @@ export interface PitchRequest {
   response: string | null;
   created_at: string;
   responded_at: string | null;
+  /** Who started the request: an investor asking for a pitch, or a founder asking for an intro. */
+  initiated_by: 'investor' | 'founder';
 }
 
-export type PitchRequestInsert = Omit<PitchRequest, 'id' | 'created_at' | 'responded_at' | 'status' | 'response'> & {
+export type PitchRequestInsert = Omit<PitchRequest, 'id' | 'created_at' | 'responded_at' | 'status' | 'response' | 'initiated_by'> & {
   id?: string;
   status?: PitchRequest['status'];
+  initiated_by?: PitchRequest['initiated_by'];
 };
 
 export interface SavedOpportunity {

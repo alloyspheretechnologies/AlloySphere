@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { startupService } from "@/lib/services/startup.service";
@@ -8,6 +8,31 @@ import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { toast } from "@/components/shared/toast";
 import type { PublicStartup } from "@/lib/seo/public-data";
+import { fundraisingService } from "@/lib/services/fundraising.service";
+import { INVESTOR_INDUSTRIES } from "@/lib/investor-options";
+import {
+  ASK_BUCKETS,
+  TRACTION_LEVELS,
+  formatMoney,
+  keyMetrics,
+  labelFor,
+  matchesAskBucket,
+  matchesTraction,
+  ROUND_TYPES,
+  type StartupFundraising,
+} from "@/lib/fundraising";
+
+const STAGES = ["all", "idea", "mvp", "seed", "series_a", "series_b", "growth"];
+
+const selectCls =
+  "bg-surface-container-high border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none appearance-none";
+
+function sameSector(a: string | null | undefined, b: string) {
+  if (!a) return false;
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  return x === y || x.includes(y) || y.includes(x);
+}
 
 interface DiscoverClientProps {
   initialStartups: PublicStartup[];
@@ -25,6 +50,15 @@ export function DiscoverClient({
   const [loading, setLoading] = useState(initialStartups.length === 0);
   const [profile, setProfile] = useState<any>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [fundraising, setFundraising] = useState<Map<string, StartupFundraising>>(new Map());
+  const [thesis, setThesis] = useState<{ industries: string[]; stages: string[] } | null>(null);
+  const [sector, setSector] = useState("all");
+  const [raisingOnly, setRaisingOnly] = useState(false);
+  const [askBucket, setAskBucket] = useState("any");
+  const [traction, setTraction] = useState("any");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [thesisOnly, setThesisOnly] = useState(false);
+  const [sort, setSort] = useState<"newest" | "raising">("newest");
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
@@ -38,10 +72,26 @@ export function DiscoverClient({
         profileService.getCurrentProfile(),
       ]);
 
+      const list = startupsRes.data && startupsRes.data.length > 0 ? startupsRes.data : startups;
       if (startupsRes.data && startupsRes.data.length > 0) {
         setStartups(startupsRes.data);
       }
       setProfile(profileRes.data);
+
+      if (profileRes.data) {
+        const { data: fr } = await fundraisingService.getMany(list.map((x: any) => x.id));
+        setFundraising(fr);
+        if (profileRes.data.role === "investor") {
+          const { data: ip } = await getSupabaseBrowserClient()
+            .from("investor_profiles")
+            .select("preferred_industries, preferred_stages")
+            .eq("user_id", profileRes.data.id)
+            .maybeSingle();
+          if (ip && ((ip.preferred_industries?.length ?? 0) > 0 || (ip.preferred_stages?.length ?? 0) > 0)) {
+            setThesis({ industries: ip.preferred_industries ?? [], stages: ip.preferred_stages ?? [] });
+          }
+        }
+      }
 
       if (profileRes.data) {
         const supabase = getSupabaseBrowserClient();
@@ -113,15 +163,60 @@ export function DiscoverClient({
     }
   };
 
-  const filtered = startups.filter((s) => {
-    const matchesSearch =
-      !debouncedSearch ||
-      s.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-      s.industry?.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-      s.description?.toLowerCase().includes(debouncedSearch.toLowerCase());
-    const matchesStage = filterStage === "all" || s.stage === filterStage;
-    return matchesSearch && matchesStage;
-  });
+  const sectors = useMemo(() => {
+    const set = new Set<string>(INVESTOR_INDUSTRIES);
+    startups.forEach((s) => s.industry && set.add(s.industry));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [startups]);
+
+  const filtered = useMemo(() => {
+    const q = debouncedSearch.toLowerCase();
+    const list = startups.filter((s) => {
+      const f = fundraising.get(s.id);
+      const matchesSearch =
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.industry?.toLowerCase().includes(q) ||
+        s.description?.toLowerCase().includes(q) ||
+        f?.one_liner?.toLowerCase().includes(q);
+      if (!matchesSearch) return false;
+      if (filterStage !== "all" && s.stage !== filterStage) return false;
+      if (sector !== "all" && !sameSector(s.industry, sector)) return false;
+      if (raisingOnly && !f?.is_raising) return false;
+      if (!matchesAskBucket(f, askBucket)) return false;
+      if (!matchesTraction(f, traction)) return false;
+      if (savedOnly && !savedIds.has(s.id)) return false;
+      if (thesisOnly && thesis) {
+        const industryOk = thesis.industries.length === 0 || thesis.industries.some((i) => sameSector(s.industry, i));
+        const stageOk = thesis.stages.length === 0 || thesis.stages.includes(s.stage);
+        if (!industryOk || !stageOk) return false;
+      }
+      return true;
+    });
+    if (sort === "raising") {
+      list.sort((a, b) => Number(!!fundraising.get(b.id)?.is_raising) - Number(!!fundraising.get(a.id)?.is_raising));
+    }
+    return list;
+  }, [startups, fundraising, debouncedSearch, filterStage, sector, raisingOnly, askBucket, traction, savedOnly, savedIds, thesisOnly, thesis, sort]);
+
+  const activeFilters =
+    (filterStage !== "all" ? 1 : 0) +
+    (sector !== "all" ? 1 : 0) +
+    (raisingOnly ? 1 : 0) +
+    (askBucket !== "any" ? 1 : 0) +
+    (traction !== "any" ? 1 : 0) +
+    (savedOnly ? 1 : 0) +
+    (thesisOnly ? 1 : 0);
+
+  const clearFilters = () => {
+    setFilterStage("all");
+    setSector("all");
+    setRaisingOnly(false);
+    setAskBucket("any");
+    setTraction("any");
+    setSavedOnly(false);
+    setThesisOnly(false);
+  };
 
   if (loading) {
     return (
@@ -152,7 +247,7 @@ export function DiscoverClient({
           />
         </div>
         <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter by stage">
-          {["all", "idea", "mvp", "seed", "series_a", "series_b", "growth"].map(
+          {STAGES.map(
             (stage) => (
               <button
                 key={stage}
@@ -168,6 +263,74 @@ export function DiscoverClient({
             )
           )}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 -mt-4 mb-6" role="group" aria-label="More filters">
+        <select aria-label="Sector" value={sector} onChange={(e) => setSector(e.target.value)} className={selectCls}>
+          <option value="all">All sectors</option>
+          {sectors.map((x) => (
+            <option key={x} value={x}>{x}</option>
+          ))}
+        </select>
+        {profile && (
+          <>
+            <select aria-label="Ask size" value={askBucket} onChange={(e) => setAskBucket(e.target.value)} className={selectCls}>
+              {ASK_BUCKETS.map((b) => (
+                <option key={b.value} value={b.value}>{b.label}</option>
+              ))}
+            </select>
+            <select aria-label="Traction" value={traction} onChange={(e) => setTraction(e.target.value)} className={selectCls}>
+              {TRACTION_LEVELS.map((t) => (
+                <option key={t.value} value={t.value}>{t.label}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              aria-pressed={raisingOnly}
+              onClick={() => setRaisingOnly((v) => !v)}
+              className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
+                raisingOnly ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-400" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+              }`}
+            >
+              Raising now
+            </button>
+            <button
+              type="button"
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly((v) => !v)}
+              className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
+                savedOnly ? "bg-white/15 border-white/30 text-white" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+              }`}
+            >
+              Saved ({savedIds.size})
+            </button>
+            {thesis && (
+              <button
+                type="button"
+                aria-pressed={thesisOnly}
+                onClick={() => setThesisOnly((v) => !v)}
+                title="Sectors and stages from your investor preferences"
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
+                  thesisOnly ? "bg-white/15 border-white/30 text-white" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+                }`}
+              >
+                Matches my thesis
+              </button>
+            )}
+            <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className={selectCls}>
+              <option value="newest">Newest first</option>
+              <option value="raising">Raising first</option>
+            </select>
+          </>
+        )}
+        {activeFilters > 0 && (
+          <button type="button" onClick={clearFilters} className="px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10">
+            Clear filters
+          </button>
+        )}
+        <span className="text-xs text-on-surface-variant ml-auto">
+          {filtered.length} startup{filtered.length === 1 ? "" : "s"}
+        </span>
       </div>
 
       {filtered.length > 0 ? (
@@ -235,9 +398,28 @@ export function DiscoverClient({
               <p className="text-sm text-on-surface-variant mb-2">
                 {startup.industry || "Technology"}
               </p>
-              {startup.description && (
+              {(() => {
+                const f = fundraising.get(startup.id);
+                const top = keyMetrics(f).slice(0, 2);
+                return f?.is_raising || top.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {f?.is_raising && (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                        Raising{f.ask_amount ? ` ${formatMoney(f.ask_amount, f.currency)}` : ""}
+                        {f.round_type ? ` • ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
+                      </span>
+                    )}
+                    {top.map((m) => (
+                      <span key={m.label} className="px-2 py-0.5 rounded-full text-[11px] bg-white/5 text-on-surface-variant border border-white/10">
+                        {m.value} {m.label.toLowerCase()}
+                      </span>
+                    ))}
+                  </div>
+                ) : null;
+              })()}
+              {(fundraising.get(startup.id)?.one_liner || startup.description) && (
                 <p className="text-xs text-on-surface-variant mb-4 line-clamp-2">
-                  {startup.description}
+                  {fundraising.get(startup.id)?.one_liner || startup.description}
                 </p>
               )}
 
@@ -261,7 +443,7 @@ export function DiscoverClient({
 
               <div className="flex gap-3">
                 <Link
-                  href={`/startup/${startup.slug}`}
+                  href={`/startup/${startup.slug}${fundraising.has(startup.id) && profile?.role === "investor" ? "?tab=fundraising" : ""}`}
                   className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl transition-colors border border-white/10 hover:border-white/20 text-sm font-semibold text-center btn-glow"
                 >
                   View Profile

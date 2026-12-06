@@ -83,10 +83,19 @@ export default function FeedPage() {
         toast.error("Couldn't load the feed. Please refresh to try again.");
       }
 
-      // Fetch Trending Startups
-      const { postService } = await import('@/lib/services/post.service');
-      const { data: trending } = await postService.getTrendingStartups(5);
-      setTrendingStartups(trending || []);
+      // Trending startups: same ranking as /home, so the two pages agree.
+      // Falls back to recent post engagement when no rankings exist yet.
+      const { startupService } = await import('@/lib/services/startup.service');
+      const { data: ranked } = await startupService.getTrendingStartups({ pageSize: 5 });
+      let trending = (ranked || [])
+        .map((t: any) => ({ startup: Array.isArray(t.startup) ? t.startup[0] : t.startup, score: t.score ?? 0 }))
+        .filter((t: any) => t.startup);
+      if (trending.length === 0) {
+        const { postService } = await import('@/lib/services/post.service');
+        const { data: byPosts } = await postService.getTrendingStartups(5);
+        trending = byPosts || [];
+      }
+      setTrendingStartups(trending);
 
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
@@ -498,7 +507,7 @@ export default function FeedPage() {
             {trendingStartups.length > 0 ? (
               <div className="space-y-4">
                 {trendingStartups.map((item, idx) => (
-                  <Link href={`/startup/${item.startup.slug}`} key={idx} className="flex gap-3 group">
+                  <Link href={`/startup/${item.startup.slug}`} key={item.startup.id ?? idx} className="flex gap-3 group">
                     <div className="w-10 h-10 rounded-xl bg-surface-container-high border border-white/10 flex items-center justify-center text-lg font-bold text-white group-hover:border-primary/50 transition-colors shrink-0">
                       {item.startup.logo_url ? (
                         <OptimizedImage src={item.startup.logo_url} alt={`${item.startup.name} logo`} width={40} height={40} className="w-full h-full rounded-xl object-cover" />
@@ -510,10 +519,12 @@ export default function FeedPage() {
                       <div className="text-sm font-bold text-white truncate group-hover:text-primary transition-colors">{item.startup.name}</div>
                       <div className="text-xs text-on-surface-variant flex items-center gap-2">
                         <span className="truncate">{item.startup.industry}</span>
-                        <span className="flex items-center gap-1 text-primary">
-                          <span className="material-symbols-outlined text-[12px]">local_fire_department</span>
-                          {item.score}
-                        </span>
+                        {Number(item.score) > 0 && (
+                          <span className="flex items-center gap-1 text-primary">
+                            <span aria-hidden="true" className="material-symbols-outlined text-[12px]">local_fire_department</span>
+                            {Math.round(Number(item.score))}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </Link>

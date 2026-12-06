@@ -73,7 +73,7 @@ const t = (n: NotificationRecord) => singleLine(n.title, 140);
 export const KNOWN_ROUTE_SEGMENTS = [
   'home', 'dashboard', 'messages', 'discover', 'feed', 'jobs', 'opportunities', 'applications',
   'investments', 'pitch-requests', 'startup', 'investor', 'talent', 'profile',
-  'workspace', 'settings', 'insights', 'about', 'contact',
+  'workspace', 'settings', 'insights', 'about', 'contact', 'shortlist',
 ] as const;
 
 export function resolveCtaPath(raw: unknown, fallback: string): string {
@@ -144,6 +144,22 @@ const RULES: Record<string, TypeRule> = {
     defaultPath: '/pitch-requests',
     eventKey: ['pitch_request_id', 'status'],
     throttle: 'none',
+  },
+  data_room_request: {
+    category: 'pitch_requests',
+    subject: t,
+    ctaLabel: 'Review the request',
+    defaultPath: '/workspace/data-room',
+    eventKey: ['data_room_request_id'],
+    throttle: 'none',
+  },
+  data_room_access_granted: {
+    category: 'pitch_requests',
+    subject: t,
+    ctaLabel: 'Open the data room',
+    defaultPath: '/discover',
+    eventKey: ['access_id', 'startup_id'],
+    throttle: '1h',
   },
   connection_request: {
     category: 'network',

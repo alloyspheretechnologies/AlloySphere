@@ -10,8 +10,12 @@ interface RoleWidgetsProps {
     applicationsReceived: number;
     pendingApplications: number;
     openRoles: number;
-    completedTasks: number;
-    totalTasks: number;
+    /** Investor-readiness score, 0-100. */
+    readinessScore: number;
+    /** Investor pitch requests waiting for the founder's answer. */
+    pendingInvestorRequests: number;
+    /** Data room access requests waiting for the founder's answer. */
+    pendingDataRoomRequests: number;
   };
   talentData?: {
     totalApplications: number;
@@ -27,6 +31,8 @@ interface RoleWidgetsProps {
     watchlistCount: number;
     portfolioCount: number;
     dealFlowCount: number;
+    raisingCount: number;
+    pendingIntroRequests: number;
     preferredStages: string[];
   };
 }
@@ -52,11 +58,25 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
             <div className="text-xs text-on-surface-variant uppercase mb-1">Open Roles</div>
             <div className="text-xl font-bold text-white">{founderData.openRoles}</div>
           </div>
-          <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Tasks Done</div>
-            <div className="text-xl font-bold text-emerald-400">{founderData.completedTasks}/{founderData.totalTasks}</div>
-          </div>
+          <Link href="/workspace/fundraising" className="p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:border-white/20 transition-colors">
+            <div className="text-xs text-on-surface-variant uppercase mb-1">Investor Ready</div>
+            <div className={`text-xl font-bold ${founderData.readinessScore >= 80 ? "text-emerald-400" : "text-amber-400"}`}>{founderData.readinessScore}%</div>
+          </Link>
         </div>
+        {(founderData.pendingInvestorRequests > 0 || founderData.pendingDataRoomRequests > 0) && (
+          <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm text-emerald-300 flex flex-wrap gap-x-4 gap-y-1">
+            {founderData.pendingInvestorRequests > 0 && (
+              <Link href="/pitch-requests" className="hover:underline">
+                {founderData.pendingInvestorRequests} investor {founderData.pendingInvestorRequests === 1 ? "request" : "requests"} waiting
+              </Link>
+            )}
+            {founderData.pendingDataRoomRequests > 0 && (
+              <Link href="/workspace/data-room" className="hover:underline">
+                {founderData.pendingDataRoomRequests} data room {founderData.pendingDataRoomRequests === 1 ? "request" : "requests"} waiting
+              </Link>
+            )}
+          </div>
+        )}
         <div className="flex gap-2">
           <Link href="/workspace" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
             Open Workspace
@@ -64,8 +84,8 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
           <Link href="/workspace/recruitment" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
             Review Applicants
           </Link>
-          <Link href="/pitch-requests" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
-            Pitch Requests
+          <Link href="/investments" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
+            Find Investors
           </Link>
         </div>
       </div>
@@ -162,19 +182,24 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
           Investment Overview
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 mb-4">
-          <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Watchlist</div>
+          <Link href="/shortlist" className="p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:border-white/20 transition-colors">
+            <div className="text-xs text-on-surface-variant uppercase mb-1">Shortlist</div>
             <div className="text-xl font-bold text-white">{investorData.watchlistCount}</div>
-          </div>
+          </Link>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
             <div className="text-xs text-on-surface-variant uppercase mb-1">Portfolio</div>
             <div className="text-xl font-bold text-white">{investorData.portfolioCount}</div>
           </div>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Deal Flow</div>
-            <div className="text-xl font-bold text-white">{investorData.dealFlowCount}</div>
+            <div className="text-xs text-on-surface-variant uppercase mb-1">Raising Now</div>
+            <div className="text-xl font-bold text-emerald-400">{investorData.raisingCount}</div>
           </div>
         </div>
+        {investorData.pendingIntroRequests > 0 && (
+          <Link href="/pitch-requests" className="mb-4 block p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm text-emerald-300 hover:underline">
+            {investorData.pendingIntroRequests} founder intro {investorData.pendingIntroRequests === 1 ? "request" : "requests"} waiting for you
+          </Link>
+        )}
         {investorData.preferredStages.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {investorData.preferredStages.map((stage: string) => (
@@ -189,7 +214,7 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
             Discover Startups
           </Link>
           <Link href="/pitch-requests" className="flex-1 py-2 md:py-2.5 border border-white/10 rounded-xl text-xs md:text-sm text-white hover:bg-white/5 transition-colors text-center font-medium">
-            My Pitch Requests
+            Pitches & Intros
           </Link>
         </div>
       </div>

@@ -3,6 +3,14 @@ import type { PitchRequest, PitchRequestInsert } from '@/lib/types';
 
 /** Maximum unanswered pitch requests an investor can have at once. */
 export const MAX_PENDING_PITCH_REQUESTS = 5;
+/** Maximum unanswered intro requests a founder can have open per startup (also enforced in the database). */
+export const MAX_PENDING_INTRO_REQUESTS = 5;
+/** Intro requests a startup can send in any 30 days (also enforced in the database). */
+export const MAX_INTRO_REQUESTS_PER_30_DAYS = 15;
+
+const INVESTOR_FIELDS = 'investor:profiles!pitch_requests_investor_id_fkey(id, name, avatar_url, headline, role)';
+const FOUNDER_FIELDS = 'founder:profiles!pitch_requests_founder_id_fkey(id, name, avatar_url, headline)';
+const STARTUP_FIELDS = 'startup:startups!pitch_requests_startup_id_fkey(id, name, slug, logo_url, industry, stage)';
 
 export const pitchRequestService = {
   /**
@@ -16,6 +24,7 @@ export const pitchRequestService = {
       .from('pitch_requests')
       .select('id', { count: 'exact', head: true })
       .eq('investor_id', data.investor_id)
+      .eq('initiated_by', 'investor')
       .eq('status', 'pending');
 
     if ((count ?? 0) >= MAX_PENDING_PITCH_REQUESTS) {
@@ -30,11 +39,68 @@ export const pitchRequestService = {
 
     const { data: request, error } = await supabase
       .from('pitch_requests')
-      .insert(data)
+      .insert({ ...data, initiated_by: 'investor' })
       .select()
       .single();
 
     return { data: request as PitchRequest | null, error };
+  },
+
+  /**
+   * Founder asks an investor for an intro on behalf of their startup.
+   * The database enforces the same limits and that the founder owns the startup.
+   */
+  async createIntroRequest(data: { founder_id: string; startup_id: string; investor_id: string; message: string | null }) {
+    const supabase = getSupabaseBrowserClient();
+
+    const { count } = await supabase
+      .from('pitch_requests')
+      .select('id', { count: 'exact', head: true })
+      .eq('startup_id', data.startup_id)
+      .eq('initiated_by', 'founder')
+      .eq('status', 'pending');
+
+    if ((count ?? 0) >= MAX_PENDING_INTRO_REQUESTS) {
+      return {
+        data: null,
+        error: {
+          message: `You have ${MAX_PENDING_INTRO_REQUESTS} intro requests waiting for a reply. Withdraw one or wait for investors to respond.`,
+          code: 'LIMIT_EXCEEDED',
+        } as any,
+      };
+    }
+
+    const { data: request, error } = await supabase
+      .from('pitch_requests')
+      .insert({ ...data, initiated_by: 'founder' })
+      .select()
+      .single();
+
+    return { data: request as PitchRequest | null, error };
+  },
+
+  /** Every request the user is part of, in either direction. */
+  async getAllForProfile(profileId: string, role: string | null | undefined) {
+    const supabase = getSupabaseBrowserClient();
+    const column = role === 'investor' ? 'investor_id' : 'founder_id';
+    const { data, error } = await supabase
+      .from('pitch_requests')
+      .select(`*, ${INVESTOR_FIELDS}, ${FOUNDER_FIELDS}, ${STARTUP_FIELDS}`)
+      .eq(column, profileId)
+      .order('created_at', { ascending: false });
+    return { data: data ?? [], error };
+  },
+
+  /** The founder's existing request with an investor, in either direction. */
+  async findBetween(startupId: string, investorId: string) {
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase
+      .from('pitch_requests')
+      .select('id, status, initiated_by')
+      .eq('startup_id', startupId)
+      .eq('investor_id', investorId)
+      .maybeSingle();
+    return { data, error };
   },
 
   /**
@@ -97,7 +163,8 @@ export const pitchRequestService = {
   },
 
   /**
-   * Founder responds to a pitch request (accept or decline)
+   * The receiving side responds to a request (accept or decline): the founder
+   * for an investor's pitch request, the investor for a founder's intro request.
    */
   async respondToPitchRequest(requestId: string, status: 'accepted' | 'declined', response?: string) {
     const supabase = getSupabaseBrowserClient();
@@ -118,7 +185,7 @@ export const pitchRequestService = {
   },
 
   /**
-   * Investor cancels/deletes their pitch request
+   * The side that sent a request withdraws it
    */
   async cancelPitchRequest(requestId: string) {
     const supabase = getSupabaseBrowserClient();

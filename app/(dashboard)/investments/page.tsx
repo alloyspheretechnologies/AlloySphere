@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
+import { IntroRequestButton } from "@/components/fundraising/intro-request-button";
 
 interface InvestorCard {
   profile_id: string;
@@ -48,6 +49,7 @@ export default function InvestorsDirectoryPage() {
   const [loadError, setLoadError] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [viewerRole, setViewerRole] = useState<string | null>(null);
 
   // Loads one page of investors. Paging keeps each request small and keeps the
   // follow-up `.in("user_id", ...)` lookup within URL length limits as the
@@ -126,6 +128,18 @@ export default function InvestorsDirectoryPage() {
 
   useEffect(() => {
     loadInvestors();
+    getSupabaseBrowserClient()
+      .auth.getUser()
+      .then(async ({ data }) => {
+        if (!data.user) return;
+        const { data: me } = await getSupabaseBrowserClient()
+          .from("profiles")
+          .select("role")
+          .eq("user_id", data.user.id)
+          .maybeSingle();
+        setViewerRole(me?.role ?? null);
+      })
+      .catch(() => {});
   }, []);
 
   // Collect all unique industries and stages for filter chips
@@ -203,7 +217,9 @@ export default function InvestorsDirectoryPage() {
           <span className="material-symbols-outlined text-emerald-400 text-2xl md:text-3xl">account_balance</span>
         </h1>
         <p className="text-on-surface-variant mt-1 text-sm md:text-base">
-          Discover and connect with investors on AlloySphere.
+          {viewerRole === "founder"
+            ? "Find investors whose thesis fits your startup and request an intro."
+            : "Discover and connect with investors on AlloySphere."}
         </p>
       </header>
 
@@ -430,12 +446,17 @@ export default function InvestorsDirectoryPage() {
                       </a>
                     )}
                   </div>
-                  <Link
-                    href={`/investor/${inv.profile_id}`}
-                    className="px-4 py-1.5 text-xs font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all"
-                  >
-                    View Profile
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/investor/${inv.profile_id}`}
+                      className="px-4 py-1.5 text-xs font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all"
+                    >
+                      View Profile
+                    </Link>
+                    {viewerRole === "founder" && (
+                      <IntroRequestButton investorProfileId={inv.profile_id} investorName={inv.name} />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

@@ -13,7 +13,9 @@ const navItems = [
   { label: "Overview", href: "/workspace", icon: "grid_view", adminOnly: false },
   { label: "Team", href: "/workspace/team", icon: "group", adminOnly: false },
   { label: "Hiring", href: "/workspace/recruitment", icon: "work", adminOnly: true },
-  { label: "Pitch Requests", href: "/pitch-requests", icon: "handshake", adminOnly: true },
+  { label: "Investor Profile", href: "/workspace/fundraising", icon: "monitoring", adminOnly: true },
+  { label: "Data Room", href: "/workspace/data-room", icon: "folder_shared", adminOnly: true },
+  { label: "Investor Requests", href: "/pitch-requests", icon: "handshake", adminOnly: true },
   { label: "Messages", href: "/messages", icon: "chat", adminOnly: false },
   { label: "Settings", href: "/workspace/settings", icon: "settings", adminOnly: true },
 ];

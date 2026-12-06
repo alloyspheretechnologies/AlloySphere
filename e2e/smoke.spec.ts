@@ -34,7 +34,7 @@ for (const path of PUBLIC_PAGES) {
   });
 }
 
-const PROTECTED_PAGES = ['/home', '/feed', '/investments', '/pitch-requests', '/workspace', '/settings'];
+const PROTECTED_PAGES = ['/home', '/feed', '/investments', '/pitch-requests', '/shortlist', '/workspace', '/settings'];
 
 for (const path of PROTECTED_PAGES) {
   test(`signed-out visit to ${path} redirects to login`, async ({ page }) => {

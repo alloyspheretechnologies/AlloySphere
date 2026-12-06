@@ -7,6 +7,8 @@ import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { InvestorPreferencesEditor } from "@/components/investor/investor-preferences-editor";
+import { formatMoney } from "@/lib/fundraising";
+import { IntroRequestButton } from "@/components/fundraising/intro-request-button";
 
 export default function InvestorProfilePage() {
   const params = useParams();
@@ -15,6 +17,7 @@ export default function InvestorProfilePage() {
   const [investorData, setInvestorData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
+  const [myRole, setMyRole] = useState<string | null>(null);
   const router = useRouter();
 
   const loadData = async () => {
@@ -33,7 +36,10 @@ export default function InvestorProfilePage() {
       setInvestorData(invData);
 
       const { data: myProf } = await profileService.getCurrentProfile();
-      if (myProf) setMyProfileId(myProf.id);
+      if (myProf) {
+        setMyProfileId(myProf.id);
+        setMyRole(myProf.role);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -89,6 +95,13 @@ export default function InvestorProfilePage() {
               className="px-4 py-2 bg-white/5 text-white rounded-xl text-sm font-semibold border border-white/10 hover:bg-white/10 transition-colors flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">chat</span> Message
             </button>
+            {myRole === "founder" && profile.role === "investor" && (
+              <IntroRequestButton
+                investorProfileId={id}
+                investorName={profile.name || "this investor"}
+                className="px-4 py-2 bg-emerald-500 text-black rounded-xl text-sm font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-50"
+              />
+            )}
           </div>
           )}
           {myProfileId && myProfileId === id && (
@@ -111,18 +124,19 @@ export default function InvestorProfilePage() {
               <div>
                 <span className="text-on-surface-variant block mb-1">Ticket Size</span>
                 <span className="text-white font-bold">
-                  {investorData?.check_size_min ? `$${(investorData.check_size_min/1000)}k` : 'Any'} - 
-                  {investorData?.check_size_max ? `$${(investorData.check_size_max/1000)}k` : 'Any'}
+                  {investorData?.check_size_min ? formatMoney(Number(investorData.check_size_min), "USD") : 'Any'} – {investorData?.check_size_max ? formatMoney(Number(investorData.check_size_max), "USD") : 'Any'}
                 </span>
               </div>
               <div>
                 <span className="text-on-surface-variant block mb-1">Portfolio</span>
                 <span className="text-white font-bold">{investorData?.portfolio_count || 0} Startups</span>
               </div>
-              {myProfileId && myProfileId !== id && (
-                <Link href={`/messages?to=${id}`} className="block text-center w-full py-2 rounded-xl bg-white/5 border border-white/10 text-white text-xs font-semibold hover:bg-white/10">
-                  Introduce your startup
-                </Link>
+              {myRole === "founder" && profile.role === "investor" && (
+                <IntroRequestButton
+                  investorProfileId={id}
+                  investorName={profile.name || "this investor"}
+                  className="block text-center w-full py-2 rounded-xl bg-white/5 border border-white/10 text-white text-xs font-semibold hover:bg-white/10 disabled:opacity-50"
+                />
               )}
             </div>
           </div>

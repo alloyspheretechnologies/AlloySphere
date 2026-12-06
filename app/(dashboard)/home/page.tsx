@@ -9,6 +9,9 @@ import { applicationService } from "@/lib/services/application.service";
 import { opportunityService } from "@/lib/services/opportunity.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { recommendRoles } from "@/lib/talent/matching";
+import { workflowService } from "@/lib/services/workflow.service";
+import { fundraisingService } from "@/lib/services/fundraising.service";
+import { investorReadiness } from "@/lib/fundraising";
 
 import HomeEcosystemStats from "@/components/home/home-ecosystem-stats";
 import HomeTrendingStartups from "@/components/home/home-trending-startups";
@@ -148,21 +151,43 @@ export default function HomePage() {
 
   const loadRoleData = async (prof: any, supabase: any) => {
     if (role === "founder") {
-      const { data: startups } = await startupService.listStartups({ pageSize: 50 });
-      const myStartup = startups?.find((s: any) => s.owner_id === prof.id);
-      if (myStartup) {
-        const { data: apps } = await applicationService.getStartupApplications(myStartup.id, { pageSize: 50 });
-        const { data: opps } = await opportunityService.listOpportunities({ startupId: myStartup.id });
-        
-        const pendingApps = (apps || []).filter((a: any) => a.status === "applied" || a.status === "reviewing").length;
-        
+      const { startup: myStartup } = await workflowService.getWorkspaceContext(prof.id);
+      if (myStartup && myStartup.owner_id === prof.id) {
+        const [appsRes, oppsRes, frRes, docsRes, membersRes, pitchRes, drRes] = await Promise.all([
+          applicationService.getStartupApplications(myStartup.id, { pageSize: 50 }),
+          opportunityService.listOpportunities({ startupId: myStartup.id }),
+          fundraisingService.get(myStartup.id),
+          fundraisingService.listDocuments(myStartup.id),
+          startupService.getMembers(myStartup.id),
+          supabase
+            .from("pitch_requests")
+            .select("id", { count: "exact", head: true })
+            .eq("founder_id", prof.id)
+            .eq("initiated_by", "investor")
+            .eq("status", "pending"),
+          supabase
+            .from("data_room_requests")
+            .select("id", { count: "exact", head: true })
+            .eq("startup_id", myStartup.id)
+            .eq("status", "pending"),
+        ]);
+        const apps = appsRes.data || [];
+        const pendingApps = apps.filter((a: any) => a.status === "applied" || a.status === "reviewing").length;
+        const { score } = investorReadiness({
+          startup: myStartup,
+          fundraising: frRes.data,
+          documents: docsRes.data,
+          teamSize: Math.max(membersRes.data?.length ?? 1, myStartup.team_size || 1),
+        });
+
         setFounderData({
           startupName: myStartup.name,
-          applicationsReceived: apps?.length || 0,
+          applicationsReceived: apps.length,
           pendingApplications: pendingApps,
-          openRoles: opps?.length || 0,
-          completedTasks: 0,
-          totalTasks: 0,
+          openRoles: oppsRes.data?.length || 0,
+          readinessScore: score,
+          pendingInvestorRequests: pitchRes.count ?? 0,
+          pendingDataRoomRequests: drRes.count ?? 0,
         });
       }
     }
@@ -200,12 +225,23 @@ export default function HomePage() {
       const { data: ip } = await supabase
         .from("investor_profiles").select("*")
         .eq("user_id", prof.id).maybeSingle();
-      const { data: startups } = await startupService.listStartups({ pageSize: 50 });
+      const [{ count: dealFlow }, { count: raising }, { count: intros }] = await Promise.all([
+        supabase.from("startups").select("id", { count: "exact", head: true }).eq("status", "active").eq("visibility", "public"),
+        supabase.from("startup_fundraising").select("startup_id", { count: "exact", head: true }).eq("is_raising", true),
+        supabase
+          .from("pitch_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("investor_id", prof.id)
+          .eq("initiated_by", "founder")
+          .eq("status", "pending"),
+      ]);
 
       setInvestorData({
         watchlistCount: saved?.length || 0,
         portfolioCount: ip?.portfolio_count || 0,
-        dealFlowCount: startups?.length || 0,
+        dealFlowCount: dealFlow || 0,
+        raisingCount: raising || 0,
+        pendingIntroRequests: intros || 0,
         preferredStages: ip?.preferred_stages || [],
       });
     }

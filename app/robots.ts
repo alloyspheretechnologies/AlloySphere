@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
           "/applications/",
           "/investments/",
           "/pitch-requests/",
+          "/shortlist/",
           "/feed/",
           "/profile/",
           "/investor/",
