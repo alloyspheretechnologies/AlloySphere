@@ -9,6 +9,31 @@ import { applicationService } from "@/lib/services/application.service";
 import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { toast } from "@/components/shared/toast";
+import { validateRoleTitle, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
+import { compensationSummary } from "@/lib/talent/compensation";
+import { STATUS_COPY, daysSince, needsNudge, waitingLabel, type AppStatus } from "@/lib/talent/application-status";
+
+type ReviewStatus = "reviewing" | "interview" | "accepted" | "rejected";
+
+// Starting points for the note to the applicant. Founders can edit or clear them.
+const NOTE_TEMPLATES: Record<ReviewStatus, string> = {
+  reviewing: "",
+  interview: "Thanks for applying! We'd like to set up a short call. What times work for you this week?",
+  accepted: "Welcome aboard! I'll message you about next steps and your first week.",
+  rejected:
+    "Thank you for applying and for your time. We've decided to go with another candidate for this role. We'd be glad to see you apply again as we grow.",
+};
+
+const ACTION_COPY: Record<ReviewStatus, { title: string; confirm: string; help: string }> = {
+  reviewing: { title: "Start review", confirm: "Start review", help: "The applicant sees that you're reviewing their application." },
+  interview: { title: "Invite to interview", confirm: "Invite to interview", help: "The applicant is told you want to talk. Add how and when to reach you." },
+  accepted: { title: "Accept applicant", confirm: "Accept and add to team", help: "They join your team workspace straight away." },
+  rejected: {
+    title: "Decline applicant",
+    confirm: "Decline and send",
+    help: "A kind, short reason helps a candidate more than silence. Your note goes with the notification.",
+  },
+};
 
 const APP_FILTERS: { id: string; label: string; statuses: string[] }[] = [
   { id: "active", label: "To review", statuses: ["applied", "reviewing", "interview"] },
@@ -38,6 +63,12 @@ export default function RecruitmentPage() {
   const [commitment, setCommitment] = useState("full_time");
   const [location, setLocation] = useState("Remote");
   const [equityRange, setEquityRange] = useState("");
+  const [payMin, setPayMin] = useState("");
+  const [payMax, setPayMax] = useState("");
+  const [payPeriod, setPayPeriod] = useState<"month" | "year">("year");
+  const [titleTouched, setTitleTouched] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{ app: any; status: ReviewStatus } | null>(null);
+  const [actionNote, setActionNote] = useState("");
   const [skillsInput, setSkillsInput] = useState("");
   const [creating, setCreating] = useState(false);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
@@ -73,10 +104,23 @@ export default function RecruitmentPage() {
     loadData();
   }, []);
 
+  const titleCheck = validateRoleTitle(title);
+  const payCheck = parsePayRange({ min: payMin, max: payMax });
+
   const handleCreateRole = async () => {
-    if (!startup || !title.trim() || creating) return;
+    setTitleTouched(true);
+    if (!startup || creating) return;
+    if (!titleCheck.ok) {
+      toast.error(titleCheck.error || "Check the role title.");
+      return;
+    }
+    if (!payCheck.ok) {
+      toast.error(payCheck.error || "Check the pay range.");
+      return;
+    }
     setCreating(true);
     try {
+      const cleanTitle = tidyRoleTitle(title);
       const skills = skillsInput
         .split(",")
         .map((s) => s.trim())
@@ -84,7 +128,7 @@ export default function RecruitmentPage() {
 
       const { error } = await opportunityService.createOpportunity({
         startup_id: startup.id,
-        title: title.trim(),
+        title: cleanTitle,
         description: description.trim() || null,
         commitment: commitment as any,
         location: location.trim() || "Remote",
@@ -92,6 +136,11 @@ export default function RecruitmentPage() {
         equity_range: equityRange.trim() || null,
         required_skills: skills,
         status: "open",
+        // Pay keys are only sent when filled, so roles still post on a
+        // database that hasn't run migration 00041 yet.
+        ...(payCheck.min !== null || payCheck.max !== null
+          ? { salary_min: payCheck.min, salary_max: payCheck.max, salary_currency: "INR", salary_period: payPeriod }
+          : {}),
       });
 
       if (error) {
@@ -99,9 +148,12 @@ export default function RecruitmentPage() {
         return;
       }
 
-      toast.success(`Published role "${title.trim()}".`);
+      toast.success(`Published role "${cleanTitle}".`);
       setShowCreate(false);
       setTitle("");
+      setTitleTouched(false);
+      setPayMin("");
+      setPayMax("");
       setDescription("");
       setEquityRange("");
       setSkillsInput("");
@@ -125,16 +177,21 @@ export default function RecruitmentPage() {
     setOpportunities((prev) => prev.map((o) => (o.id === opp.id ? { ...o, status } : o)));
   };
 
-  const handleApplicationStatus = async (
-    appId: string,
-    status: "reviewing" | "interview" | "accepted" | "rejected"
-  ) => {
-    if (status === "accepted" && !confirm("Accept this applicant? They will join your team workspace.")) return;
-    if (status === "rejected" && !confirm("Decline this applicant? They will be notified.")) return;
+  const openAction = (app: any, status: ReviewStatus) => {
+    if (status === "reviewing") {
+      // Nothing to explain yet: move it straight away.
+      void handleApplicationStatus(app.id, status);
+      return;
+    }
+    setPendingAction({ app, status });
+    setActionNote(NOTE_TEMPLATES[status]);
+  };
+
+  const handleApplicationStatus = async (appId: string, status: ReviewStatus, note?: string) => {
     if (updatingAppId) return;
     setUpdatingAppId(appId);
     try {
-      const { error } = await applicationService.updateStatus(appId, status);
+      const { error, noteDropped } = await applicationService.updateStatus(appId, status, note);
       if (error) {
         toast.error("Failed to update application status.");
         return;
@@ -144,8 +201,10 @@ export default function RecruitmentPage() {
           ? "Applicant accepted and added to your team."
           : status === "rejected"
           ? "Applicant declined and notified."
-          : `Application moved to ${status}. The applicant has been notified.`
+          : `Moved to ${STATUS_COPY[status].label.toLowerCase()}. The applicant has been notified.`
       );
+      if (noteDropped) toast.info("Your note wasn't saved yet. Send it in Messages instead.");
+      setPendingAction(null);
       await loadData();
     } catch {
       toast.error("Unable to update application status.");
@@ -153,6 +212,8 @@ export default function RecruitmentPage() {
       setUpdatingAppId(null);
     }
   };
+
+  const waitingTooLong = applications.filter((a) => needsNudge(a)).length;
 
   const visibleApplications = applications.filter((a) =>
     (APP_FILTERS.find((f) => f.id === appFilter) ?? APP_FILTERS[0]).statuses.includes(a.status)
@@ -206,6 +267,24 @@ export default function RecruitmentPage() {
         </button>
       </header>
 
+      {waitingTooLong > 0 && (
+        <div className="glass-panel p-4 rounded-xl border border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-sm text-on-surface-variant">
+            <span className="text-white font-semibold">
+              {waitingTooLong} {waitingTooLong === 1 ? "applicant has" : "applicants have"} waited more than a week for a reply.
+            </span>{" "}
+            A quick yes, no or &ldquo;still reviewing&rdquo; keeps good candidates interested.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAppFilter("active")}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:bg-primary/90 shrink-0"
+          >
+            Review now
+          </button>
+        </div>
+      )}
+
       {/* Open Roles */}
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-white">
@@ -229,7 +308,7 @@ export default function RecruitmentPage() {
                   </div>
                   <p className="text-xs text-on-surface-variant capitalize">
                     {opp.commitment?.replace("_", " ")} &bull; {opp.location}
-                    {opp.equity_range ? ` • ${opp.equity_range} equity` : ""}
+                    {` • ${compensationSummary(opp).label}`}
                     {` • ${applications.filter((a) => a.opportunity_id === opp.id).length} applicants`}
                   </p>
                   {opp.description && (
@@ -333,15 +412,19 @@ export default function RecruitmentPage() {
                       {applicant.name || "Applicant"}
                     </ProfileLink>
                     <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${STATUS_STYLE[app.status] || "bg-white/10 text-white"}`}>
-                      {app.status}
+                      {STATUS_COPY[app.status as AppStatus]?.label || app.status}
                     </span>
+                    {needsNudge(app) && (
+                      <span className="text-[10px] uppercase px-2 py-0.5 rounded font-bold bg-primary/15 text-primary">
+                        Waiting {daysSince(app.reviewed_at || app.applied_at)} days
+                      </span>
+                    )}
                   </div>
                   {applicant.headline && (
                     <p className="text-xs text-on-surface-variant">{applicant.headline}</p>
                   )}
                   <p className="text-xs text-on-surface-variant">
-                    Applied for {app.opportunity?.title || "a role"} &bull;{" "}
-                    {new Date(app.applied_at).toLocaleDateString()}
+                    Applied for {app.opportunity?.title || "a role"} &bull; {waitingLabel(daysSince(app.applied_at))}
                   </p>
                   {Array.isArray(applicant.skills) && applicant.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
@@ -353,6 +436,11 @@ export default function RecruitmentPage() {
                   {app.cover_letter && (
                     <p className="text-xs text-on-surface-variant mt-2 whitespace-pre-wrap">
                       &ldquo;{app.cover_letter}&rdquo;
+                    </p>
+                  )}
+                  {app.founder_note && (
+                    <p className="text-xs text-on-surface-variant mt-2">
+                      <span className="text-primary font-semibold">Your note:</span> {app.founder_note}
                     </p>
                   )}
                   {app.resume_url && (
@@ -370,24 +458,24 @@ export default function RecruitmentPage() {
                     Message
                   </Link>
                   {app.status === "applied" && (
-                    <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "reviewing")}
+                    <button type="button" disabled={busy} onClick={() => openAction(app, "reviewing")}
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 disabled:opacity-50">
                       Start review
                     </button>
                   )}
                   {(app.status === "applied" || app.status === "reviewing") && (
-                    <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "interview")}
+                    <button type="button" disabled={busy} onClick={() => openAction(app, "interview")}
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 disabled:opacity-50">
                       Interview
                     </button>
                   )}
                   {open && (
                     <>
-                      <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "accepted")}
+                      <button type="button" disabled={busy} onClick={() => openAction(app, "accepted")}
                         className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50">
                         Accept
                       </button>
-                      <button type="button" disabled={busy} onClick={() => handleApplicationStatus(app.id, "rejected")}
+                      <button type="button" disabled={busy} onClick={() => openAction(app, "rejected")}
                         className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-300 hover:bg-red-500/25 disabled:opacity-50">
                         Decline
                       </button>
@@ -415,9 +503,22 @@ export default function RecruitmentPage() {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => setTitleTouched(true)}
               placeholder="e.g. Founding Full-Stack Engineer"
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+              maxLength={100}
+              aria-invalid={titleTouched && !titleCheck.ok}
+              aria-describedby="role-title-help"
+              className={`w-full bg-surface-container-high border rounded-xl p-3 text-sm text-white focus:outline-none ${
+                titleTouched && !titleCheck.ok ? "border-red-400/60" : "border-white/10 focus:border-white/40"
+              }`}
             />
+            <p id="role-title-help" className={`text-xs ${titleTouched && !titleCheck.ok ? "text-red-300" : "text-on-surface-variant"}`}>
+              {titleTouched && !titleCheck.ok
+                ? titleCheck.error
+                : titleCheck.ok && tidyRoleTitle(title) !== title.trim()
+                ? `We'll post it as "${tidyRoleTitle(title)}".`
+                : "Talent search by title, so use the name of the job, like \"Backend Engineer\"."}
+            </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -445,6 +546,45 @@ export default function RecruitmentPage() {
               />
             </div>
           </div>
+          <fieldset className="space-y-2">
+            <legend className="text-sm text-on-surface-variant font-medium">Pay in ₹ (recommended)</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={payMin}
+                onChange={(e) => setPayMin(e.target.value)}
+                aria-label="Minimum pay"
+                placeholder="Min, e.g. 6L or 20k"
+                className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+              />
+              <input
+                type="text"
+                inputMode="decimal"
+                value={payMax}
+                onChange={(e) => setPayMax(e.target.value)}
+                aria-label="Maximum pay"
+                placeholder="Max, e.g. 10L or 30k"
+                className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+              />
+              <select
+                value={payPeriod}
+                onChange={(e) => setPayPeriod(e.target.value as "month" | "year")}
+                aria-label="Pay period"
+                className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+              >
+                <option value="year">per year</option>
+                <option value="month">per month (stipend)</option>
+              </select>
+            </div>
+            <p className={`text-xs ${payCheck.ok ? "text-on-surface-variant" : "text-red-300"}`}>
+              {!payCheck.ok
+                ? payCheck.error
+                : payCheck.min !== null || payCheck.max !== null
+                ? `Shows as: ${compensationSummary({ salary_min: payCheck.min, salary_max: payCheck.max, salary_period: payPeriod }).pay}`
+                : "Roles that show pay get more serious applicants. Leave blank for equity-only roles."}
+            </p>
+          </fieldset>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm text-on-surface-variant font-medium">Equity Range (Optional)</label>
@@ -487,13 +627,64 @@ export default function RecruitmentPage() {
             <button
               type="button"
               onClick={handleCreateRole}
-              disabled={!title.trim() || creating}
+              disabled={!titleCheck.ok || !payCheck.ok || creating}
               className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {creating ? "Publishing..." : "Publish Role"}
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        open={!!pendingAction}
+        onClose={() => setPendingAction(null)}
+        title={pendingAction ? ACTION_COPY[pendingAction.status].title : ""}
+        size="md"
+      >
+        {pendingAction && (
+          <div className="space-y-4">
+            <p className="text-sm text-on-surface-variant">
+              <span className="text-white font-medium">{pendingAction.app.applicant?.name || "Applicant"}</span> for{" "}
+              {pendingAction.app.opportunity?.title || "this role"}. {ACTION_COPY[pendingAction.status].help}
+            </p>
+            <div className="space-y-2">
+              <label htmlFor="founder-note" className="text-sm text-on-surface-variant font-medium">
+                Note to the applicant (optional)
+              </label>
+              <textarea
+                id="founder-note"
+                value={actionNote}
+                onChange={(e) => setActionNote(e.target.value)}
+                maxLength={1000}
+                className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[110px] resize-none"
+                placeholder="A line or two in your own words."
+              />
+              <p className="text-xs text-on-surface-variant">They see this on My Applications and in their notification.</p>
+            </div>
+            <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+              <button
+                type="button"
+                onClick={() => setPendingAction(null)}
+                className="px-4 py-2 text-sm text-on-surface-variant hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={updatingAppId === pendingAction.app.id}
+                onClick={() => handleApplicationStatus(pendingAction.app.id, pendingAction.status, actionNote)}
+                className={`px-6 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 ${
+                  pendingAction.status === "rejected"
+                    ? "bg-red-500/80 text-white hover:bg-red-500"
+                    : "bg-primary text-on-primary hover:bg-primary/90"
+                }`}
+              >
+                {updatingAppId === pendingAction.app.id ? "Saving..." : ACTION_COPY[pendingAction.status].confirm}
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

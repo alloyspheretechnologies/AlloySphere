@@ -43,6 +43,39 @@ export interface PublicStartupMember {
   } | null;
 }
 
+const OPPORTUNITY_COLUMNS =
+  "id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at";
+// Pay columns arrive with migration 00041. Until it runs, PostgREST rejects
+// them, so each query retries without them instead of failing the page.
+const OPPORTUNITY_PAY_COLUMNS = "salary_min, salary_max, salary_currency, salary_period";
+
+function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === "42703" || error.code === "PGRST204" || /column .* does not exist/i.test(error.message ?? "");
+}
+
+async function withPayFallback<T extends { error: { code?: string; message?: string } | null }>(
+  run: (columns: string) => PromiseLike<T>
+): Promise<T> {
+  const first = await run(`${OPPORTUNITY_COLUMNS}, ${OPPORTUNITY_PAY_COLUMNS}`);
+  if (first.error && isMissingColumnError(first.error)) return run(OPPORTUNITY_COLUMNS);
+  return first;
+}
+
+type StartupJoin = { name: string; slug: string; logo_url: string | null; industry: string | null; stage: string | null };
+type OpportunityRow = Omit<PublicOpportunity, "startup_name" | "startup_slug" | "startup_logo" | "startup_industry" | "startup_stage"> & {
+  startup?: StartupJoin | StartupJoin[] | null;
+};
+
+function payFields(row: Record<string, unknown>) {
+  return {
+    salary_min: (row.salary_min as number | null | undefined) ?? null,
+    salary_max: (row.salary_max as number | null | undefined) ?? null,
+    salary_currency: (row.salary_currency as string | null | undefined) ?? null,
+    salary_period: (row.salary_period as string | null | undefined) ?? null,
+  };
+}
+
 export interface PublicOpportunity {
   id: string;
   startup_id: string;
@@ -53,6 +86,10 @@ export interface PublicOpportunity {
   location: string;
   experience_level: string | null;
   equity_range: string | null;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_currency?: string | null;
+  salary_period?: string | null;
   status: string;
   created_at: string;
   updated_at: string;
@@ -158,14 +195,14 @@ const loadPublicStartupDetails = (async (startupId: string) => {
 
   const [oppsRes, updatesRes, likesRes, followersRes, rankRes] =
     await Promise.all([
-      supabase
-        .from("opportunities")
-        .select(
-          "id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at"
-        )
-        .eq("startup_id", startupId)
-        .eq("status", "open")
-        .order("created_at", { ascending: false }),
+      withPayFallback((columns) =>
+        supabase
+          .from("opportunities")
+          .select(columns)
+          .eq("startup_id", startupId)
+          .eq("status", "open")
+          .order("created_at", { ascending: false })
+      ),
       supabase
         .from("startup_updates")
         .select("id, startup_id, title, content, update_type, created_at")
@@ -205,24 +242,21 @@ const loadPublicOpportunities = (
     const supabase = getPublicReadClient();
     if (!supabase) return [];
 
-    const { data, error } = await supabase
-      .from("opportunities")
-      .select(
-        `
-        id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
-        startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
-      `
-      )
-      .eq("status", "open")
-      .eq("startup.visibility", "public")
-      .eq("startup.status", "active")
-      .order("created_at", { ascending: false })
-      .limit(limit);
+    const { data, error } = await withPayFallback((columns) =>
+      supabase
+        .from("opportunities")
+        .select(`${columns}, startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)`)
+        .eq("status", "open")
+        .eq("startup.visibility", "public")
+        .eq("startup.status", "active")
+        .order("created_at", { ascending: false })
+        .limit(limit)
+    );
 
     if (error) throw new Error(`Public data query failed: ${error.message}`);
     if (!data) return [];
 
-    return data.map((row) => {
+    return (data as unknown as OpportunityRow[]).map((row) => {
       const s = Array.isArray(row.startup) ? row.startup[0] : row.startup;
       return {
         id: row.id,
@@ -234,6 +268,7 @@ const loadPublicOpportunities = (
         location: row.location ?? "Remote",
         experience_level: row.experience_level,
         equity_range: row.equity_range,
+        ...payFields(row as unknown as Record<string, unknown>),
         status: row.status,
         created_at: row.created_at,
         updated_at: row.updated_at,
@@ -252,23 +287,20 @@ const loadPublicOpportunityById = (
     const supabase = getPublicReadClient();
     if (!supabase || !id) return null;
 
-    const { data, error } = await supabase
-      .from("opportunities")
-      .select(
-        `
-        id, startup_id, title, description, required_skills, commitment, location, experience_level, equity_range, status, created_at, updated_at,
-        startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)
-      `
-      )
-      .eq("id", id)
-      .eq("status", "open")
-      .eq("startup.visibility", "public")
-      .eq("startup.status", "active")
-      .maybeSingle();
+    const { data, error } = await withPayFallback((columns) =>
+      supabase
+        .from("opportunities")
+        .select(`${columns}, startup:startups!inner(name, slug, logo_url, industry, stage, visibility, status)`)
+        .eq("id", id)
+        .eq("status", "open")
+        .eq("startup.visibility", "public")
+        .eq("startup.status", "active")
+        .maybeSingle()
+    );
 
     if (error) throw new Error(`Public data query failed: ${error.message}`);
     if (!data) return null;
-    const row = data;
+    const row = data as unknown as OpportunityRow;
     const s = Array.isArray(row.startup) ? row.startup[0] : row.startup;
     return {
       id: row.id,
@@ -280,6 +312,7 @@ const loadPublicOpportunityById = (
       location: row.location ?? "Remote",
       experience_level: row.experience_level,
       equity_range: row.equity_range,
+      ...payFields(row as unknown as Record<string, unknown>),
       status: row.status,
       created_at: row.created_at,
       updated_at: row.updated_at,

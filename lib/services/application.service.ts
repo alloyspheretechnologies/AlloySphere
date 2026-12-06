@@ -2,6 +2,12 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { Application, ApplicationInsert, ApplicationStatus, ApplicationPipelineView } from '@/lib/types';
 import { realtimeService } from './realtime.service';
 
+/** PostgREST / Postgres error for a column that doesn't exist yet. */
+export function isMissingColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return error.code === '42703' || error.code === 'PGRST204' || /column .* does not exist/i.test(error.message ?? '');
+}
+
 export const applicationService = {
   async apply(data: ApplicationInsert) {
     const supabase = getSupabaseBrowserClient();
@@ -32,20 +38,24 @@ export const applicationService = {
 
     // Query the table (not application_pipeline_view): the live view has no
     // applicant_id column, so filtering it by applicant failed for every talent.
-    let query = supabase
-      .from('applications')
-      .select(`
-        id, status, cover_letter, applied_at, reviewed_at, opportunity_id, startup_id, applicant_id,
-        opportunity:opportunities(title, commitment, location),
-        startup:startups(name, slug, logo_url, owner_id)
-      `, { count: 'exact' })
-      .eq('applicant_id', applicantId);
+    // founder_note arrives with migration 00041. Until it is applied, the
+    // column is missing, so retry without it rather than break the page.
+    const run = (withNote: boolean) => {
+      let query = supabase
+        .from('applications')
+        .select(`
+          id, status, cover_letter, applied_at, reviewed_at, updated_at, opportunity_id, startup_id, applicant_id,
+          ${withNote ? 'founder_note, founder_note_at,' : ''}
+          opportunity:opportunities(title, commitment, location),
+          startup:startups(name, slug, logo_url, owner_id)
+        `, { count: 'exact' })
+        .eq('applicant_id', applicantId);
+      if (options?.status) query = query.eq('status', options.status);
+      return query.order('applied_at', { ascending: false }).range(from, to);
+    };
 
-    if (options?.status) query = query.eq('status', options.status);
-
-    const { data, error, count } = await query
-      .order('applied_at', { ascending: false })
-      .range(from, to);
+    let { data, error, count } = await run(true);
+    if (error && isMissingColumn(error)) ({ data, error, count } = await run(false));
 
     // Flatten to the shape the pages already use (same field names as the view).
     const rows = (data ?? []).map((row: any) => ({
@@ -90,25 +100,38 @@ export const applicationService = {
     return { data: data ?? [], count: count ?? 0, page, pageSize, error };
   },
 
-  async updateStatus(appId: string, status: ApplicationStatus) {
+  async updateStatus(appId: string, status: ApplicationStatus, note?: string | null) {
     const supabase = getSupabaseBrowserClient();
     const updates: Partial<Application> = { status };
+    // A short message from the hiring team, shown to the applicant and added
+    // to their notification. Only sent when written, so older databases
+    // without the column keep working.
+    const trimmedNote = note?.trim();
+    if (trimmedNote) {
+      updates.founder_note = trimmedNote.slice(0, 1000);
+      updates.founder_note_at = new Date().toISOString();
+    }
     // Only the hiring team may set reviewed_at (enforced by enforce_application_rules);
     // an applicant withdrawing must send the status change alone.
     if (status !== 'applied' && status !== 'withdrawn') updates.reviewed_at = new Date().toISOString();
 
-    const { data, error } = await supabase
-      .from('applications')
-      .update(updates)
-      .eq('id', appId)
-      .select()
-      .single();
+    const save = (u: Partial<Application>) =>
+      supabase.from('applications').update(u).eq('id', appId).select().single();
+    let { data, error } = await save(updates);
+    let noteDropped = false;
+    if (error && trimmedNote && isMissingColumn(error)) {
+      // Database not migrated yet: still move the status, tell the caller.
+      const { founder_note: _n, founder_note_at: _a, ...rest } = updates;
+      void _n; void _a;
+      ({ data, error } = await save(rest));
+      noteDropped = !error;
+    }
 
     // Notifications and the "accepted applicant joins the team" step run in the
     // database (trigger notify_application_status) so they happen atomically and
     // are not blocked by row-level security on notifications/startup_members.
 
-    return { data: data as Application | null, error };
+    return { data: data as Application | null, error, noteDropped };
   },
 
   async withdraw(appId: string) {

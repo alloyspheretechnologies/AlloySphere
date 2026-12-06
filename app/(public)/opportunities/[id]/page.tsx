@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { compensationSummary } from "@/lib/talent/compensation";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/config";
@@ -59,6 +60,8 @@ export default async function OpportunityDetailPage({
   if (!opp) {
     notFound();
   }
+
+  const comp = compensationSummary(opp);
 
   return (
     <div className="w-full max-w-[960px] mx-auto animate-in fade-in">
@@ -137,36 +140,33 @@ export default async function OpportunityDetailPage({
 
         <section
           aria-labelledby="role-details"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2"
         >
           <h2 id="role-details" className="sr-only">
-            Role Metadata
+            Role details
           </h2>
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-            <div className="text-xs text-on-surface-variant uppercase tracking-wider">
-              Commitment
+          {[
+            { label: "Commitment", value: opp.commitment?.replace("_", " ") || "Open", capitalize: true },
+            { label: "Location", value: opp.location },
+            { label: "Pay", value: comp.pay || (opp.commitment === "equity_only" ? "Equity only" : "Not listed yet") },
+            { label: "Equity", value: comp.equity?.replace(/\s*equity$/i, "") || "None listed" },
+          ].map((d) => (
+            <div key={d.label} className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
+              <div className="text-xs text-on-surface-variant uppercase tracking-wider">{d.label}</div>
+              <div className={`text-sm font-semibold text-white mt-1 ${d.capitalize ? "capitalize" : ""}`}>{d.value}</div>
             </div>
-            <div className="text-sm font-semibold text-white capitalize mt-1">
-              {opp.commitment?.replace("_", " ")}
-            </div>
-          </div>
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-            <div className="text-xs text-on-surface-variant uppercase tracking-wider">
-              Location
-            </div>
-            <div className="text-sm font-semibold text-white mt-1">
-              {opp.location}
-            </div>
-          </div>
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-            <div className="text-xs text-on-surface-variant uppercase tracking-wider">
-              {opp.equity_range ? "Equity Range" : "Experience Level"}
-            </div>
-            <div className="text-sm font-semibold text-white mt-1">
-              {opp.equity_range || opp.experience_level || "Open"}
-            </div>
-          </div>
+          ))}
         </section>
+        {!comp.pay && (
+          <p className="text-xs text-on-surface-variant -mt-2">
+            {opp.startup_name} hasn&apos;t listed pay for this role yet. It&apos;s fair to ask about pay before an interview.
+          </p>
+        )}
+        {opp.experience_level && (
+          <p className="text-sm text-on-surface-variant">
+            <span className="text-white font-medium">Experience:</span> {opp.experience_level}
+          </p>
+        )}
 
         {opp.required_skills && opp.required_skills.length > 0 && (
           <section aria-labelledby="skills-heading">

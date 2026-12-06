@@ -56,3 +56,13 @@ echo "== Before hardening (expected: vulnerabilities present) =="
 
 echo "== After hardening =="
 "${PSQL[@]}" -d "$DB" -v strict=1 -f "$TESTS/30_security_tests.sql"
+
+# Later live migrations, then the talent experience migration (00041): apply
+# it twice to prove it re-runs, then test.
+for f in 20261204000035 20261204000036 20261204000037 20261204000038 20261204000040; do
+  "${PSQL[@]}" -d "$DB" -f "$(ls "$MIG"/${f}_*.sql)" >/dev/null 2>&1
+done
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261206000041_talent_experience.sql" >/dev/null 2>&1
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261206000041_talent_experience.sql" >/dev/null 2>&1
+echo "== Talent experience (00041) =="
+"${PSQL[@]}" -d "$DB" -v strict=1 -f "$TESTS/40_talent_experience_tests.sql"

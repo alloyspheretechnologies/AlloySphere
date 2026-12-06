@@ -37,7 +37,7 @@ const FAQS = [
   {
     question: 'What is the Investor-Ready Cohort?',
     answer:
-      'A 4-week cohort where founders get their deck reviewed by mentors and then pitch at an online demo day in front of invited investors. Startups from our incubator and E-Cell partners get free seats.',
+      'A 4-week cohort where founders prepare their profile and pitch together, then pitch at an online demo day in front of invited investors. AlloySphere introduces founders to investors; it does not promise funding.',
   },
   {
     question: 'Does AlloySphere take a cut of the money I raise?',
@@ -184,10 +184,9 @@ export default function PricingPage() {
             </div>
             <ul className="space-y-2 flex-1">
               <Check>4 weeks of structured investor prep</Check>
-              <Check>Mentor review of your pitch deck</Check>
+              <Check>Feedback on your pitch deck from the AlloySphere team</Check>
               <Check>A slot at the online demo day with invited investors</Check>
               <Check>Cohort badge on your startup profile</Check>
-              <Check>Free seats for incubator and E-Cell partner startups</Check>
             </ul>
             <CheckoutButton
               planCode="cohort_seat"
@@ -215,7 +214,8 @@ export default function PricingPage() {
           </div>
           <ul className="space-y-2 flex-1">
             <Check>Build your profile and portfolio</Check>
-            <Check>Apply to every startup role</Check>
+            <Check>Roles matched to your skills, with pay where the startup lists it</Check>
+            <Check>Apply to every startup role, save roles and track each reply</Check>
             <Check>Join startup workspaces and teams</Check>
           </ul>
           <Link href="/opportunities" className={secondaryButton} style={{ borderColor: 'var(--price-muted)', color: 'var(--price-cloud)' }}>

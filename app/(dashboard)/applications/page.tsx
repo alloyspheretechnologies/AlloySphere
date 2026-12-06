@@ -5,6 +5,13 @@ import Link from "next/link";
 import { applicationService } from "@/lib/services/application.service";
 import { profileService } from "@/lib/services/profile.service";
 import { toast } from "@/components/shared/toast";
+import {
+  STATUS_COPY,
+  daysSince,
+  needsNudge,
+  waitingLabel,
+  type AppStatus,
+} from "@/lib/talent/application-status";
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<any[]>([]);
@@ -59,14 +66,29 @@ export default function ApplicationsPage() {
     withdrawn: { bg: "bg-white/5", text: "text-on-surface-variant" },
   };
 
+  const nudgeCount = applications.filter((a) => needsNudge(a)).length;
+
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" /></div>;
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in">
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-on-surface">My Applications</h1>
-        <p className="text-on-surface-variant mt-2">Track the status of your applications across startups.</p>
+        <p className="text-on-surface-variant mt-2">See where each application stands and what to do next.</p>
       </header>
+
+      {nudgeCount > 0 && (
+        <div className="glass-panel p-4 rounded-xl border border-primary/30 mb-6 flex gap-3 items-start">
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">schedule</span>
+          <p className="text-sm text-on-surface-variant">
+            <span className="text-white font-semibold">
+              {nudgeCount} {nudgeCount === 1 ? "application has" : "applications have"} waited more than a week.
+            </span>{" "}
+            Early-stage founders are busy, and a short, friendly message often gets a reply. Use &ldquo;Message founder&rdquo; below
+            to ask where things stand.
+          </p>
+        </div>
+      )}
 
       <div className="flex gap-2 mb-6 flex-wrap">
         {["all", "applied", "reviewing", "interview", "accepted", "rejected", "withdrawn"].map((s) => (
@@ -74,7 +96,7 @@ export default function ApplicationsPage() {
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
               filter === s ? "bg-primary text-on-primary border-primary" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
             }`}>
-            {s === "all" ? `All (${applications.length})` : `${s} (${applications.filter(a => a.status === s).length})`}
+            {s === "all" ? `All (${applications.length})` : `${STATUS_COPY[s as AppStatus].label} (${applications.filter(a => a.status === s).length})`}
           </button>
         ))}
       </div>
@@ -83,6 +105,9 @@ export default function ApplicationsPage() {
         <div className="space-y-4">
           {filtered.map((app: any) => {
             const cfg = statusConfig[app.status] || statusConfig.applied;
+            const copy = STATUS_COPY[app.status as AppStatus] || STATUS_COPY.applied;
+            const lastMove = app.reviewed_at || app.applied_at;
+            const nudge = needsNudge(app);
             return (
               <div key={app.id} className="glass-panel p-6 rounded-xl border border-white/10 hover:border-white/20 transition-all">
                 <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
@@ -98,19 +123,22 @@ export default function ApplicationsPage() {
                         ) : (
                           app.startup_name || "Startup"
                         )}{" "}
-                        • Applied {new Date(app.applied_at).toLocaleDateString()}
+                        • Applied {waitingLabel(daysSince(app.applied_at))}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`text-xs uppercase tracking-wider px-3 py-1 rounded font-bold ${cfg.bg} ${cfg.text}`}>{app.status}</span>
+                    <span className={`text-xs uppercase tracking-wider px-3 py-1 rounded font-bold ${cfg.bg} ${cfg.text}`}>{copy.label}</span>
                     {app.status === "accepted" && (
                       <Link href="/workspace" className="text-xs px-3 py-1 rounded-lg bg-primary text-on-primary font-semibold hover:bg-primary/90">
                         Open team workspace
                       </Link>
                     )}
                     {app.startup_owner_id && app.status !== "withdrawn" && (
-                      <Link href={`/messages?to=${app.startup_owner_id}`} className="text-xs text-white px-3 py-1 border border-white/10 rounded-lg hover:bg-white/5">
+                      <Link
+                        href={`/messages?to=${app.startup_owner_id}`}
+                        className={`text-xs px-3 py-1 border rounded-lg hover:bg-white/5 ${nudge ? "border-primary/60 text-primary" : "border-white/10 text-white"}`}
+                      >
                         Message founder
                       </Link>
                     )}
@@ -126,13 +154,31 @@ export default function ApplicationsPage() {
                     )}
                   </div>
                 </div>
-                {app.cover_letter && (
-                  <div className="mt-4 pt-4 border-t border-white/5">
-                    <p className="text-xs text-on-surface-variant line-clamp-2">&ldquo;{app.cover_letter}&rdquo;</p>
-                  </div>
-                )}
+                <div className="mt-4 pt-4 border-t border-white/5 space-y-2">
+                  <p className="text-sm text-on-surface-variant">
+                    {copy.talent}
+                    {nudge && (
+                      <span className="text-white">
+                        {" "}No update for {daysSince(lastMove)} days, so a polite follow-up is fair.
+                      </span>
+                    )}
+                  </p>
+                  {app.founder_note && (
+                    <div className="rounded-lg bg-primary/5 border border-primary/20 p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">
+                        Message from {app.startup_name || "the startup"}
+                        {app.founder_note_at ? ` • ${waitingLabel(daysSince(app.founder_note_at))}` : ""}
+                      </div>
+                      <p className="text-sm text-white whitespace-pre-wrap">{app.founder_note}</p>
+                    </div>
+                  )}
+                  {app.cover_letter && (
+                    <p className="text-xs text-on-surface-variant/80 line-clamp-2">Your note: &ldquo;{app.cover_letter}&rdquo;</p>
+                  )}
+                </div>
 
-                {/* Application Timeline */}
+                {/* Application Timeline (final answers other than "accepted" end the track) */}
+                {app.status !== "rejected" && app.status !== "withdrawn" && (
                 <div className="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 sm:flex sm:items-center gap-2">
                   {["applied", "reviewing", "interview", "accepted"].map((step, i) => {
                     const stepOrder = ["applied", "reviewing", "interview", "accepted"];
@@ -141,12 +187,13 @@ export default function ApplicationsPage() {
                     return (
                       <div key={step} className="flex items-center gap-2 sm:flex-1 min-w-0">
                         <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-white/10"}`} />
-                        <span className={`text-[10px] uppercase tracking-wider truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{step}</span>
+                        <span className={`text-[10px] uppercase tracking-wider truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{STATUS_COPY[step as AppStatus].label}</span>
                         {i < 3 && <div className={`hidden sm:block flex-1 h-px ${isActive && i < currentIdx ? "bg-white/30" : "bg-white/5"}`} />}
                       </div>
                     );
                   })}
                 </div>
+                )}
               </div>
             );
           })}

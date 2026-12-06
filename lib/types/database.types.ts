@@ -188,6 +188,11 @@ export interface Opportunity {
   location: string;
   experience_level: string | null;
   equity_range: string | null;
+  /** Pay range in whole currency units (e.g. rupees). Null when not shared. */
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_currency?: string | null;
+  salary_period?: 'month' | 'year' | null;
   status: OpportunityStatus;
   applications_count: number;
   created_at: string;
@@ -205,6 +210,9 @@ export interface Application {
   metadata: Record<string, unknown>;
   applied_at: string;
   reviewed_at: string | null;
+  /** Optional message from the hiring team, shown to the applicant. */
+  founder_note?: string | null;
+  founder_note_at?: string | null;
   updated_at: string;
 }
 

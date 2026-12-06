@@ -69,7 +69,7 @@ export default function AboutPage() {
           About AlloySphere
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">
-          The Collaborative Operating System for High-Growth Startups
+          Where early-stage startups find their people
         </h1>
         <p className="text-base text-on-surface-variant leading-relaxed max-w-3xl">
           AlloySphere brings startup discovery, team recruitment, execution
