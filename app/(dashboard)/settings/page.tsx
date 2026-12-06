@@ -6,6 +6,7 @@ import { useAuthStore } from "@/lib/store/useAuthStore";
 import AvatarUpload from "@/components/settings/avatar-upload";
 import { toast } from "@/components/shared/toast";
 import { EmailPreferences } from "@/components/settings/email-preferences";
+import { AiBioHelper } from "@/components/ai/ai-bio-helper";
 
 type SettingsSection = "profile" | "account" | "notifications" | "privacy" | "danger";
 
@@ -304,6 +305,9 @@ export default function SettingsPage() {
                     <label className="text-sm text-on-surface-variant font-medium">Bio</label>
                     <textarea value={bio} onChange={(e) => setBio(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none min-h-[100px] resize-none transition-all" placeholder="Tell the community about yourself..." />
+                  </div>
+                  <div className="md:col-span-2">
+                    <AiBioHelper headline={headline} bio={bio} skills={skills} onHeadline={setHeadline} onBio={setBio} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm text-on-surface-variant font-medium">Location</label>

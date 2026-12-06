@@ -8,6 +8,7 @@ import { applicationService } from "@/lib/services/application.service";
 import { profileService } from "@/lib/services/profile.service";
 import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
+import { AiDraftButton } from "@/components/ai/ai-draft-button";
 import type { PublicOpportunity } from "@/lib/seo/public-data";
 
 const JOBS_PAGE_SIZE = 30;
@@ -368,6 +369,14 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
             <label className="text-sm text-on-surface-variant font-medium">
               Cover Letter
             </label>
+            {applyOpp?.id && (
+              <AiDraftButton
+                label="Draft my note with AI"
+                useLabel="Use as cover letter"
+                getRequest={() => ({ task: "application_note", opportunityId: applyOpp.id, notes: coverLetter })}
+                onUse={setCoverLetter}
+              />
+            )}
             <textarea
               value={coverLetter}
               onChange={(e) => setCoverLetter(e.target.value)}

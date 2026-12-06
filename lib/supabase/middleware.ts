@@ -17,6 +17,7 @@ const PROTECTED_PREFIXES = [
   '/investor',
   '/messages',
   '/startup/create',
+  '/assistant',
 ];
 
 const NOINDEX_PREFIXES = [
