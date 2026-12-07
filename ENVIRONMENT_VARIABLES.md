@@ -31,6 +31,8 @@ Only `NEXT_PUBLIC_*` values reach the browser. Never put a secret behind a `NEXT
 
 The AI routes use the Vercel AI Gateway. On Vercel it authenticates automatically through OIDC; enable AI Gateway on the Vercel team and add credits. Off Vercel (or locally), set `AI_GATEWAY_API_KEY` (secret).
 
+**Free option (no card):** set `GOOGLE_GENERATIVE_AI_API_KEY` (secret) to a Google Gemini API key from https://aistudio.google.com/apikey. When it is set, every AI feature uses Gemini (`gemini-3.8-flash` by default; override with `GEMINI_MODEL`) and the AI Gateway is not used. Free-tier limits are per Google project and shown in AI Studio; on the free tier Google may use prompts to improve its products.
+
 ## Not Vercel variables
 
 `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are entered in **Supabase → Authentication → Sign In / Providers → Google**, not in Vercel, because Supabase runs the OAuth flow. See `GOOGLE_AUTH_SETUP.md`.

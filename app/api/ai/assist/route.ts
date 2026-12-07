@@ -53,6 +53,10 @@ export async function POST(req: Request) {
     if (!text) return jsonError(502, 'The assistant returned nothing. Please try again.');
     return Response.json({ text });
   } catch (err) {
+    // The AI provider's own quota (e.g. the Gemini free tier) is full.
+    if ((err as { statusCode?: number })?.statusCode === 429) {
+      return jsonError(429, 'The AI assistant is busy right now. Please try again in a minute.');
+    }
     return handleRouteError('api/ai/assist', err);
   }
 }

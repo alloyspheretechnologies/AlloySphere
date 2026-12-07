@@ -25,6 +25,7 @@
 import 'server-only';
 
 import { generateText, streamText } from 'ai';
+import { providerOptions, resolveModel } from './provider';
 import {
   DEFAULT_MODEL,
   DEFAULT_GENERATION_CONFIG,
@@ -75,7 +76,8 @@ export async function generate(options: GenerateOptions) {
   } = options;
 
   return generateText({
-    model,
+    model: resolveModel(model),
+    providerOptions: providerOptions(),
     system,
     prompt,
     temperature,
@@ -100,7 +102,8 @@ export function stream(options: StreamOptions) {
   } = options;
 
   return streamText({
-    model,
+    model: resolveModel(model),
+    providerOptions: providerOptions(),
     system,
     prompt,
     temperature,

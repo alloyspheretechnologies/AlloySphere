@@ -25,6 +25,7 @@ import { streamText, convertToModelMessages, type UIMessage } from 'ai';
 import { z } from 'zod';
 import { DEFAULT_MODEL, DEFAULT_GENERATION_CONFIG } from '@/lib/ai/config';
 import { AI_LIMITS, guardAiRequest, modelSchema } from '@/lib/ai/guard';
+import { providerOptions, resolveModel } from '@/lib/ai/provider';
 import { aiAssistAllowed } from '@/lib/billing/limits';
 import { handleRouteError, jsonError, parseJsonBody } from '@/lib/security/http';
 
@@ -74,7 +75,8 @@ export async function POST(req: Request) {
     }
 
     const result = streamText({
-      model: body.model ?? DEFAULT_MODEL,
+      model: resolveModel(body.model ?? DEFAULT_MODEL),
+      providerOptions: providerOptions(),
       system: body.system,
       messages: convertToModelMessages(body.messages as unknown as UIMessage[]),
       temperature: DEFAULT_GENERATION_CONFIG.temperature,
