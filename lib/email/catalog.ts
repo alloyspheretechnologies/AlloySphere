@@ -73,7 +73,7 @@ const t = (n: NotificationRecord) => singleLine(n.title, 140);
 export const KNOWN_ROUTE_SEGMENTS = [
   'home', 'dashboard', 'messages', 'discover', 'feed', 'jobs', 'opportunities', 'applications',
   'investments', 'pitch-requests', 'startup', 'investor', 'talent', 'profile',
-  'workspace', 'settings', 'insights', 'about', 'contact', 'shortlist',
+  'workspace', 'settings', 'insights', 'about', 'contact', 'shortlist', 'cohort',
 ] as const;
 
 export function resolveCtaPath(raw: unknown, fallback: string): string {
@@ -160,6 +160,41 @@ const RULES: Record<string, TypeRule> = {
     defaultPath: '/discover',
     eventKey: ['access_id', 'startup_id'],
     throttle: '1h',
+  },
+  applicant_waiting: {
+    category: 'applications',
+    subject: t,
+    ctaLabel: 'Reply to applicants',
+    defaultPath: '/workspace/recruitment',
+    forceDefaultPath: true,
+    eventKey: ['startup_id'],
+    // The job already waits 5 days between reminders; this is a backstop.
+    throttle: '1d',
+  },
+  investor_digest: {
+    category: 'network',
+    subject: t,
+    ctaLabel: 'See this week\'s startups',
+    defaultPath: '/discover?thesis=1',
+    eventKey: ['week'],
+    throttle: 'none',
+    extra: 'You get this weekly because you invest on AlloySphere. Change your sectors and stages in your investor profile, or turn off network emails in Settings.',
+  },
+  cohort_update: {
+    category: 'account',
+    subject: t,
+    ctaLabel: 'Open the cohort page',
+    defaultPath: '/cohort',
+    eventKey: ['cohort_application_id', 'status'],
+    throttle: 'none',
+  },
+  verification_update: {
+    category: 'account',
+    subject: t,
+    ctaLabel: 'View your startup settings',
+    defaultPath: '/workspace/settings',
+    eventKey: ['startup_id', 'status'],
+    throttle: 'none',
   },
   connection_request: {
     category: 'network',

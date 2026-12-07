@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { User } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/admin/access';
 
 export interface AuthContext {
   user: User;
@@ -40,8 +41,13 @@ export async function getProfileContext(): Promise<ProfileContext | null> {
   return { ...ctx, profile };
 }
 
-/** True only for users whose database role is 'admin'. */
+/**
+ * Admins: database role 'admin', or a confirmed email address listed in
+ * ADMIN_EMAILS (see lib/admin/access.ts).
+ */
 export async function getAdminContext(): Promise<ProfileContext | null> {
   const ctx = await getProfileContext();
-  return ctx && ctx.profile.role === 'admin' ? ctx : null;
+  if (!ctx) return null;
+  const confirmedEmail = ctx.user.email_confirmed_at ? ctx.user.email : null;
+  return isAdmin(ctx.profile.role, confirmedEmail) ? ctx : null;
 }

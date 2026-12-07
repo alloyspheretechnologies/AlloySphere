@@ -74,3 +74,10 @@ Free-plan limits (1 startup, 10 AI assists a month for founders) are enforced on
 ## Security
 
 Never commit `.env`, `.env.local`, `.env.production` or any file with real keys. They are ignored by `.gitignore`.
+
+## Growth features (Dec 2026)
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `CRON_SECRET` | Vercel (Production) | Random string, 16+ characters. Vercel Cron sends it to `/api/cron/daily`, which queues applicant reminders and weekly investor digests. Without it the job refuses every call. |
+| `ADMIN_EMAILS` | Vercel (Production) | Comma-separated email addresses allowed into `/admin` to review cohort applications and startup verifications. Server-only. |

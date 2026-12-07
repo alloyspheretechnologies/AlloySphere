@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
 import { NoWorkspace } from "@/components/workspace/no-workspace";
+import { TeamInvitePanel } from "@/components/workspace/team-invite-panel";
 
 export default function TeamPage() {
   const [members, setMembers] = useState<any[]>([]);
@@ -16,6 +17,7 @@ export default function TeamPage() {
   const [loading, setLoading] = useState(true);
   const [canManage, setCanManage] = useState(false);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
   const router = useRouter();
 
   const loadData = async () => {
@@ -24,6 +26,7 @@ export default function TeamPage() {
       if (!profile) return;
       const { startup: myStartup, memberRole } = await workflowService.getWorkspaceContext(profile.id);
       setCanManage(memberRole === "owner" || memberRole === "admin");
+      setIsOwner(memberRole === "owner");
       setMyProfileId(profile.id);
       if (!myStartup) { setLoading(false); return; }
       setStartup(myStartup);
@@ -130,6 +133,9 @@ export default function TeamPage() {
         </div>
       </div>
 
+      {canManage && (
+        <TeamInvitePanel startupId={startup.id} startupName={startup.name} startupSlug={startup.slug} isOwner={isOwner} />
+      )}
     </div>
   );
 }

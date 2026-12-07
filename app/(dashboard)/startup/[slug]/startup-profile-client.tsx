@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { StartupBadgeRow } from "@/components/trust/startup-badges";
+import { useStartupBadges } from "@/lib/trust/use-startup-badges";
+import { ShareButtons } from "@/components/share/share-buttons";
+import { absoluteUrl } from "@/lib/share";
 import Link from "next/link";
 import Image from "next/image";
 import { startupService } from "@/lib/services/startup.service";
@@ -61,6 +65,7 @@ export function StartupProfileClient({
   const [sendingPitch, setSendingPitch] = useState(false);
   const [fundraising, setFundraising] = useState<StartupFundraising | null>(null);
   const [fundraisingOpened, setFundraisingOpened] = useState(false);
+  const badges = useStartupBadges([startup?.id])[startup?.id ?? ""];
   useEffect(() => {
     if (activeTab === "fundraising") setFundraisingOpened(true);
   }, [activeTab]);
@@ -92,6 +97,10 @@ export function StartupProfileClient({
       }
 
       if (prof) {
+        // "Who viewed you" for founders; the database ignores the team's own visits.
+        getSupabaseBrowserClient()
+          .rpc("record_startup_view", { p_startup_id: s.id })
+          .then(() => undefined, () => undefined);
         const [membersRes, oppsRes] = await Promise.all([
           startupService.getMembers(s.id),
           opportunityService.listOpportunities({ startupId: s.id }),
@@ -353,6 +362,7 @@ export function StartupProfileClient({
                     </span>
                   )}
                 </p>
+                <StartupBadgeRow badges={badges} className="mt-2" />
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -448,6 +458,12 @@ export function StartupProfileClient({
               </Link>
             </div>
           </div>
+          <ShareButtons
+            className="mt-5"
+            url={absoluteUrl(`/startup/${startup.slug}`)}
+            text={`${startup.name}${startup.description ? `: ${String(startup.description).slice(0, 140)}` : ""} on AlloySphere`}
+            subject={`${startup.name} on AlloySphere`}
+          />
         </div>
       </div>
 

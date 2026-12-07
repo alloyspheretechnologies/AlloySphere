@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
+import { mergeBadgeRows, type StartupBadges } from "@/lib/trust/badges";
 
 export interface PublicStartup {
   id: string;
@@ -57,6 +58,9 @@ function isMissingColumnError(error: { code?: string; message?: string } | null)
 async function withPayFallback<T extends { error: { code?: string; message?: string } | null }>(
   run: (columns: string) => PromiseLike<T>
 ): Promise<T> {
+  // pay_unpaid arrives with migration 00042; try newest first.
+  const newest = await run(`${OPPORTUNITY_COLUMNS}, ${OPPORTUNITY_PAY_COLUMNS}, pay_unpaid`);
+  if (!newest.error || !isMissingColumnError(newest.error)) return newest;
   const first = await run(`${OPPORTUNITY_COLUMNS}, ${OPPORTUNITY_PAY_COLUMNS}`);
   if (first.error && isMissingColumnError(first.error)) return run(OPPORTUNITY_COLUMNS);
   return first;
@@ -73,6 +77,7 @@ function payFields(row: Record<string, unknown>) {
     salary_max: (row.salary_max as number | null | undefined) ?? null,
     salary_currency: (row.salary_currency as string | null | undefined) ?? null,
     salary_period: (row.salary_period as string | null | undefined) ?? null,
+    pay_unpaid: row.pay_unpaid === true,
   };
 }
 
@@ -90,6 +95,7 @@ export interface PublicOpportunity {
   salary_max?: number | null;
   salary_currency?: string | null;
   salary_period?: string | null;
+  pay_unpaid?: boolean;
   status: string;
   created_at: string;
   updated_at: string;
@@ -421,3 +427,77 @@ export const getPublicOpportunities = cache(sharedCache("public-opportunities", 
 export const getPublicOpportunityById = cache(sharedCache("public-opportunity-by-id", null, loadPublicOpportunityById));
 export const getPublicOptInTalents = cache(sharedCache("public-opt-in-talents", [], loadPublicOptInTalents));
 export const getPublicTalentById = cache(sharedCache("public-talent-by-id", null, loadPublicTalentById));
+
+// ---------------------------------------------------------------------------
+// Cohorts, badges and reply speed (migration 20261207000042)
+// ---------------------------------------------------------------------------
+
+export interface PublicCohort {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string | null;
+  seats: number | null;
+  applications_open: boolean;
+  apply_by: string | null;
+  starts_on: string | null;
+  demo_day_at: string | null;
+  demo_day_url: string | null;
+}
+
+export interface PublicCohortOverview {
+  cohort: PublicCohort | null;
+  stats: { applied: number; accepted: number; investors_attending: number };
+  lineup: { startup_id: string; name: string; slug: string; industry: string | null; stage: string | null; description: string | null }[];
+}
+
+export type { StartupBadges };
+
+const EMPTY_COHORT: PublicCohortOverview = {
+  cohort: null,
+  stats: { applied: 0, accepted: 0, investors_attending: 0 },
+  lineup: [],
+};
+
+const loadCohortOverview = async (slug: string): Promise<PublicCohortOverview> => {
+  const supabase = getPublicReadClient();
+  if (!supabase || !slug) return EMPTY_COHORT;
+  const { data: cohort, error } = await supabase
+    .from("cohorts")
+    .select("id, slug, name, summary, seats, applications_open, apply_by, starts_on, demo_day_at, demo_day_url")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error(`Cohort query failed: ${error.message}`);
+  if (!cohort) return EMPTY_COHORT;
+  const [{ data: stats }, { data: lineup }] = await Promise.all([
+    supabase.rpc("cohort_public_stats", { p_slug: slug }),
+    supabase.rpc("cohort_lineup", { p_slug: slug }),
+  ]);
+  const s = (Array.isArray(stats) ? stats[0] : stats) as PublicCohortOverview["stats"] | undefined;
+  return {
+    cohort: cohort as PublicCohort,
+    stats: s ?? EMPTY_COHORT.stats,
+    lineup: (lineup as PublicCohortOverview["lineup"]) ?? [],
+  };
+};
+
+/** Badges keyed by startup id. Missing ids simply have no badges. */
+export async function getStartupBadges(ids: string[]): Promise<Record<string, StartupBadges>> {
+  const supabase = getPublicReadClient();
+  const unique = Array.from(new Set(ids.filter(Boolean))).slice(0, 100);
+  if (!supabase || unique.length === 0) return {};
+  try {
+    const [{ data: badges }, { data: replies }] = await Promise.all([
+      supabase.rpc("startup_badges", { p_startup_ids: unique }),
+      supabase.rpc("startup_reply_stats", { p_startup_ids: unique }),
+    ]);
+    const out = mergeBadgeRows(badges as any[], replies as any[]);
+    return out;
+  } catch (error) {
+    // Before migration 00042 these functions don't exist: no badges, no error page.
+    console.error("[public-data] startup badges failed", error);
+    return {};
+  }
+}
+
+export const getCohortOverview = cache(sharedCache("cohort-overview", EMPTY_COHORT, loadCohortOverview));

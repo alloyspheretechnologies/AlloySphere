@@ -193,6 +193,8 @@ export interface Opportunity {
   salary_max?: number | null;
   salary_currency?: string | null;
   salary_period?: 'month' | 'year' | null;
+  /** Founder marked the role unpaid (migration 00042). */
+  pay_unpaid?: boolean;
   status: OpportunityStatus;
   applications_count: number;
   created_at: string;

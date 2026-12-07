@@ -5,6 +5,7 @@ import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { workflowService } from "@/lib/services/workflow.service";
 import { toast } from "@/components/shared/toast";
+import { VerificationForm } from "@/components/trust/verification-form";
 
 export default function WorkspaceSettingsPage() {
   const [startup, setStartup] = useState<any>(null);
@@ -122,6 +123,8 @@ export default function WorkspaceSettingsPage() {
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
+
+        <VerificationForm startupId={startup.id} defaultWebsite={startup.website} />
       </div>
     </div>
   );

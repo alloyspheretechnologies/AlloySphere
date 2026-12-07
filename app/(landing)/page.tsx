@@ -105,10 +105,13 @@ export default async function LandingPage() {
           data-aos="fade-up"
         >
           <div className="relative z-10 space-y-6 max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white text-xs font-label-md tracking-wider uppercase mb-4 holographic-lift">
+            <Link
+              href="/cohort"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white text-xs font-label-md tracking-wider uppercase mb-4 holographic-lift hover:border-primary/60 transition-colors"
+            >
               <span className="w-2 h-2 rounded-full bg-primary" />
-              Early access &middot; Free to start
-            </div>
+              Founders: Investor-Ready Cohort 1 is free &middot; Apply &rarr;
+            </Link>
 
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-display-lg font-bold tracking-tight text-white leading-tight">
               Real progress. <br />
@@ -142,6 +145,9 @@ export default async function LandingPage() {
               aria-label="Explore AlloySphere"
               className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-xs sm:text-sm text-on-surface-variant"
             >
+              <Link href="/cohort" className="hover:text-white transition-colors">
+                Join Cohort 1 &rarr;
+              </Link>
               <Link href="/opportunities" className="hover:text-white transition-colors">
                 See open roles &rarr;
               </Link>

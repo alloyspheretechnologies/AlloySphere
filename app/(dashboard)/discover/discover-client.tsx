@@ -7,6 +7,8 @@ import { startupService } from "@/lib/services/startup.service";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { toast } from "@/components/shared/toast";
+import { StartupBadgeRow } from "@/components/trust/startup-badges";
+import { useStartupBadges } from "@/lib/trust/use-startup-badges";
 import type { PublicStartup } from "@/lib/seo/public-data";
 import { fundraisingService } from "@/lib/services/fundraising.service";
 import { INVESTOR_INDUSTRIES } from "@/lib/investor-options";
@@ -44,6 +46,7 @@ export function DiscoverClient({
   initialQuery = "",
 }: DiscoverClientProps) {
   const [startups, setStartups] = useState<any[]>(initialStartups);
+  const badges = useStartupBadges(startups.map((s: any) => s.id));
   const [search, setSearch] = useState(initialQuery);
   const [debouncedSearch, setDebouncedSearch] = useState(initialQuery);
   const [filterStage, setFilterStage] = useState("all");
@@ -417,6 +420,7 @@ export function DiscoverClient({
                   </div>
                 ) : null;
               })()}
+              <StartupBadgeRow badges={badges[startup.id]} showReply={false} className="mb-3" />
               {(fundraising.get(startup.id)?.one_liner || startup.description) && (
                 <p className="text-xs text-on-surface-variant mb-4 line-clamp-2">
                   {fundraising.get(startup.id)?.one_liner || startup.description}

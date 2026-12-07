@@ -111,7 +111,7 @@ export default function PricingPage() {
               <Check>Startup profile and team page</Check>
               <Check>{FREE_FOUNDER_LIMITS.startups} startup with its own data room</Check>
               <Check>Unlimited job posts</Check>
-              <Check>Receive pitch requests from investors</Check>
+              <Check>Request intros to investors and receive their pitch requests</Check>
               <Check>{FREE_FOUNDER_LIMITS.aiAssistsPerMonth} AI assists a month</Check>
             </ul>
             <Link
@@ -150,7 +150,7 @@ export default function PricingPage() {
               <Check>Everything in Free</Check>
               <Check>Unlimited AI deck and pitch assists</Check>
               <Check>More than one startup and data room</Check>
-              <Check soon>See which investors viewed your profile and data room</Check>
+              <Check>See which investors viewed your profile and data room</Check>
               <Check soon>Featured placement in Discover</Check>
             </ul>
             <div className="space-y-2">

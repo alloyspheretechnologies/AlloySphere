@@ -1,0 +1,67 @@
+import type { StartupBadges } from "@/lib/trust/badges";
+
+/** Small trust badges: Verified, DPIIT, cohort, reply speed. Renders nothing when empty. */
+export function StartupBadgeRow({
+  badges,
+  showReply = true,
+  className = "",
+}: {
+  badges: StartupBadges | null | undefined;
+  showReply?: boolean;
+  className?: string;
+}) {
+  if (!badges) return null;
+  const items: { key: string; icon: string; label: string; title: string; tone: string }[] = [];
+  if (badges.verified) {
+    items.push({
+      key: "verified",
+      icon: "verified",
+      label: "Verified",
+      title: "The AlloySphere team checked this startup's website and founder.",
+      tone: "border-sky-400/30 bg-sky-400/10 text-sky-200",
+    });
+  }
+  if (badges.dpiit) {
+    items.push({
+      key: "dpiit",
+      icon: "workspace_premium",
+      label: "DPIIT recognised",
+      title: "DPIIT (Startup India) recognition number checked.",
+      tone: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+    });
+  }
+  if (badges.cohortName) {
+    items.push({
+      key: "cohort",
+      icon: "school",
+      label: badges.cohortName,
+      title: "Selected for an AlloySphere Investor-Ready Cohort.",
+      tone: "border-[#FFC83D]/40 bg-[#FFC83D]/10 text-[#FFE39A]",
+    });
+  }
+  if (showReply && badges.replyDays !== null) {
+    const days = badges.replyDays <= 1 ? "a day" : `${Math.ceil(badges.replyDays)} days`;
+    items.push({
+      key: "reply",
+      icon: "schedule",
+      label: `Replies to applicants within ${days}`,
+      title: "Median time this startup took to decide on applications.",
+      tone: "border-white/15 bg-white/5 text-on-surface-variant",
+    });
+  }
+  if (items.length === 0) return null;
+  return (
+    <div className={`flex flex-wrap gap-1.5 ${className}`}>
+      {items.map((i) => (
+        <span
+          key={i.key}
+          title={i.title}
+          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${i.tone}`}
+        >
+          <span aria-hidden="true" className="material-symbols-outlined text-[13px] leading-none">{i.icon}</span>
+          {i.label}
+        </span>
+      ))}
+    </div>
+  );
+}

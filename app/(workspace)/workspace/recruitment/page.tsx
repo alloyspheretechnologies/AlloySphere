@@ -67,6 +67,7 @@ export default function RecruitmentPage() {
   const [payMin, setPayMin] = useState("");
   const [payMax, setPayMax] = useState("");
   const [payPeriod, setPayPeriod] = useState<"month" | "year">("year");
+  const [payUnpaid, setPayUnpaid] = useState(false);
   const [titleTouched, setTitleTouched] = useState(false);
   const [pendingAction, setPendingAction] = useState<{ app: any; status: ReviewStatus } | null>(null);
   const [actionNote, setActionNote] = useState("");
@@ -107,6 +108,7 @@ export default function RecruitmentPage() {
 
   const titleCheck = validateRoleTitle(title);
   const payCheck = parsePayRange({ min: payMin, max: payMax });
+  const hasPay = payCheck.ok && (payCheck.min !== null || payCheck.max !== null);
 
   const handleCreateRole = async () => {
     setTitleTouched(true);
@@ -117,6 +119,10 @@ export default function RecruitmentPage() {
     }
     if (!payCheck.ok) {
       toast.error(payCheck.error || "Check the pay range.");
+      return;
+    }
+    if (!hasPay && !payUnpaid && commitment !== "equity_only") {
+      toast.error("Add a pay range, or tick \"This role is unpaid\". Candidates skip roles that hide pay.");
       return;
     }
     setCreating(true);
@@ -142,6 +148,7 @@ export default function RecruitmentPage() {
         ...(payCheck.min !== null || payCheck.max !== null
           ? { salary_min: payCheck.min, salary_max: payCheck.max, salary_currency: "INR", salary_period: payPeriod }
           : {}),
+        ...(!hasPay && payUnpaid ? { pay_unpaid: true } : {}),
       });
 
       if (error) {
@@ -154,6 +161,7 @@ export default function RecruitmentPage() {
       setTitle("");
       setTitleTouched(false);
       setPayMin("");
+      setPayUnpaid(false);
       setPayMax("");
       setDescription("");
       setEquityRange("");
@@ -548,7 +556,7 @@ export default function RecruitmentPage() {
             </div>
           </div>
           <fieldset className="space-y-2">
-            <legend className="text-sm text-on-surface-variant font-medium">Pay in ₹ (recommended)</legend>
+            <legend className="text-sm text-on-surface-variant font-medium">Pay in ₹ (required)</legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
                 type="text"
@@ -583,8 +591,21 @@ export default function RecruitmentPage() {
                 ? payCheck.error
                 : payCheck.min !== null || payCheck.max !== null
                 ? `Shows as: ${compensationSummary({ salary_min: payCheck.min, salary_max: payCheck.max, salary_period: payPeriod }).pay}`
-                : "Roles that show pay get more serious applicants. Leave blank for equity-only roles."}
+                : commitment === "equity_only"
+                ? "Equity-only roles can leave pay blank. Add the equity range below."
+                : "Roles that show pay get more serious applicants."}
             </p>
+            {commitment !== "equity_only" && (
+              <label className="flex items-center gap-2 text-xs text-on-surface-variant">
+                <input
+                  type="checkbox"
+                  checked={payUnpaid}
+                  disabled={hasPay}
+                  onChange={(e) => setPayUnpaid(e.target.checked)}
+                />
+                This role is unpaid (shown to candidates as &quot;Unpaid&quot;)
+              </label>
+            )}
           </fieldset>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">

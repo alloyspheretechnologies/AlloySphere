@@ -78,3 +78,9 @@ echo "== Investor-ready tests =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261206000041_talent_experience.sql" >/dev/null 2>&1
 echo "== Talent experience (00041) =="
 "${PSQL[@]}" -d "$DB" -v strict=1 -f "$TESTS/40_talent_experience_tests.sql"
+
+# Growth features (20261207000042): apply twice to prove it re-runs, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261207000042_growth_features.sql" >/dev/null 2>&1
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261207000042_growth_features.sql" >/dev/null 2>&1
+echo "== Growth features (00042) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/60_growth_tests.sql" | tail -n 1

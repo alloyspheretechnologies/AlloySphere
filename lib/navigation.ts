@@ -20,6 +20,7 @@ const PITCHES: NavItem = { icon: "handshake", label: "Pitch Requests", href: "/p
 const WORKSPACE: NavItem = { icon: "grid_view", label: "Workspace", href: "/workspace" };
 const COMMUNITY: NavItem = { icon: "dynamic_feed", label: "Community", href: "/feed" };
 const INVESTORS: NavItem = { icon: "account_balance_wallet", label: "Investors", href: "/investments" };
+const COHORT: NavItem = { icon: "school", label: "Investor-Ready Cohort", href: "/cohort" };
 const ASSISTANT: NavItem = { icon: "auto_awesome", label: "AI Assistant", href: "/assistant" };
 
 export function getNavSections(role: string | null | undefined): NavSection[] {
@@ -40,12 +41,13 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
         title: "Fundraising",
         items: [
           { icon: "monitoring", label: "Investor Profile", href: "/workspace/fundraising" },
+          { icon: "visibility", label: "Who Viewed You", href: "/workspace/insights" },
           { icon: "folder_shared", label: "Data Room", href: "/workspace/data-room" },
           { ...PITCHES, label: "Investor Requests" },
           { ...INVESTORS, label: "Find Investors" },
         ],
       },
-      { title: "Network", items: [DISCOVER, COMMUNITY] },
+      { title: "Network", items: [COHORT, DISCOVER, COMMUNITY] },
     ];
   }
 
@@ -62,7 +64,7 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
           ASSISTANT,
         ],
       },
-      { title: "Network", items: [{ ...INVESTORS, label: "Investor Network" }, COMMUNITY] },
+      { title: "Network", items: [{ ...COHORT, label: "Demo Day" }, { ...INVESTORS, label: "Investor Network" }, COMMUNITY] },
     ];
   }
 

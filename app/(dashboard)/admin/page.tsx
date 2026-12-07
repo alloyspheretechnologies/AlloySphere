@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import Link from 'next/link';
+import { createSupabaseAdminClient } from '@/lib/supabase/server';
+import { getAdminContext } from '@/lib/security/auth';
+import { ReviewActions } from '@/components/admin/review-actions';
 import { NOINDEX_ROBOTS } from '@/lib/seo/config';
 import { AdminApproveButton } from '@/components/admin/admin-approve-button';
 import { ProductUpdateComposer } from '@/components/admin/product-update-composer';
@@ -12,21 +15,25 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminDashboardPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const ctx = await getAdminContext();
+  if (!ctx) redirect('/home');
 
-  if (!user) redirect('/login');
+  // Admins listed in ADMIN_EMAILS have no 'admin' database role, so read
+  // with the service role after the check above.
+  const supabase = await createSupabaseAdminClient();
 
-  // Verify Admin Role
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single();
-
-  if (profile?.role !== 'admin') {
-    redirect('/home');
-  }
+  const [{ data: cohortApps }, { data: verifications }] = await Promise.all([
+    supabase
+      .from('cohort_applications')
+      .select('id, status, why_now, biggest_gap, created_at, cohort:cohorts(name), startup:startups(name, slug, stage, industry), applicant:profiles!cohort_applications_applicant_id_fkey(name)')
+      .order('created_at', { ascending: false })
+      .limit(100),
+    supabase
+      .from('startup_verifications')
+      .select('startup_id, status, dpiit_number, company_website, founder_linkedin, note, submitted_at, startup:startups(name, slug)')
+      .order('submitted_at', { ascending: false })
+      .limit(100),
+  ]);
 
   // Fetch Metrics
   const [{ count: usersCount }, { count: startupsCount }, { count: investorsCount }, { count: talentCount }] = await Promise.all([
@@ -73,6 +80,64 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Cohort applications */}
+      <div className="bg-surface border border-white/5 rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-white/5">
+          <h2 className="text-xl font-bold text-white">Cohort applications</h2>
+          <p className="text-sm text-on-surface-variant mt-1">Accepting a startup adds the cohort badge to its profile and emails the founder.</p>
+        </div>
+        <div className="divide-y divide-white/5">
+          {(cohortApps ?? []).length === 0 ? (
+            <p className="px-6 py-8 text-center text-sm text-on-surface-variant">No applications yet.</p>
+          ) : (
+            (cohortApps ?? []).map((a: any) => (
+              <div key={a.id} className="p-6 flex flex-col lg:flex-row gap-4 lg:items-start lg:justify-between">
+                <div className="space-y-1 text-sm text-on-surface-variant max-w-2xl">
+                  <p className="text-white font-semibold">
+                    <Link href={`/startup/${a.startup?.slug}`} className="hover:underline">{a.startup?.name}</Link>
+                    <span className="ml-2 text-xs font-normal text-on-surface-variant">{a.startup?.stage} · {a.startup?.industry} · {a.cohort?.name}</span>
+                  </p>
+                  <p>Founder: {a.applicant?.name ?? 'Unknown'} · {new Date(a.created_at).toLocaleDateString('en-IN')}</p>
+                  <p className="text-white/90">Why now: {a.why_now}</p>
+                  {a.biggest_gap && <p>Biggest gap: {a.biggest_gap}</p>}
+                  <p className="text-xs uppercase tracking-wider">Status: {a.status}</p>
+                </div>
+                <ReviewActions kind="cohort" id={a.id} />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Verifications */}
+      <div className="bg-surface border border-white/5 rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-white/5">
+          <h2 className="text-xl font-bold text-white">Startup verification</h2>
+          <p className="text-sm text-on-surface-variant mt-1">Check the website and LinkedIn are real, and look up the DPIIT number on startupindia.gov.in before verifying.</p>
+        </div>
+        <div className="divide-y divide-white/5">
+          {(verifications ?? []).length === 0 ? (
+            <p className="px-6 py-8 text-center text-sm text-on-surface-variant">No verification requests.</p>
+          ) : (
+            (verifications ?? []).map((v: any) => (
+              <div key={v.startup_id} className="p-6 flex flex-col lg:flex-row gap-4 lg:items-start lg:justify-between">
+                <div className="space-y-1 text-sm text-on-surface-variant max-w-2xl break-words">
+                  <p className="text-white font-semibold">
+                    <Link href={`/startup/${v.startup?.slug}`} className="hover:underline">{v.startup?.name}</Link>
+                  </p>
+                  {v.company_website && <p>Website: <a className="underline" href={v.company_website} target="_blank" rel="noopener noreferrer nofollow">{v.company_website}</a></p>}
+                  {v.founder_linkedin && <p>LinkedIn: <a className="underline" href={v.founder_linkedin} target="_blank" rel="noopener noreferrer nofollow">{v.founder_linkedin}</a></p>}
+                  {v.dpiit_number && <p>DPIIT: {v.dpiit_number}</p>}
+                  {v.note && <p>Note: {v.note}</p>}
+                  <p className="text-xs uppercase tracking-wider">Status: {v.status}</p>
+                </div>
+                <ReviewActions kind="verification" id={v.startup_id} hasDpiit={!!v.dpiit_number} />
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       {/* Beta Waitlist */}

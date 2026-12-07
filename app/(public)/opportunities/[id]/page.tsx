@@ -4,7 +4,10 @@ import { compensationSummary } from "@/lib/talent/compensation";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/config";
-import { getPublicOpportunityById } from "@/lib/seo/public-data";
+import { getPublicOpportunityById, getStartupBadges } from "@/lib/seo/public-data";
+import { StartupBadgeRow } from "@/components/trust/startup-badges";
+import { ShareButtons } from "@/components/share/share-buttons";
+import { absoluteUrl } from "@/lib/share";
 import { buildJobPostingSchema, buildWebPageSchema } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -62,6 +65,7 @@ export default async function OpportunityDetailPage({
   }
 
   const comp = compensationSummary(opp);
+  const badges = (await getStartupBadges([opp.startup_id]))[opp.startup_id];
 
   return (
     <div className="w-full max-w-[960px] mx-auto animate-in fade-in">
@@ -117,6 +121,7 @@ export default async function OpportunityDetailPage({
                   {opp.commitment?.replace("_", " ")}
                 </span>
               </p>
+              <StartupBadgeRow badges={badges} className="mt-2" />
             </div>
           </div>
 
@@ -127,6 +132,13 @@ export default async function OpportunityDetailPage({
             Apply for this role
           </Link>
         </header>
+
+        <ShareButtons
+          url={absoluteUrl(`/opportunities/${opp.id}`)}
+          text={`${opp.startup_name} is hiring: ${opp.title} (${comp.label})`}
+          subject={`${opp.title} at ${opp.startup_name}`}
+          label="Share this role"
+        />
 
         <section aria-labelledby="role-overview">
           <h2 id="role-overview" className="text-lg font-bold text-white mb-3">

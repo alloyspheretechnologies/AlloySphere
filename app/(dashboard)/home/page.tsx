@@ -12,6 +12,7 @@ import { recommendRoles } from "@/lib/talent/matching";
 import { workflowService } from "@/lib/services/workflow.service";
 import { fundraisingService } from "@/lib/services/fundraising.service";
 import { investorReadiness } from "@/lib/fundraising";
+import { takePendingInvite } from "@/lib/trust/pending-invite";
 
 import HomeEcosystemStats from "@/components/home/home-ecosystem-stats";
 import HomeTrendingStartups from "@/components/home/home-trending-startups";
@@ -19,6 +20,7 @@ import HomeEcosystemFeed from "@/components/home/home-ecosystem-feed";
 import HomeRoleWidgets from "@/components/home/home-role-widgets";
 import HomeActivityStream from "@/components/home/home-activity-stream";
 import HomeTopContributors from "@/components/home/home-top-contributors";
+import { FirstRunChecklist } from "@/components/home/first-run-checklist";
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -249,6 +251,12 @@ export default function HomePage() {
 
   useEffect(() => {
     if (isAuthenticated && role && onboardingComplete) {
+      // Someone who signed up from a team invite link goes back to it.
+      const invite = takePendingInvite();
+      if (invite) {
+        router.push(`/join/${invite}`);
+        return;
+      }
       loadAllData();
     }
   }, [isAuthenticated, role, onboardingComplete]);
@@ -275,6 +283,13 @@ export default function HomePage() {
           Here&apos;s what&apos;s happening across the AlloySphere ecosystem.
         </p>
       </header>
+
+      {/* First-run checklist (hides itself when everything is done) */}
+      {profile && (
+        <div className="mb-5 md:mb-8">
+          <FirstRunChecklist role={role} profile={profile} />
+        </div>
+      )}
 
       {/* Ecosystem Stats */}
       <div className="mb-5 md:mb-8">

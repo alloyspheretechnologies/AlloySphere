@@ -1,0 +1,48 @@
+import { NextResponse } from 'next/server';
+import { createSupabaseAdminClient } from '@/lib/supabase/server';
+import { jsonError, timingSafeEqual } from '@/lib/security/http';
+
+/**
+ * Daily job, called by Vercel Cron (vercel.json) with
+ *   Authorization: Bearer <CRON_SECRET>
+ *
+ * 1. Reminds founders about applicants waiting 5+ days.
+ * 2. Sends each investor a weekly digest of new startups matching their
+ *    thesis (the database skips investors who got one in the last week).
+ *
+ * Both jobs insert notifications; the notifications webhook turns them into
+ * emails. Fails closed when CRON_SECRET is missing.
+ */
+export const dynamic = 'force-dynamic';
+
+function isAuthorized(req: Request): boolean {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (!secret || secret.length < 16) return false;
+  return timingSafeEqual(req.headers.get('authorization') || '', `Bearer ${secret}`);
+}
+
+export async function GET(req: Request) {
+  if (!isAuthorized(req)) {
+    if (!process.env.CRON_SECRET) console.error('[cron] CRON_SECRET is not configured; rejecting call.');
+    return jsonError(401, 'Unauthorized');
+  }
+
+  const supabase = await createSupabaseAdminClient();
+  const [reminders, digests] = await Promise.all([
+    supabase.rpc('queue_applicant_reminders', { p_days: 5 }),
+    supabase.rpc('queue_investor_digests'),
+  ]);
+
+  if (reminders.error) console.error('[cron] applicant reminders failed', reminders.error.message);
+  if (digests.error) console.error('[cron] investor digests failed', digests.error.message);
+
+  const ok = !reminders.error && !digests.error;
+  return NextResponse.json(
+    {
+      ok,
+      applicantReminders: reminders.data ?? null,
+      investorDigests: digests.data ?? null,
+    },
+    { status: ok ? 200 : 500 }
+  );
+}

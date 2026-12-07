@@ -7,6 +7,8 @@ export interface CompensationFields {
   salary_period?: string | null;
   equity_range?: string | null;
   commitment?: string | null;
+  /** The founder marked the role as unpaid (migration 00042). */
+  pay_unpaid?: boolean | null;
 }
 
 function compactInr(n: number): string {
@@ -50,6 +52,12 @@ export function compensationSummary(f: CompensationFields): { pay: string | null
   const equity = equityRaw ? (/equity/i.test(equityRaw) ? equityRaw : `${equityRaw} equity`) : null;
   const parts = [pay, equity].filter(Boolean) as string[];
   let label = parts.join(" + ");
-  if (!label) label = f.commitment === "equity_only" ? "Equity only, amount not listed" : "Pay not listed";
+  if (!label) {
+    if (f.commitment === "equity_only") label = "Equity only, amount not listed";
+    else if (f.pay_unpaid) label = "Unpaid";
+    else label = "Pay not listed";
+  } else if (f.pay_unpaid && !pay) {
+    label = `Unpaid + ${label}`;
+  }
   return { pay, equity, label };
 }

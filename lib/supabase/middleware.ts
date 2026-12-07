@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/admin/access';
 
 const PROTECTED_PREFIXES = [
   '/home',
@@ -41,6 +42,7 @@ const NOINDEX_PREFIXES = [
   '/startup/create',
   '/login',
   '/api',
+  '/join',
 ];
 
 const ONBOARDING_EXCLUDED_PREFIXES = [
@@ -61,6 +63,8 @@ const ONBOARDING_EXCLUDED_PREFIXES = [
   '/jobs',
   '/startup',
   '/talent',
+  '/cohort',
+  '/join',
   '/sitemap.xml',
   '/robots.txt',
   '/opengraph-image',
@@ -117,6 +121,7 @@ export async function updateSession(request: NextRequest) {
   // user's page views don't each cost a round trip to Supabase Auth.
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId: string | null = claimsData?.claims?.sub ?? null;
+  const userEmail: string | null = (claimsData?.claims?.email as string | undefined) ?? null;
 
   // Protected routes — redirect to login if not authenticated
   // Note: /startup (exact) and /startup/create are protected; /startup/[slug] and /startup/[slug]/journey are public.
@@ -190,7 +195,7 @@ export async function updateSession(request: NextRequest) {
 
       // Defence in depth: admin pages also check the role server-side, but
       // non-admins are turned away here before any admin code runs.
-      if (pathname.startsWith('/admin') && profile?.role !== 'admin') {
+      if (pathname.startsWith('/admin') && !isAdmin(profile?.role, userEmail)) {
         const url = request.nextUrl.clone();
         url.pathname = '/home';
         return NextResponse.redirect(url);
