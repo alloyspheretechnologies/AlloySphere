@@ -10,7 +10,7 @@ export const revalidate = 300;
 export const metadata: Metadata = createPageMetadata({
   title: "Startup Opportunities & Roles",
   description:
-    "Explore open engineering, product, design, and founding roles at high-growth startups on AlloySphere.",
+    "Explore open engineering, product, design, and founding roles at early-stage startups on AlloySphere.",
   path: "/opportunities",
   noIndex: true,
 });
@@ -30,7 +30,7 @@ export default async function JobsPage() {
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-on-surface">Opportunities</h1>
         <p className="text-on-surface-variant mt-2">
-          Find your next mission. Connect with high-growth startups.
+          Roles at early-stage startups, matched to your skills. Save the ones you like.
         </p>
       </header>
 

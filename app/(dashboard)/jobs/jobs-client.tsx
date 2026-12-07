@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { opportunityService } from "@/lib/services/opportunity.service";
 import { applicationService } from "@/lib/services/application.service";
 import { profileService } from "@/lib/services/profile.service";
@@ -10,6 +11,8 @@ import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
 import { AiDraftButton } from "@/components/ai/ai-draft-button";
 import type { PublicOpportunity } from "@/lib/seo/public-data";
+import { compensationSummary } from "@/lib/talent/compensation";
+import { scoreRole, type RoleMatch, type MatchableRole } from "@/lib/talent/matching";
 
 const JOBS_PAGE_SIZE = 30;
 
@@ -18,11 +21,16 @@ interface JobsClientProps {
 }
 
 export function JobsClient({ initialOpportunities }: JobsClientProps) {
+  const router = useRouter();
   const [opportunities, setOpportunities] = useState<any[]>(initialOpportunities);
   const [loading, setLoading] = useState(initialOpportunities.length === 0);
   const [profile, setProfile] = useState<any>(null);
   const [search, setSearch] = useState("");
   const [filterCommit, setFilterCommit] = useState("all");
+  const [sortBy, setSortBy] = useState<"match" | "newest">("newest");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savingId, setSavingId] = useState<string | null>(null);
 
   // Apply modal
   const [showApply, setShowApply] = useState(false);
@@ -85,6 +93,10 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
         (apps || []).forEach((a: any) => statusMap.set(a.opportunity_id, a.status));
         setAppliedStatuses(statusMap);
 
+        const { data: saved } = await opportunityService.getSavedOpportunityIds(profileRes.data.id);
+        setSavedIds(saved);
+        if ((profileRes.data.skills || []).length > 0) setSortBy("match");
+
         // Deep link from a public role page: /jobs?apply=<opportunity id>
         const applyId = new URLSearchParams(window.location.search).get("apply");
         const target = applyId
@@ -144,6 +156,44 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
     }
   };
 
+  const toggleSave = async (opp: any) => {
+    if (!profile) {
+      router.push("/login");
+      return;
+    }
+    if (savingId) return;
+    setSavingId(opp.id);
+    const wasSaved = savedIds.has(opp.id);
+    // Update the bookmark straight away; roll back if the save fails.
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (wasSaved) next.delete(opp.id);
+      else next.add(opp.id);
+      return next;
+    });
+    const { error } = wasSaved
+      ? await opportunityService.unsaveOpportunity(profile.id, opp.id)
+      : await opportunityService.saveOpportunity(profile.id, opp.id);
+    if (error && error.code !== "23505") {
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (wasSaved) next.add(opp.id);
+        else next.delete(opp.id);
+        return next;
+      });
+      toast.error("Couldn't update your saved roles. Please try again.");
+    } else {
+      toast.success(wasSaved ? "Removed from saved roles." : "Saved. Find it under Saved.");
+    }
+    setSavingId(null);
+  };
+
+  const mySkills: string[] = profile?.skills || [];
+  const matches = new Map<string, RoleMatch<MatchableRole>>();
+  if (mySkills.length > 0) {
+    for (const o of opportunities) matches.set(o.id, scoreRole(o, { skills: mySkills, headline: profile?.headline }));
+  }
+
   const filtered = opportunities.filter((o) => {
     const matchSearch =
       !search ||
@@ -151,8 +201,12 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
       o.startup_name?.toLowerCase().includes(search.toLowerCase());
     const matchCommit =
       filterCommit === "all" || o.commitment === filterCommit;
-    return matchSearch && matchCommit;
+    const matchSaved = !savedOnly || savedIds.has(o.id);
+    return matchSearch && matchCommit && matchSaved;
   });
+  if (sortBy === "match" && matches.size > 0) {
+    filtered.sort((a, b) => (matches.get(b.id)?.score ?? 0) - (matches.get(a.id)?.score ?? 0));
+  }
 
   if (loading) {
     return (
@@ -198,8 +252,51 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
               </button>
             )
           )}
+          <button
+            type="button"
+            onClick={() => setSavedOnly((v) => !v)}
+            aria-pressed={savedOnly}
+            className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-1 ${
+              savedOnly
+                ? "bg-primary text-on-primary border-primary"
+                : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+            }`}
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">bookmark</span>
+            Saved ({savedIds.size})
+          </button>
         </div>
       </div>
+
+      {profile && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mt-4 mb-6 text-xs text-on-surface-variant">
+          {mySkills.length > 0 ? (
+            <p>
+              Matching roles to your skills: <span className="text-white">{mySkills.slice(0, 5).join(", ")}</span>
+              {mySkills.length > 5 ? ` and ${mySkills.length - 5} more` : ""}.
+            </p>
+          ) : (
+            <p>
+              Add skills to your{" "}
+              <Link href="/profile" className="text-white underline">profile</Link>{" "}
+              and we&apos;ll show which roles fit you best.
+            </p>
+          )}
+          {mySkills.length > 0 && (
+            <label className="flex items-center gap-2">
+              Sort
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as "match" | "newest")}
+                className="bg-surface-container-high border border-white/10 rounded-lg px-2 py-1 text-xs text-white"
+              >
+                <option value="match">Best match</option>
+                <option value="newest">Newest</option>
+              </select>
+            </label>
+          )}
+        </div>
+      )}
 
       <div className="space-y-4">
         {filtered.length > 0 ? (
@@ -249,6 +346,21 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       {opp.commitment?.replace("_", " ")}
                     </span>
                   </div>
+                  <p className="text-xs mt-1">
+                    {(() => {
+                      const c = compensationSummary(opp);
+                      return c.pay || c.equity ? (
+                        <span className="text-primary font-semibold">{c.label}</span>
+                      ) : (
+                        <span className="text-on-surface-variant/70">{c.label}</span>
+                      );
+                    })()}
+                  </p>
+                  {(matches.get(opp.id)?.matchedSkills.length ?? 0) > 0 && (
+                    <p className="text-[11px] text-emerald-300 mt-1">
+                      Matches your skills: {matches.get(opp.id)!.matchedSkills.slice(0, 3).join(", ")}
+                    </p>
+                  )}
                   {opp.required_skills?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {opp.required_skills.slice(0, 4).map((s: string) => (
@@ -264,11 +376,27 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                {opp.equity_range && (
-                  <span className="text-xs text-on-surface-variant">
-                    {opp.equity_range} equity
+                <button
+                  type="button"
+                  onClick={() => toggleSave(opp)}
+                  disabled={savingId === opp.id}
+                  aria-pressed={savedIds.has(opp.id)}
+                  aria-label={savedIds.has(opp.id) ? `Remove ${opp.title} from saved roles` : `Save ${opp.title}`}
+                  title={savedIds.has(opp.id) ? "Saved" : "Save for later"}
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors disabled:opacity-50 ${
+                    savedIds.has(opp.id)
+                      ? "border-primary/60 text-primary bg-primary/10"
+                      : "border-white/10 text-on-surface-variant hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-[18px]"
+                    style={savedIds.has(opp.id) ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  >
+                    bookmark
                   </span>
-                )}
+                </button>
                 <Link
                   href={`/opportunities/${opp.id}`}
                   className="px-4 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-white/10 transition-colors"
@@ -322,7 +450,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
               work_off
             </span>
             <h2 className="text-lg font-bold text-white mb-2">
-              No opportunities found
+              {savedOnly ? "No saved roles yet" : "No opportunities found"}
             </h2>
             <p className="text-sm text-on-surface-variant">
               Try adjusting your filters or explore{" "}

@@ -8,6 +8,7 @@ import { startupService } from "@/lib/services/startup.service";
 import { applicationService } from "@/lib/services/application.service";
 import { opportunityService } from "@/lib/services/opportunity.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { recommendRoles } from "@/lib/talent/matching";
 
 import HomeEcosystemStats from "@/components/home/home-ecosystem-stats";
 import HomeTrendingStartups from "@/components/home/home-trending-startups";
@@ -168,15 +169,27 @@ export default function HomePage() {
 
     if (role === "talent") {
       const { data: apps, count: myAppCount } = await applicationService.getMyApplications(prof.id, { pageSize: 50 });
-      const { data: opps } = await opportunityService.listOpportunities({ pageSize: 3 });
-      const taskCount = 0; // Tasks feature removed
+      // Score every open role against the person's skills instead of
+      // showing the newest three. Roles they've applied to are left out.
+      const [{ data: opps }, { data: savedIds }] = await Promise.all([
+        opportunityService.listOpportunities({ pageSize: 100 }),
+        opportunityService.getSavedOpportunityIds(prof.id),
+      ]);
+      const applied = new Set<string>((apps || []).map((a: any) => a.opportunity_id));
+      const { matches, personalised } = recommendRoles(
+        opps || [],
+        { skills: prof.skills || [], headline: prof.headline },
+        { exclude: applied, limit: 3 }
+      );
 
       setTalentData({
         totalApplications: myAppCount || apps?.length || 0,
         acceptedApplications: (apps || []).filter((a: any) => a.status === "accepted").length,
-        pendingApplications: (apps || []).filter((a: any) => a.status === "applied" || a.status === "reviewing").length,
-        contributions: taskCount || 0,
-        recommendedOpportunities: opps || [],
+        pendingApplications: (apps || []).filter((a: any) => ["applied", "reviewing", "interview"].includes(a.status)).length,
+        savedCount: savedIds.size,
+        hasSkills: (prof.skills || []).length > 0,
+        personalised,
+        recommendedOpportunities: matches.map((m) => ({ ...m.role, matchedSkills: m.matchedSkills, matchScore: m.score })),
       });
     }
 

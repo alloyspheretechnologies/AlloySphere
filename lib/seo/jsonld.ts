@@ -157,6 +157,10 @@ export interface PublicJobSchemaInput {
   startup_name: string;
   startup_slug: string;
   startup_logo?: string | null;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_currency?: string | null;
+  salary_period?: string | null;
 }
 
 const COMMITMENT_TO_EMPLOYMENT_TYPE: Record<string, string> = {
@@ -205,6 +209,19 @@ export function buildJobPostingSchema(job: PublicJobSchemaInput): Record<string,
 
   if (job.required_skills && job.required_skills.length > 0) {
     schema.skills = job.required_skills.join(", ");
+  }
+
+  if (job.salary_min != null || job.salary_max != null) {
+    schema.baseSalary = {
+      "@type": "MonetaryAmount",
+      currency: job.salary_currency || "INR",
+      value: {
+        "@type": "QuantitativeValue",
+        ...(job.salary_min != null ? { minValue: job.salary_min } : {}),
+        ...(job.salary_max != null ? { maxValue: job.salary_max } : {}),
+        unitText: job.salary_period === "month" ? "MONTH" : "YEAR",
+      },
+    };
   }
 
   return schema;

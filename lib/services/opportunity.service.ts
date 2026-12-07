@@ -85,11 +85,21 @@ export const opportunityService = {
     return { error };
   },
 
+  /** Ids of roles this person has saved, for bookmark buttons. */
+  async getSavedOpportunityIds(userId: string) {
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase
+      .from('saved_opportunities')
+      .select('opportunity_id')
+      .eq('user_id', userId);
+    return { data: new Set((data ?? []).map((r: { opportunity_id: string }) => r.opportunity_id)), error };
+  },
+
   async getSavedOpportunities(userId: string) {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
       .from('saved_opportunities')
-      .select('*, opportunity:opportunities(*)')
+      .select('*, opportunity:opportunities(*, startup:startups(name, slug, logo_url))')
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
     return { data: data ?? [], error };
