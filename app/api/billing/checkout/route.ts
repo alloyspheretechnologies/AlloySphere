@@ -9,6 +9,7 @@
  * /api/billing/verify. The webhook is the source of truth for renewals.
  */
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { isSameOrigin } from '@/lib/security/http';
 import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-limit';
 import { EARLY_FOUNDER_SEATS, FOUNDER_PRO_CODES, PLANS, isBillingEnabled, isPlanCode, type PlanCode } from '@/lib/billing/plans';
@@ -16,6 +17,13 @@ import { RazorpayConfigError, createOrder, createSubscription, getRazorpayKeyId 
 import { billingAdminClient, earlyFounderSeatsTaken, getBillingProfile } from '@/lib/billing/server';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const bodySchema = z
+  .object({
+    planCode: z.string().max(64),
+    referenceId: z.string().regex(UUID_RE).optional(),
+  })
+  .strict();
 
 function error(status: number, code: string, message: string) {
   return NextResponse.json({ error: { code, message } }, { status });
@@ -29,12 +37,12 @@ export async function POST(req: Request) {
     return error(403, 'billing_disabled', 'Paid plans are not open yet. Everything is free for now.');
   }
 
-  const body = (await req.json().catch(() => null)) as { planCode?: unknown; referenceId?: unknown } | null;
-  if (!body || !isPlanCode(body.planCode)) {
+  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success || !isPlanCode(parsed.data.planCode)) {
     return error(400, 'invalid_plan', 'Unknown plan.');
   }
-  let planCode: PlanCode = body.planCode;
-  const referenceId = typeof body.referenceId === 'string' ? body.referenceId : undefined;
+  let planCode: PlanCode = parsed.data.planCode;
+  const referenceId = parsed.data.referenceId;
 
   const profile = await getBillingProfile();
   if (!profile) return error(401, 'unauthenticated', 'Sign in to continue.');

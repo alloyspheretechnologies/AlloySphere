@@ -6,6 +6,7 @@ import { allowsCategory, claimEmail, finishEmail, resolveRecipient } from '@/lib
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { getClientIp, handleRouteError, jsonError, parseJsonBody, timingSafeEqual } from '@/lib/security/http';
 import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-limit';
+import { logSecurityEvent } from '@/lib/security/audit';
 
 /**
  * Supabase database webhook: on INSERT into public.notifications, email the user.
@@ -53,6 +54,7 @@ function isAuthorized(req: Request): boolean {
 export async function POST(req: Request) {
   if (!isAuthorized(req)) {
     if (!process.env.WEBHOOK_SECRET) console.error('[webhook] WEBHOOK_SECRET is not configured; rejecting call.');
+    else logSecurityEvent('webhook_bad_signature', { source: 'notifications', ip: getClientIp(req) });
     return jsonError(401, 'Unauthorized');
   }
 

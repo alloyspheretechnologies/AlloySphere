@@ -3,6 +3,7 @@ import 'server-only';
 import type { User } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isAdmin } from '@/lib/admin/access';
+import { logSecurityEvent } from './audit';
 
 export interface AuthContext {
   user: User;
@@ -49,5 +50,7 @@ export async function getAdminContext(): Promise<ProfileContext | null> {
   const ctx = await getProfileContext();
   if (!ctx) return null;
   const confirmedEmail = ctx.user.email_confirmed_at ? ctx.user.email : null;
-  return isAdmin(ctx.profile.role, confirmedEmail) ? ctx : null;
+  if (isAdmin(ctx.profile.role, confirmedEmail)) return ctx;
+  logSecurityEvent('admin_denied', { user_id: ctx.user.id, role: ctx.profile.role });
+  return null;
 }

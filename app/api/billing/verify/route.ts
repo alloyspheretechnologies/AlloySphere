@@ -10,15 +10,23 @@
  * Body (subscription): { razorpay_subscription_id, razorpay_payment_id, razorpay_signature }
  */
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { isSameOrigin } from '@/lib/security/http';
 import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-limit';
 import { verifyOrderSignature, verifySubscriptionSignature } from '@/lib/billing/razorpay';
 import { billingAdminClient, getBillingProfile, markOrderPaid, syncSubscription } from '@/lib/billing/server';
 
-type Body = Partial<Record<
-  'razorpay_order_id' | 'razorpay_subscription_id' | 'razorpay_payment_id' | 'razorpay_signature',
-  string
->>;
+// Razorpay ids look like "order_Abc123", signatures are hex HMACs.
+const rzpId = (prefix: string) => z.string().trim().max(64).regex(new RegExp(`^${prefix}_[A-Za-z0-9]+$`));
+const bodySchema = z
+  .object({
+    razorpay_order_id: rzpId('order').optional(),
+    razorpay_subscription_id: rzpId('sub').optional(),
+    razorpay_payment_id: rzpId('pay'),
+    razorpay_signature: z.string().trim().max(128).regex(/^[0-9a-f]+$/i),
+  })
+  // Checkout can add display-only fields; they are dropped, never used.
+  .strip();
 
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) {
@@ -30,12 +38,13 @@ export async function POST(req: Request) {
   const limit = await rateLimit(RATE_LIMITS.billingVerify, profile.userId);
   if (!limit.allowed) return tooManyRequests(limit);
 
-  const body = (await req.json().catch(() => null)) as Body | null;
-  const paymentId = body?.razorpay_payment_id;
-  const signature = body?.razorpay_signature;
-  if (!body || !paymentId || !signature) {
+  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
     return NextResponse.json({ error: 'Missing payment details.' }, { status: 400 });
   }
+  const body = parsed.data;
+  const paymentId = body.razorpay_payment_id;
+  const signature = body.razorpay_signature;
 
   const admin = billingAdminClient();
 

@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { emailLinks, sendEmail, siteUrl } from '@/lib/services/email.service';
 import { renderEmail } from '@/lib/email/templates';
 import { singleLine } from '@/lib/security/sanitize';
+import { logSecurityEvent } from '@/lib/security/audit';
 import { FREE_FOUNDER_LIMITS, PLANS, formatInr, isPlanCode, type PlanCode } from './plans';
 
 /**
@@ -119,8 +120,37 @@ async function sendReceipt(admin: SupabaseClient, profileId: string, planCode: P
  * Marks a one-time payment as paid and applies what it bought.
  * Idempotent: calling it again for a paid order does nothing.
  */
-export async function markOrderPaid(orderId: string, paymentId: string): Promise<{ ok: boolean; alreadyPaid?: boolean }> {
+export async function markOrderPaid(
+  orderId: string,
+  paymentId: string,
+  expected?: { amountPaise?: number | null; currency?: string | null },
+): Promise<{ ok: boolean; alreadyPaid?: boolean; mismatch?: boolean }> {
   const admin = billingAdminClient();
+
+  // When the caller knows what was actually paid (the webhook does), it must
+  // match the order we created: same amount, in rupees. Anything else is
+  // logged and never grants access.
+  if (expected) {
+    const { data: order, error: readError } = await admin
+      .from('payments')
+      .select('amount_paise')
+      .eq('razorpay_order_id', orderId)
+      .maybeSingle();
+    if (readError) throw new Error(`Could not read payment: ${readError.message}`);
+    if (!order) return { ok: false };
+    const amountOk = expected.amountPaise == null || Number(expected.amountPaise) === Number(order.amount_paise);
+    const currencyOk = expected.currency == null || expected.currency.toUpperCase() === 'INR';
+    if (!amountOk || !currencyOk) {
+      logSecurityEvent('payment_mismatch', {
+        order_id: orderId,
+        payment_id: paymentId,
+        expected_paise: order.amount_paise as number,
+        paid_paise: expected.amountPaise ?? null,
+        currency: expected.currency ?? null,
+      });
+      return { ok: false, mismatch: true };
+    }
+  }
   const { data: updated, error } = await admin
     .from('payments')
     .update({ status: 'paid', razorpay_payment_id: paymentId, paid_at: new Date().toISOString() })

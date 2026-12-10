@@ -102,6 +102,11 @@ export function checkEnv(env: Record<string, string | undefined> = process.env):
       'UPSTASH_REDIS_REST_URL/TOKEN not set: rate limits fall back to per-instance memory and are not shared across serverless instances.',
     );
   }
+  if (env.VERCEL_ENV === 'preview' && env.SUPABASE_SERVICE_ROLE_KEY) {
+    report.warnings.push(
+      'Preview deployment has SUPABASE_SERVICE_ROLE_KEY: previews should use a separate Supabase project or no service-role key, so a preview can never touch production data.',
+    );
+  }
   if (!env.RESEND_API_KEY) {
     report.warnings.push('RESEND_API_KEY not set: transactional emails are disabled.');
   }

@@ -49,6 +49,11 @@ const contentSecurityPolicy = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
+// Preview deployments are a second entry point to the app: keep them out of
+// search results whatever page is opened. (Access itself is limited by Vercel
+// Deployment Protection; see docs/security/RUNBOOK.md.)
+const isPreview = process.env.VERCEL_ENV === "preview";
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
@@ -62,6 +67,7 @@ const securityHeaders = [
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
+  ...(isPreview ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
 ];
 
 const nextConfig: NextConfig = {

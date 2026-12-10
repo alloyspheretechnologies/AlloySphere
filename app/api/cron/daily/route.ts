@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
-import { jsonError, timingSafeEqual } from '@/lib/security/http';
+import { getClientIp, jsonError, timingSafeEqual } from '@/lib/security/http';
+import { logSecurityEvent } from '@/lib/security/audit';
 
 /**
  * Daily job, called by Vercel Cron (vercel.json) with
@@ -24,6 +25,7 @@ function isAuthorized(req: Request): boolean {
 export async function GET(req: Request) {
   if (!isAuthorized(req)) {
     if (!process.env.CRON_SECRET) console.error('[cron] CRON_SECRET is not configured; rejecting call.');
+    else logSecurityEvent('cron_bad_secret', { source: 'cron', ip: getClientIp(req) });
     return jsonError(401, 'Unauthorized');
   }
 

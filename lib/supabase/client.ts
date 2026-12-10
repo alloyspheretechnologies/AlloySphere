@@ -1,4 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
+import { supabaseCookieOptions } from './cookie-options';
 
 export function createClient() {
   // Trim env vars to prevent trailing whitespace/newlines from corrupting WebSocket URLs
@@ -9,6 +10,7 @@ export function createClient() {
     supabaseUrl,
     supabaseAnonKey,
     {
+      cookieOptions: supabaseCookieOptions(),
       realtime: {
         params: {
           eventsPerSecond: 2,
