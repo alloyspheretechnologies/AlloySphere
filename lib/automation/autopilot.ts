@@ -105,7 +105,7 @@ export async function runAutopilot(db: SupabaseClient, profileId: string): Promi
       ? Number(check(await db.rpc('autopilot_sent_this_week', { p_profile_id: profileId })) ?? 0)
       : await (async () => {
           const res = await db.from('ai_actions').select('id', { count: 'exact', head: true })
-            .eq('profile_id', profileId).eq('kind', 'job_application').gt('created_at', weekAgo);
+            .eq('profile_id', profileId).eq('kind', 'job_application').eq('source', 'autopilot').gt('created_at', weekAgo);
           if (res.error) throw new Error(res.error.message);
           return res.count ?? 0;
         })();

@@ -6,7 +6,7 @@ import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-lim
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 
 /**
- * AlloySphere's MCP endpoint, for the AI apps a founder connects (Claude,
+ * AlloySphere's MCP endpoint, for the AI apps a founder, talent or investor connects (Claude,
  * ChatGPT, Codex, Grok and others). Works with both current (2026-07-28) and 2025-era clients. Every
  * call needs a token from /api/oauth/token; without one the 401 tells the app
  * where to send the person to sign in.

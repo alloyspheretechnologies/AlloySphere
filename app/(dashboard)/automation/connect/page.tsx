@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ConsentForm } from "@/components/automation/consent-form";
 import { uuidLike } from "@/lib/automation/types";
-import { getAuthRequest, isLoopback } from "@/lib/mcp/oauth";
+import { getAuthRequest, isConnectorRole, isLoopback } from "@/lib/mcp/oauth";
 import { getProfileContext } from "@/lib/security/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-/** "Allow Claude to connect?" An AI app sends the founder here (see /api/oauth/authorize). */
+/** "Allow Claude to connect?" An AI app sends the person here (see /api/oauth/authorize). */
 export default async function ConnectPage({ searchParams }: { searchParams: Promise<{ request?: string | string[] }> }) {
   const { request: id } = await searchParams;
   const ctx = await getProfileContext();
@@ -21,16 +21,17 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
       </Notice>
     );
   }
-  if (ctx.profile.role !== "founder") {
+  if (!isConnectorRole(ctx.profile.role) || !ctx.profile.onboarding_complete) {
     return (
-      <Notice title="The connector is for founders">
-        AI apps can connect to founder accounts for now. Everything on AlloySphere still works by hand.
+      <Notice title="Finish setting up your account first">
+        Choose whether you are a founder, talent or investor and complete your profile. Then connect again from your AI app.
       </Notice>
     );
   }
   return (
     <ConsentForm
       requestId={request.id}
+      role={ctx.profile.role}
       appName={request.client?.name ?? "An AI app"}
       host={new URL(request.redirect_uri).host}
       onThisComputer={isLoopback(request.redirect_uri)}
@@ -44,7 +45,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
       <h1 className="text-xl font-bold text-white">{title}</h1>
       <p className="text-sm text-on-surface-variant mt-3">{children}</p>
       <Link href="/automation" className="inline-block mt-6 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90">
-        Open AI Automation
+        Open Connect your AI
       </Link>
     </div>
   );

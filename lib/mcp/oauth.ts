@@ -5,13 +5,14 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { SITE_URL } from '@/lib/seo/config';
 
 /**
- * Sign-in for the Claude / Codex connector: a small OAuth 2.1 authorization
+ * Sign-in for the AI connector: a small OAuth 2.1 authorization
  * server (public clients, PKCE S256, rotating refresh tokens, dynamic client
  * registration), as the MCP authorization spec and Claude's connector docs ask.
  *
  * Tokens are random strings that only /api/mcp accepts. They are not Supabase
  * sessions: a connected AI can never call the database directly, and the MCP
- * tools it can reach only read, or save drafts for the person to approve.
+ * tools it can reach only read, save drafts for the person to approve, or save
+ * an investor's private report.
  * All tables here are service-role only and store SHA-256 hashes.
  */
 
@@ -230,7 +231,13 @@ export async function refreshTokens(db: SupabaseClient, input: { refreshToken: s
   return null;
 }
 
+/** Accounts that can connect an AI app. The role decides which tools it gets. */
+export const CONNECTOR_ROLES = ['founder', 'talent', 'investor'] as const;
+export type ConnectorRole = (typeof CONNECTOR_ROLES)[number];
+export const isConnectorRole = (role: unknown): role is ConnectorRole => (CONNECTOR_ROLES as readonly unknown[]).includes(role);
+
 export interface McpConnection {
+  role: ConnectorRole;
   id: string;
   profileId: string;
   clientId: string;
@@ -242,18 +249,19 @@ export async function verifyAccessToken(db: SupabaseClient, bearer: string): Pro
   if (!/^asa_[A-Za-z0-9_-]{43}$/.test(bearer)) return null;
   const { data, error } = await db
     .from('mcp_connections')
-    .select('id, profile_id, client_id, last_used_at, client:mcp_clients(name)')
+    .select('id, profile_id, client_id, last_used_at, client:mcp_clients(name), profile:profiles(role)')
     .eq('access_hash', sha256(bearer))
     .gt('access_expires_at', new Date().toISOString())
     .maybeSingle();
   if (error) throw error;
-  if (!data) return null;
+  const role = (data?.profile as unknown as { role: string } | null)?.role;
+  if (!data || !isConnectorRole(role)) return null;
   // Good enough for "last used today" in the UI without a write per call.
   if (!data.last_used_at || Date.now() - new Date(data.last_used_at).getTime() > 5 * 60_000) {
     await db.from('mcp_connections').update({ last_used_at: new Date().toISOString() }).eq('id', data.id);
   }
   const client = data.client as unknown as { name: string } | null;
-  return { id: data.id, profileId: data.profile_id, clientId: data.client_id, clientName: client?.name ?? 'AI app' };
+  return { role, id: data.id, profileId: data.profile_id, clientId: data.client_id, clientName: client?.name ?? 'AI app' };
 }
 
 /** Removes expired sign-in requests, and apps that registered but never connected. */

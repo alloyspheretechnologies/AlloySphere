@@ -203,7 +203,7 @@ const RULES: Record<string, TypeRule> = {
     defaultPath: '/applications',
     eventKey: ['application_id'],
     throttle: 'none',
-    extra: 'You turned on auto-apply. Change the rules or switch it off any time under AI Automation.',
+    extra: 'You turned on auto-apply. Change the rules or switch it off any time under Connect your AI.',
   },
   ai_drafts_ready: {
     category: 'applications',

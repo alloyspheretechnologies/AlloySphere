@@ -1,7 +1,7 @@
 /**
  * AI automation: the drafts an AI can prepare, and the rules for each.
  *
- * Shared by the Claude / Codex connector (which creates drafts), the approval
+ * Shared by the AI connector (which creates drafts), the approval
  * page (which edits them) and the approval API (which validates the edit).
  * Pure module: safe in the browser and in tests.
  */
@@ -152,7 +152,6 @@ export function firstIssue(error: z.ZodError): string {
 }
 
 export interface AiSettings {
-  auto_report: boolean;
   apply_mode: 'off' | 'draft' | 'auto';
   apply_min_score: number;
   apply_weekly_limit: number;
@@ -162,7 +161,6 @@ export interface AiSettings {
 }
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
-  auto_report: false,
   apply_mode: 'off',
   apply_min_score: 75,
   apply_weekly_limit: 5,

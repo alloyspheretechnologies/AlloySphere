@@ -113,7 +113,7 @@ export function ApprovalInbox({ profileId, role }: { profileId: string; role: st
         <p className="text-sm text-on-surface-variant mt-2">
           {role === "founder"
             ? "Nothing yet. Connect your AI below and ask it for a draft; it will appear here."
-            : "Nothing yet. Turn on auto-apply below and drafts will appear here."}
+            : "Nothing yet. Connect your AI or turn on auto-apply below, and drafts will appear here."}
         </p>
       )}
 

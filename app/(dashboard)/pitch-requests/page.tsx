@@ -56,9 +56,8 @@ export default function PitchRequestsPage() {
   const [filter, setFilter] = useState("all");
   const [role, setRole] = useState<string | null>(null);
 
-  // Investors: AI reports, and which new pitches get one without asking.
+  // Investors: reports their own AI saved.
   const [reports, setReports] = useState<Record<string, PitchReport>>({});
-  const [autoReportIds, setAutoReportIds] = useState<Set<string>>(new Set());
 
   // Modal state
   const [showModal, setShowModal] = useState(false);
@@ -76,18 +75,7 @@ export default function PitchRequestsPage() {
       const { data: reqs, error } = await pitchRequestService.getAllForProfile(profile.id, profile.role);
       if (error) console.error("Error fetching pitch requests:", error);
       if (profile.role === "investor") {
-        const [written, settings] = await Promise.all([
-          automationService.getReports((reqs || []).map((r: any) => r.id)),
-          automationService.getSettings(profile.id),
-        ]);
-        setReports(written);
-        if (settings.data.auto_report) {
-          // A few at a time, so opening this page never starts dozens of AI calls.
-          const fresh = (reqs || [])
-            .filter((r: any) => directionOf(r, profile.role) === "incoming" && r.status === "pending" && !written[r.id])
-            .slice(0, 3);
-          setAutoReportIds(new Set(fresh.map((r: any) => r.id)));
-        }
+        setReports(await automationService.getReports((reqs || []).map((r: any) => r.id)));
       }
       setRequests(reqs || []);
       // With nothing incoming, open the requests the user sent.
@@ -361,7 +349,7 @@ export default function PitchRequestsPage() {
                 )}
 
                 {isInvestor && req.status !== "declined" && (isIntro || req.status === "accepted") && (
-                  <PitchReportPanel pitchRequestId={req.id} startupSlug={startup.slug} initial={reports[req.id]} auto={autoReportIds.has(req.id)} />
+                  <PitchReportPanel startupSlug={startup.slug} report={reports[req.id]} />
                 )}
               </div>
             );
@@ -441,7 +429,7 @@ export default function PitchRequestsPage() {
                 className="mt-1"
               />
               <span>
-                Also share my data room with this investor for 30 days. They will see your investor documents; internal files stay private. You can revoke access any time in{" "}
+                Also share my data room with this investor for 30 days. They will see your investor documents, and may read them with an AI app they connected; internal files stay private. You can revoke access any time in{" "}
                 <Link href="/workspace/data-room" className="text-white underline">Data Room</Link>.
               </span>
             </label>

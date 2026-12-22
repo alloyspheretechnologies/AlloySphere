@@ -7,12 +7,11 @@ import { profileService } from "@/lib/services/profile.service";
 import { ApprovalInbox } from "./approval-inbox";
 import { AutoApplySettings } from "./auto-apply-settings";
 import { ConnectCard } from "./connect-card";
-import { InvestorReportSettings } from "./investor-report-settings";
 
 const INTRO: Record<string, string> = {
   founder: "Bring the AI you already use. It drafts your updates, roles, applicant replies and investor pitches. Nothing goes out until you approve it here.",
-  talent: "Let AI find roles that match your skills and write the application. You set the rules, and you can switch it off any time.",
-  investor: "Get an AI report on each pitch: what the founder states, what is checked, what is missing, and how it fits your thesis.",
+  talent: "Bring the AI you already use to find roles and draft applications, or let auto-apply do it by your rules. You can stop either one any time.",
+  investor: "Bring the AI you already use. It reads your pitches and shared decks and saves private reports: what is stated, what is checked and what is missing.",
 };
 
 const BY_HAND: Record<string, { href: string; label: string }[]> = {
@@ -57,16 +56,15 @@ export function AutomationHub() {
   return (
     <div className="w-full max-w-[1000px] mx-auto space-y-6 pb-12">
       <AppHeader
-        title={role === "founder" ? "Connect your AI" : "AI Automation"}
+        title="Connect your AI"
         lead={INTRO[role] ?? INTRO.talent}
         art="connect"
         className=""
       />
 
       {role !== "investor" && <ApprovalInbox key={version} profileId={profile.id} role={role} />}
-      {role === "founder" && <ConnectCard />}
+      <ConnectCard role={role} />
       {role === "talent" && <AutoApplySettings profileId={profile.id} onDrafts={refresh} />}
-      {role === "investor" && <InvestorReportSettings profileId={profile.id} />}
 
       <section className="glass-panel rounded-2xl border border-white/10 p-5 sm:p-6">
         <h2 className="text-base font-bold text-white">Prefer to do it yourself?</h2>

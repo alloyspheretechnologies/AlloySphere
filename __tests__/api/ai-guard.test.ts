@@ -12,7 +12,7 @@ import { __resetMemoryRateLimits } from '@/lib/security/rate-limit';
 const signedIn = { user: { id: 'user-1' }, profile: { id: 'p1', role: 'talent', onboarding_complete: true }, supabase: {} };
 const call = async (origin = 'https://alloysphere.online') => {
   const result = await guardAiRequest(
-    new Request('https://alloysphere.online/api/automation/pitch-report', {
+    new Request('https://alloysphere.online/api/automation/autopilot', {
       method: 'POST',
       headers: { origin, host: 'alloysphere.online', 'x-forwarded-for': '203.0.113.7' },
     }),

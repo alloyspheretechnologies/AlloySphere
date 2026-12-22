@@ -468,7 +468,7 @@ export default function DataRoomPage() {
       <Modal open={!!approving} onClose={() => setApproving(null)} title={`Share your data room with ${approving?.investor?.name || "this investor"}`}>
         <div className="space-y-4">
           <p className="text-sm text-on-surface-variant">
-            They will be able to open your {investorDocs.length} investor document{investorDocs.length === 1 ? "" : "s"}. Internal documents stay private. You will see each time they open a file.
+            They will be able to open your {investorDocs.length} investor document{investorDocs.length === 1 ? "" : "s"}. Internal documents stay private. You will see each time they open a file, including when they read it with an AI app they connected.
           </p>
           <div className="space-y-2">
             <label htmlFor="dr-expiry" className="text-sm text-on-surface-variant font-medium">Access lasts</label>

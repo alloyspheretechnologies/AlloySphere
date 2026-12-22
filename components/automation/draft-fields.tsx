@@ -116,7 +116,7 @@ export function DraftFields({ id, kind, payload, onChange }: Props) {
             </ul>
           )}
           {area("message", `Note to ${str(payload.investor_name) || "the investor"}`, 1000)}
-          {check("share_data_room", "Share my pitch deck and investor documents with them for 30 days")}
+          {check("share_data_room", "Share my pitch deck and investor documents with them for 30 days. They may read these with an AI app they connected")}
         </div>
       );
     case "job_application":

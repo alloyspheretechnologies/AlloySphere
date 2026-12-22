@@ -118,9 +118,9 @@ const SECTIONS: LegalSection[] = [
           <li>impersonate any person or organisation, or misrepresent an affiliation;</li>
           <li>solicit money or investment through misleading claims, or run any scheme prohibited by law;</li>
           <li>send spam or unsolicited bulk messages;</li>
-          <li>scrape, crawl or harvest data from the Platform except through public pages as permitted by our robots.txt;</li>
+          <li>scrape, crawl or harvest data from the Platform, by hand or with an AI app, except through public pages as permitted by our robots.txt;</li>
           <li>upload malware, probe or breach our security, or interfere with the Platform&apos;s operation;</li>
-          <li>misuse the AI features to generate unlawful or harmful content; or</li>
+          <li>misuse AI features or a connected AI app to create unlawful, harmful or misleading content, or to get around our limits; or</li>
           <li>do anything that violates the Information Technology Act, 2000, its rules, or any other applicable law.</li>
         </ul>
         <p>
@@ -131,14 +131,47 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
-    id: "ai",
-    title: "AI-assisted features",
+    id: "connected-ai",
+    title: "Connected AI apps",
     body: (
-      <p>
-        Some features use third-party AI models to generate suggestions or text. AI output can
-        be inaccurate or incomplete. Review it before relying on it, and do not submit
-        information to AI features that you are not permitted to share.
-      </p>
+      <>
+        <p>
+          Founders, talent and investors can connect an AI app of their own, such as Claude,
+          ChatGPT, Codex or Grok (a &ldquo;Connected AI&rdquo;). Connecting is optional, and the
+          Platform works without it. If you connect one:
+        </p>
+        <ul>
+          <li><strong>You are in charge of it.</strong> You allow it to read, for you, the information listed on the page where you choose Allow. You are responsible for what you ask it to do and for keeping your account with its provider secure.</li>
+          <li><strong>It is not ours.</strong> Your Connected AI is supplied by a third party under that party&apos;s own terms, prices and privacy policy. We do not control it, endorse it or promise that it will keep working with the Platform. The names of these products belong to their owners.</li>
+          <li><strong>Drafts need your approval.</strong> A Connected AI can save drafts of startup updates, roles, replies to applicants, investor pitches and job applications. It cannot publish or send them. When you approve a draft, it becomes Your Content and your action, as if you had written it yourself, so check it first.</li>
+          <li><strong>Be truthful.</strong> Do not approve or publish AI-written claims about traction, revenue, customers, experience or qualifications that are not true.</li>
+          <li><strong>Respect other people&apos;s information.</strong> Use what your Connected AI reads about others only for the purpose it was shared for: hiring for the role applied to, applying for a role, or considering a pitch. Do not use it to build a database, to contact people in bulk or to train an AI model. Choose settings with your AI provider that do not allow it to train on that information.</li>
+          <li><strong>Limits.</strong> We may limit how much a Connected AI can read or draft, and may disconnect one that harms users or the Platform or breaches these Terms.</li>
+        </ul>
+        <p>
+          You can disconnect an app at any time on the Connect your AI page. It then loses access to
+          the Platform, but we cannot delete what its provider has already received.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "ai-by-role",
+    title: "AI for founders, talent and investors",
+    body: (
+      <>
+        <ul>
+          <li><strong>Founders.</strong> You make every hiring decision. Read an application yourself before you accept or decline it, do not rely on an AI suggestion or a skill match alone, and do not discriminate unlawfully. When you share a document with an investor, you agree that the investor may read it with their Connected AI. You can see each time a document is opened, and you can revoke access.</li>
+          <li><strong>Talent.</strong> Auto-apply is off until you turn it on. If you choose &ldquo;Apply for me&rdquo;, you authorise us to write and send applications in your name, within the match score, role types and weekly limit you set, without asking you each time. You can switch it off at any time and withdraw an application. We do not promise interviews, offers or a particular number of applications. The founder is told when auto-apply sent an application or AI drafted it.</li>
+          <li><strong>Investors.</strong> Pitch decks and data-room documents are confidential to you. You may read them with your Connected AI only to consider that startup, and only where its provider keeps them confidential and does not train on them. Reports are private to you. They repeat what the founder states and may be wrong or incomplete. They are not investment advice, a recommendation or due diligence.</li>
+        </ul>
+        <p>
+          AI output can be inaccurate, incomplete or out of date, and match scores and fit checks are
+          simple comparisons of the details people entered. To the extent permitted by law, we are
+          not responsible for what a Connected AI or its provider does, or for decisions made using
+          AI output. Do not give AI features information that you are not permitted to share.
+        </p>
+      </>
     ),
   },
   {

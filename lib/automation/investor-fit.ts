@@ -1,7 +1,7 @@
 /**
  * How well a startup fits an investor's stated preferences. Plain rules, no
  * AI, so the same inputs always give the same answer and each line can be
- * explained. Used by the connector's investor search and by pitch reports.
+ * explained. Used by the connector's investor search and by investors' pitch reports.
  */
 import { APPROX_INR_PER_USD, approxInr, type FundraisingCurrency } from '@/lib/fundraising';
 

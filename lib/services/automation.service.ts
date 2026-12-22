@@ -3,7 +3,7 @@ import { DEFAULT_AI_SETTINGS, type AiAction, type AiSettings } from '@/lib/autom
 import type { PitchReport } from '@/lib/automation/pitch-report-types';
 
 const SETTINGS_FIELDS =
-  'auto_report, apply_mode, apply_min_score, apply_weekly_limit, apply_commitments, apply_include_unpaid, apply_note';
+  'apply_mode, apply_min_score, apply_weekly_limit, apply_commitments, apply_include_unpaid, apply_note';
 
 export interface AiConnection {
   id: string;
@@ -82,8 +82,5 @@ export const automationService = {
     const { data } = await supabase.from('pitch_reports').select('pitch_request_id, report').in('pitch_request_id', ids.slice(0, 200));
     for (const row of data ?? []) map[row.pitch_request_id as string] = row.report as PitchReport;
     return map;
-  },
-  writeReport(pitchRequestId: string) {
-    return call<{ report: PitchReport }>('/api/automation/pitch-report', { body: { pitch_request_id: pitchRequestId } });
   },
 };

@@ -21,7 +21,7 @@ const WORKSPACE: NavItem = { icon: "grid_view", label: "Workspace", href: "/work
 const COMMUNITY: NavItem = { icon: "dynamic_feed", label: "Community", href: "/feed" };
 const INVESTORS: NavItem = { icon: "account_balance_wallet", label: "Investors", href: "/investments" };
 const COHORT: NavItem = { icon: "school", label: "Investor-Ready Cohort", href: "/cohort" };
-const AUTOMATION: NavItem = { icon: "bolt", label: "AI Automation", href: "/automation" };
+const AUTOMATION: NavItem = { icon: "hub", label: "Connect your AI", href: "/automation" };
 
 export function getNavSections(role: string | null | undefined): NavSection[] {
   if (role === "founder") {
@@ -34,7 +34,7 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
           WORKSPACE,
           { icon: "work", label: "Hiring", href: "/workspace/recruitment" },
           MESSAGES,
-          { ...AUTOMATION, icon: "hub", label: "Connect your AI" },
+          AUTOMATION,
         ],
       },
       {

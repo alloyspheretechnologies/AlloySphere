@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { NOINDEX_ROBOTS } from "@/lib/seo/config";
 
 export const metadata: Metadata = {
-  title: "AI Automation",
+  title: "Connect your AI",
   robots: NOINDEX_ROBOTS,
 };
 

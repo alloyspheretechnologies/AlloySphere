@@ -27,7 +27,7 @@ const SECTIONS: LegalSection[] = [
           <li><strong>Startup and opportunity data</strong> such as startup profiles, milestones, roadmaps, tasks, job postings and equity or compensation details you choose to publish.</li>
           <li><strong>Communications and activity</strong> such as messages, posts, comments, likes, follows, applications and pitch requests.</li>
           <li><strong>Documents</strong> you upload, such as resumes, pitch decks and data-room files.</li>
-          <li><strong>Drafts and rules</strong> from AI features you use, such as drafts your connected AI saves and your auto-apply settings.</li>
+          <li><strong>Drafts and rules</strong> from AI features you use, such as drafts and private pitch reports your connected AI saves, your auto-apply settings, and which AI apps you connected and when they were last used.</li>
           <li><strong>Support requests</strong> and other messages you send us.</li>
         </ul>
         <p><strong>Information collected automatically</strong></p>
@@ -47,7 +47,7 @@ const SECTIONS: LegalSection[] = [
         <li>To create and secure your account and authenticate you.</li>
         <li>To provide the Platform: show profiles, match startups with talent and investors, run workspaces, deliver messages and notifications.</li>
         <li>To publish content you mark as public, including to search engines.</li>
-        <li>To provide AI-assisted features you choose to use.</li>
+        <li>To provide the AI features you choose to use: answering an AI app you connected, and writing auto-apply notes.</li>
         <li>To send service emails, such as notifications and important account notices.</li>
         <li>To monitor performance, fix bugs, prevent fraud and abuse, and keep the Platform secure.</li>
         <li>To comply with legal obligations and respond to lawful requests.</li>
@@ -92,12 +92,43 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>We do not sell your personal data. We share it only with:</p>
         <ul>
-          <li><strong>Service providers</strong> that process data for us under contract: cloud hosting (Vercel), database, authentication and file storage (Supabase), sign-in (Google), transactional email (Resend), error monitoring (Sentry), product analytics (PostHog), and AI model providers (Google Gemini, or others such as OpenAI and Anthropic through the Vercel AI Gateway) when you use AI features.</li>
-          <li><strong>AI apps you connect</strong>, such as Claude, ChatGPT, Codex or Grok. They receive the startup, applicant and investor details you ask them to read, under their own terms. You can disconnect them at any time.</li>
+          <li><strong>Service providers</strong> that process data for us under contract: cloud hosting (Vercel), database, authentication and file storage (Supabase), sign-in (Google), transactional email (Resend), error monitoring (Sentry), product analytics (PostHog), and an AI model provider (Google Gemini, or another through the Vercel AI Gateway) when you turn on auto-apply.</li>
+          <li><strong>AI apps you connect</strong>, such as Claude, ChatGPT, Codex or Grok. They receive only what you ask them to read, under their own terms. You can disconnect them at any time. See &ldquo;AI apps and your data&rdquo; below.</li>
           <li><strong>Other users</strong>, as described above, according to your choices.</li>
           <li><strong>Authorities</strong>, when required by law or to protect rights, safety and security.</li>
           <li><strong>A successor</strong> in a merger, acquisition or sale of assets, subject to this Policy.</li>
         </ul>
+      </>
+    ),
+  },
+  {
+    id: "ai",
+    title: "AI apps and your data",
+    body: (
+      <>
+        <p>
+          Any founder, talent or investor can connect their own AI app. An app can read only what
+          the person who connected it may already see:
+        </p>
+        <ul>
+          <li><strong>A founder&apos;s app:</strong> their startup, roles and updates, investor profiles, and the people who applied to their roles, including each applicant&apos;s name, profile, skills and note.</li>
+          <li><strong>A talent member&apos;s app:</strong> their own profile and applications, and open roles.</li>
+          <li><strong>An investor&apos;s app:</strong> their own preferences and pitches, public startups and fundraising details, and the text of PDF documents a founder shared with them. The founder sees each time a document is opened.</li>
+        </ul>
+        <p>
+          This means that if you apply for a role, pitch an investor or share a document, the person
+          who receives it may read it with their AI app. Our <Link href="/terms#connected-ai">Terms</Link>{" "}
+          limit what they may use it for. The app&apos;s provider handles what it receives under its
+          own privacy policy, may keep it outside India, and we cannot delete it from there.
+          Connected apps never receive your password, messages or payment details.
+        </p>
+        <p>
+          <strong>Auto-apply</strong> is off unless you turn it on. When it is on, we send your name,
+          headline, bio, location, skills, the note you wrote for it and the role&apos;s description to our AI model
+          provider to write each application. On some plans, Google may use what Gemini receives to
+          improve its products, and people may review it. Do not put anything confidential in your
+          auto-apply note. We do not send pitch decks or data-room documents to our own AI provider.
+        </p>
       </>
     ),
   },

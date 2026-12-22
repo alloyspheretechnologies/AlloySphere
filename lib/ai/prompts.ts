@@ -4,8 +4,8 @@ import type { ProfileContext } from '@/lib/security/auth';
 import { HttpError } from '@/lib/security/http';
 
 /**
- * Prompt building for the two AI jobs AlloySphere runs itself: pitch reports
- * and auto-apply. Everything else is done by the AI a founder connects
+ * Prompt building for the one AI job AlloySphere runs itself: talent
+ * auto-apply. Everything else is done by the AI a person connects
  * (lib/mcp). Context is read with the caller's Supabase client, so row-level
  * security decides what the model may see.
  */

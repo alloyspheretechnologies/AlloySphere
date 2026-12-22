@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { toast } from "@/components/shared/toast";
 import { automationService, type AiConnection } from "@/lib/services/automation.service";
 
@@ -33,16 +34,34 @@ const APPS = [
   { id: "other", label: "Another AI" },
 ] as const;
 
-const EXAMPLES = [
-  "Draft an AlloySphere update about the pilot we signed this week.",
-  "Review my applicants for the frontend role and draft replies.",
-  "Find three investors who fit us and draft a pitch to each.",
-];
+const EXAMPLES: Record<string, string[]> = {
+  founder: [
+    "Draft an AlloySphere update about the pilot we signed this week.",
+    "Review my applicants for the frontend role and draft replies.",
+    "Find three investors who fit us and draft a pitch to each.",
+  ],
+  talent: [
+    "Find AlloySphere roles that match my skills.",
+    "Read the top three and tell me what I am missing for each.",
+    "Draft an application for the one that fits me best.",
+  ],
+  investor: [
+    "Write a report for every new pitch on AlloySphere.",
+    "Read this startup's deck and list what is missing.",
+    "Find startups that fit my thesis and are raising now.",
+  ],
+};
+
+const LEAD: Record<string, string> = {
+  founder: "Pick the AI you already use. It works with your own account there, and takes about a minute.",
+  talent: "Pick the AI you already use. It finds roles and drafts applications for you to approve.",
+  investor: "Pick the AI you already use. It reads your pitches and the decks shared with you, and saves reports only you can see.",
+};
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-/** How a founder connects the AI they use, and the apps already connected. */
-export function ConnectCard() {
+/** How a person connects the AI they use, and the apps already connected. */
+export function ConnectCard({ role }: { role: string }) {
   const [app, setApp] = useState<(typeof APPS)[number]["id"]>("claude");
   const [url, setUrl] = useState<string | null>(null);
   const [connections, setConnections] = useState<AiConnection[]>([]);
@@ -69,7 +88,7 @@ export function ConnectCard() {
     <section className="glass-panel rounded-2xl border border-white/10 p-5 sm:p-6 space-y-5">
       <div>
         <h2 className="text-lg font-bold text-white">Connect your AI</h2>
-        <p className="text-sm text-on-surface-variant mt-1">Pick the AI you already use. It works with your own account there, and takes about a minute.</p>
+        <p className="text-sm text-on-surface-variant mt-1">{LEAD[role] ?? LEAD.talent}</p>
       </div>
 
       {error ? (
@@ -165,12 +184,16 @@ export function ConnectCard() {
             <li>
               Then ask, for example:
               <ul className="mt-1 space-y-1">
-                {EXAMPLES.map((e) => (
+                {(EXAMPLES[role] ?? EXAMPLES.talent).map((e) => (
                   <li key={e} className="text-white">&ldquo;{e}&rdquo;</li>
                 ))}
               </ul>
             </li>
           </ol>
+          <p className="text-xs text-on-surface-variant">
+            Your AI app gets what you ask it to read, under its maker&apos;s terms. Check its privacy settings first, especially for other people&apos;s
+            applications or pitch decks. See the <Link href="/terms#connected-ai" className="underline hover:text-white">terms for connected AI apps</Link>.
+          </p>
         </>
       )}
 

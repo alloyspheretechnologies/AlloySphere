@@ -1,47 +1,21 @@
 import 'server-only';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { z } from 'zod';
-import { firstIssue, jobPostSchema, type ActionKind } from '@/lib/automation/types';
+import { firstIssue, jobPostSchema } from '@/lib/automation/types';
 import { investorFit } from '@/lib/automation/investor-fit';
 import { formatMoney, investorReadiness, labelFor, ROUND_TYPES, type StartupFundraising } from '@/lib/fundraising';
 import { MAX_INTRO_REQUESTS_PER_30_DAYS, MAX_PENDING_INTRO_REQUESTS } from '@/lib/automation/limits';
 import { compensationSummary } from '@/lib/talent/compensation';
 import { scoreRole } from '@/lib/talent/matching';
 import { tidyRoleTitle } from '@/lib/talent/role-validation';
-import type { McpConnection } from './oauth';
+import { clip, saveDraft, ToolError, unwrap, type Row, type ToolContext } from './shared';
 import type * as schemas from '@/lib/automation/types';
 
 /**
- * The connector's tools. They run with the service role, so every query here
+ * The founder's tools. They run with the service role, so every query here
  * must be limited to the founder's own startup, or to fields every signed-in
  * member can already see. The only table they write to is ai_actions.
  */
-
-export interface ToolContext {
-  db: SupabaseClient;
-  conn: McpConnection;
-  origin: string;
-}
-
-/** A problem the AI (or founder) can fix. The message is shown as is. */
-export class ToolError extends Error {}
-
-export const MAX_PENDING_DRAFTS = 20;
-export const MAX_DRAFTS_PER_DAY = 60;
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Row = Record<string, any>;
-
-function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T | null {
-  if (res.error) throw new Error(res.error.message);
-  return res.data;
-}
-
-const clip = (v: unknown, max: number) => {
-  const s = String(v ?? '').trim();
-  return s.length > max ? `${s.slice(0, max)}…` : s;
-};
 
 /** The founder behind this connection and the startup they own. */
 export async function loadFounder({ db, conn, origin }: ToolContext) {
@@ -49,7 +23,7 @@ export async function loadFounder({ db, conn, origin }: ToolContext) {
     await db.from('profiles').select('id, user_id, name, role, onboarding_complete').eq('id', conn.profileId).maybeSingle(),
   );
   if (!profile || profile.role !== 'founder' || !profile.onboarding_complete) {
-    throw new ToolError(`This connector works for founder accounts. Finish setting up your account at ${origin}/home.`);
+    throw new ToolError(`These tools are for founder accounts. Finish setting up your account at ${origin}/home, then connect again.`);
   }
   const startup = unwrap<Row>(
     await db
@@ -63,43 +37,6 @@ export async function loadFounder({ db, conn, origin }: ToolContext) {
   );
   if (!startup) throw new ToolError(`There is no startup on this account yet. Create it at ${origin}/startup/create, then try again.`);
   return { profile, startup };
-}
-
-async function saveDraft(ctx: ToolContext, startupId: string, kind: ActionKind, payload: Row, summary: string) {
-  const { db, conn, origin } = ctx;
-  const [pending, today] = await Promise.all([
-    db.from('ai_actions').select('id', { count: 'exact', head: true }).eq('profile_id', conn.profileId).eq('status', 'pending')
-      .gt('expires_at', new Date().toISOString()),
-    db.from('ai_actions').select('id', { count: 'exact', head: true }).eq('profile_id', conn.profileId)
-      .gt('created_at', new Date(Date.now() - 86_400_000).toISOString()),
-  ]);
-  if (pending.error || today.error) throw new Error((pending.error ?? today.error)!.message);
-  if ((pending.count ?? 0) >= MAX_PENDING_DRAFTS) {
-    throw new ToolError(`${MAX_PENDING_DRAFTS} drafts are already waiting. Ask the founder to go through them at ${origin}/automation first.`);
-  }
-  if ((today.count ?? 0) >= MAX_DRAFTS_PER_DAY) throw new ToolError('The daily limit for AI drafts is reached. Try again tomorrow.');
-
-  const row = unwrap<Row>(
-    await db
-      .from('ai_actions')
-      .insert({
-        profile_id: conn.profileId,
-        startup_id: startupId,
-        kind,
-        payload,
-        summary: clip(summary, 280),
-        source: 'connector',
-        client_name: clip(conn.clientName, 90),
-      })
-      .select('id, expires_at')
-      .single(),
-  )!;
-  return {
-    draft_id: row.id,
-    status: 'waiting for the founder\'s approval, not published or sent',
-    review_link: `${origin}/automation`,
-    expires_at: row.expires_at,
-  };
 }
 
 // ── Reading ─────────────────────────────────────────────────────────────
@@ -252,26 +189,6 @@ export async function findInvestors(ctx: ToolContext, args: { limit: number }) {
   };
 }
 
-export async function listDrafts(ctx: ToolContext) {
-  const rows = unwrap<Row[]>(
-    await ctx.db
-      .from('ai_actions')
-      .select('id, kind, summary, status, created_at, decided_at, expires_at')
-      .eq('profile_id', ctx.conn.profileId)
-      .gt('created_at', new Date(Date.now() - 30 * 86_400_000).toISOString())
-      .order('created_at', { ascending: false })
-      .limit(40),
-  ) ?? [];
-  return {
-    review_link: `${ctx.origin}/automation`,
-    drafts: rows.map(({ id, expires_at, ...r }) => ({
-      draft_id: id,
-      ...r,
-      status: r.status === 'pending' && new Date(expires_at).getTime() <= Date.now() ? 'expired' : r.status,
-    })),
-  };
-}
-
 // ── Drafting ────────────────────────────────────────────────────────────
 
 export async function draftUpdate(ctx: ToolContext, args: z.output<typeof schemas.startupUpdateSchema>) {
@@ -342,20 +259,4 @@ export async function draftInvestorPitch(ctx: ToolContext, args: { investor_id: 
     },
     `Pitch to ${investor.name}`,
   );
-}
-
-export async function withdrawDraft(ctx: ToolContext, args: { draft_id: string }) {
-  const row = unwrap<Row>(
-    await ctx.db
-      .from('ai_actions')
-      .update({ status: 'rejected', decided_at: new Date().toISOString(), result: { withdrawn_by: 'ai' } })
-      .eq('id', args.draft_id)
-      .eq('profile_id', ctx.conn.profileId)
-      .eq('source', 'connector')
-      .eq('status', 'pending')
-      .select('id')
-      .maybeSingle(),
-  );
-  if (!row) throw new ToolError('No draft with that id is waiting for approval.');
-  return { draft_id: row.id, status: 'withdrawn' };
 }

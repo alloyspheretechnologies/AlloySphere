@@ -96,10 +96,17 @@ describe('/api/mcp', () => {
     mockVerify.mockResolvedValue(null);
     const bad = await call('Bearer nope');
     expect(bad.headers.get('www-authenticate')).toContain('invalid_token');
-    mockVerify.mockResolvedValue({ id: 'c', profileId: 'p-1', clientId: 'x', clientName: 'Claude' });
-    const res = await call('Bearer good');
-    const text = await res.text();
-    expect(res.status).toBe(200);
-    for (const t of ['get_startup', 'draft_investor_pitch']) expect(text).toContain(t);
+    mockVerify.mockResolvedValue({ id: 'c', role: 'founder', profileId: 'p-1', clientId: 'x', clientName: 'Claude' });
+    expect((await call('Bearer good')).status).toBe(200);
+  });
+  it('gives each role its own tools', async () => {
+    const names = async (role: string) => {
+      mockVerify.mockResolvedValue({ id: 'c', role, profileId: 'p-1', clientId: 'x', clientName: 'Claude' });
+      const text = await (await call('Bearer good')).text();
+      return [...text.matchAll(/"name":"([a-z_]+)"/g)].map((m) => m[1]).sort();
+    };
+    expect(await names('founder')).toEqual(['draft_applicant_decision', 'draft_investor_pitch', 'draft_role', 'draft_update', 'find_investors', 'get_startup', 'list_applicants', 'list_drafts', 'withdraw_draft']);
+    expect(await names('talent')).toEqual(['draft_application', 'find_roles', 'get_my_profile', 'list_drafts', 'read_role', 'withdraw_draft']);
+    expect(await names('investor')).toEqual(['find_startups', 'get_my_thesis', 'list_pitches', 'read_document', 'read_startup', 'save_pitch_report']);
   });
 });

@@ -2,7 +2,6 @@
 import { createHash } from 'node:crypto';
 import { investorFit } from '@/lib/automation/investor-fit';
 import { pickRoles, usableNote } from '@/lib/automation/autopilot';
-import { deckReadingAllowed } from '@/lib/automation/pitch-report';
 import { firstIssue, jobPostSchema } from '@/lib/automation/types';
 import { isAllowedRedirect, redirectMatches, redirectWith, verifyPkce } from '@/lib/mcp/oauth';
 import { planNotificationEmail } from '@/lib/email/catalog';
@@ -55,17 +54,6 @@ describe('role drafts', () => {
     expect(r.success ? '' : firstIssue(r.error)).toMatch(/pay range/);
     expect(jobPostSchema.safeParse({ ...draft, unpaid: true }).success).toBe(true);
     expect(jobPostSchema.safeParse({ ...draft, salary_min: 9, salary_max: 3 }).success).toBe(false);
-  });
-});
-
-describe('pitch decks', () => {
-  const env = process.env;
-  afterEach(() => { process.env = env; });
-  it('never go to the free Gemini tier', () => {
-    process.env = { ...env, GOOGLE_GENERATIVE_AI_API_KEY: 'k', GEMINI_PAID_TIER: '' };
-    expect(deckReadingAllowed()).toBe(false);
-    process.env = { ...env, GOOGLE_GENERATIVE_AI_API_KEY: 'k', GEMINI_PAID_TIER: 'true' };
-    expect(deckReadingAllowed()).toBe(true);
   });
 });
 

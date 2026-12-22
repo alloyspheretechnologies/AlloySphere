@@ -35,7 +35,7 @@ export const COMPANY = {
 } as const;
 
 /** Date the current Terms of Service and Privacy Policy took effect. */
-export const LEGAL_LAST_UPDATED = "3 December 2026";
+export const LEGAL_LAST_UPDATED = "22 December 2026";
 
 export function formatRegisteredAddress(): string {
   return COMPANY.registeredAddress.filter(Boolean).join(", ");
