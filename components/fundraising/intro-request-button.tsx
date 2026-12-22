@@ -11,7 +11,7 @@ import {
   MAX_INTRO_REQUESTS_PER_30_DAYS,
   MAX_PENDING_INTRO_REQUESTS,
 } from "@/lib/services/pitch-request.service";
-import { friendlyDbError } from "@/lib/services/fundraising.service";
+import { friendlyDbError, fundraisingService } from "@/lib/services/fundraising.service";
 
 interface IntroRequestButtonProps {
   investorProfileId: string;
@@ -29,6 +29,7 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
   const [context, setContext] = useState<{ profileId: string; startup: any } | null>(null);
+  const [shareDataRoom, setShareDataRoom] = useState(false);
   const [existing, setExisting] = useState<{ status: string; initiated_by: string } | null>(null);
 
   const start = async () => {
@@ -74,6 +75,10 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
             : friendlyDbError(error, "Couldn't send the intro request. Please try again.")
         );
         return;
+      }
+      if (shareDataRoom) {
+        const { error: grantError } = await fundraisingService.grantAccess(context.startup.id, investorProfileId, 30);
+        if (grantError) toast.error("Your note was sent, but the data room could not be shared. Try again from Data Room.");
       }
       toast.success(`Intro request sent to ${investorName}.`);
       setExisting({ status: "pending", initiated_by: "founder" });
@@ -145,6 +150,17 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
               />
               <div className="text-[11px] text-on-surface-variant text-right">{message.length}/1000</div>
             </div>
+            <label className="flex items-start gap-3 text-sm text-on-surface-variant cursor-pointer">
+              <input
+                type="checkbox"
+                checked={shareDataRoom}
+                onChange={(e) => setShareDataRoom(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-white"
+              />
+              <span>
+                Share my pitch deck and investor documents with {investorName} for 30 days, so they can read them now.
+              </span>
+            </label>
             <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/5">
               <Link href="/workspace/fundraising" className="text-xs text-on-surface-variant hover:text-white underline">
                 Check your investor profile first

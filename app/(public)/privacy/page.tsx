@@ -92,7 +92,8 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>We do not sell your personal data. We share it only with:</p>
         <ul>
-          <li><strong>Service providers</strong> that process data for us under contract: cloud hosting (Vercel), database, authentication and file storage (Supabase), sign-in (Google), transactional email (Resend), error monitoring (Sentry), product analytics (PostHog), and AI model providers accessed through the Vercel AI Gateway (such as OpenAI and Anthropic) when you use AI features.</li>
+          <li><strong>Service providers</strong> that process data for us under contract: cloud hosting (Vercel), database, authentication and file storage (Supabase), sign-in (Google), transactional email (Resend), error monitoring (Sentry), product analytics (PostHog), and AI model providers (Google Gemini, or others such as OpenAI and Anthropic through the Vercel AI Gateway) when you use AI features.</li>
+          <li><strong>AI apps you connect</strong>, such as Claude or Codex. They receive the startup, applicant and investor details you ask them to read, under their own terms. You can disconnect them at any time.</li>
           <li><strong>Other users</strong>, as described above, according to your choices.</li>
           <li><strong>Authorities</strong>, when required by law or to protect rights, safety and security.</li>
           <li><strong>A successor</strong> in a merger, acquisition or sale of assets, subject to this Policy.</li>

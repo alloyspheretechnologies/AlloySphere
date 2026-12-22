@@ -50,7 +50,8 @@ export async function GET(request: Request) {
         let redirectUrl: string;
 
         if (profile?.onboarding_complete) {
-          redirectUrl = `${origin}/home`;
+          const returnTo = safeRelativePath(cookieStore.get('after_login')?.value);
+          redirectUrl = `${origin}${returnTo?.startsWith('/automation/connect') ? returnTo : '/home'}`;
         } else if (pendingRole || (profile?.role && profile.role !== 'talent')) {
           // Role was explicitly selected (either via cookie or previously saved in DB)
           redirectUrl = `${origin}/onboarding`;
@@ -63,6 +64,7 @@ export async function GET(request: Request) {
 
         // Clear pending role and set role_selected for middleware
         response.cookies.set('pending_role', '', { maxAge: 0, path: '/' });
+        response.cookies.set('after_login', '', { maxAge: 0, path: '/' });
         if (pendingRole) {
           response.cookies.set('role_selected', 'true', {
             path: '/',

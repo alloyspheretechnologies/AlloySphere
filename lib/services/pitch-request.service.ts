@@ -1,12 +1,10 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { MAX_INTRO_REQUESTS_PER_30_DAYS, MAX_PENDING_INTRO_REQUESTS } from '@/lib/automation/limits';
 import type { PitchRequest, PitchRequestInsert } from '@/lib/types';
 
 /** Maximum unanswered pitch requests an investor can have at once. */
 export const MAX_PENDING_PITCH_REQUESTS = 5;
-/** Maximum unanswered intro requests a founder can have open per startup (also enforced in the database). */
-export const MAX_PENDING_INTRO_REQUESTS = 5;
-/** Intro requests a startup can send in any 30 days (also enforced in the database). */
-export const MAX_INTRO_REQUESTS_PER_30_DAYS = 15;
+export { MAX_PENDING_INTRO_REQUESTS, MAX_INTRO_REQUESTS_PER_30_DAYS };
 
 const INVESTOR_FIELDS = 'investor:profiles!pitch_requests_investor_id_fkey(id, name, avatar_url, headline, role)';
 const FOUNDER_FIELDS = 'founder:profiles!pitch_requests_founder_id_fkey(id, name, avatar_url, headline)';

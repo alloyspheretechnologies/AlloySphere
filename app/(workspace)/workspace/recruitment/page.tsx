@@ -423,6 +423,15 @@ export default function RecruitmentPage() {
                     <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${STATUS_STYLE[app.status] || "bg-white/10 text-white"}`}>
                       {STATUS_COPY[app.status as AppStatus]?.label || app.status}
                     </span>
+                    {(app.metadata?.source === "autopilot" || app.metadata?.source === "ai_draft") && (
+                      <span
+                        className="text-[10px] uppercase px-2 py-0.5 rounded font-bold bg-white/10 text-on-surface-variant"
+                        title={app.metadata.source === "autopilot" ? "Sent by the applicant's auto-apply rules" : "Written with AI and approved by the applicant"}
+                      >
+                        {app.metadata.source === "autopilot" ? "Auto-applied" : "AI-assisted"}
+                        {typeof app.metadata.match_score === "number" ? ` • ${app.metadata.match_score}% match` : ""}
+                      </span>
+                    )}
                     {needsNudge(app) && (
                       <span className="text-[10px] uppercase px-2 py-0.5 rounded font-bold bg-primary/15 text-primary">
                         Waiting {daysSince(app.reviewed_at || app.applied_at)} days

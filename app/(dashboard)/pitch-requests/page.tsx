@@ -9,6 +9,9 @@ import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
+import { PitchReportPanel } from "@/components/automation/pitch-report-panel";
+import { automationService } from "@/lib/services/automation.service";
+import type { PitchReport } from "@/lib/automation/pitch-report-types";
 
 /** Renders text with http(s) links made clickable (e.g. a pitch deck link in a founder's reply). */
 function Linkified({ text }: { text: string }) {
@@ -51,6 +54,10 @@ export default function PitchRequestsPage() {
   const [filter, setFilter] = useState("all");
   const [role, setRole] = useState<string | null>(null);
 
+  // Investors: AI reports, and which new pitches get one without asking.
+  const [reports, setReports] = useState<Record<string, PitchReport>>({});
+  const [autoReportIds, setAutoReportIds] = useState<Set<string>>(new Set());
+
   // Modal state
   const [showModal, setShowModal] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
@@ -66,6 +73,20 @@ export default function PitchRequestsPage() {
       setRole(profile.role);
       const { data: reqs, error } = await pitchRequestService.getAllForProfile(profile.id, profile.role);
       if (error) console.error("Error fetching pitch requests:", error);
+      if (profile.role === "investor") {
+        const [written, settings] = await Promise.all([
+          automationService.getReports((reqs || []).map((r: any) => r.id)),
+          automationService.getSettings(profile.id),
+        ]);
+        setReports(written);
+        if (settings.data.auto_report) {
+          // A few at a time, so opening this page never starts dozens of AI calls.
+          const fresh = (reqs || [])
+            .filter((r: any) => directionOf(r, profile.role) === "incoming" && r.status === "pending" && !written[r.id])
+            .slice(0, 3);
+          setAutoReportIds(new Set(fresh.map((r: any) => r.id)));
+        }
+      }
       setRequests(reqs || []);
       // With nothing incoming, open the requests the user sent.
       const list = reqs || [];
@@ -335,6 +356,10 @@ export default function PitchRequestsPage() {
                       <Linkified text={req.response} />
                     </p>
                   </div>
+                )}
+
+                {isInvestor && req.status !== "declined" && (isIntro || req.status === "accepted") && (
+                  <PitchReportPanel pitchRequestId={req.id} startupSlug={startup.slug} initial={reports[req.id]} auto={autoReportIds.has(req.id)} />
                 )}
               </div>
             );

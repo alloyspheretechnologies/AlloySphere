@@ -36,7 +36,7 @@ function daysAgoISO(days: number) {
 
 export default function HomePage() {
   const router = useRouter();
-  const { isAuthenticated, role, onboardingComplete, user } = useAuthStore();
+  const { isAuthenticated, role, onboardingComplete, user, loading: authLoading } = useAuthStore();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<any>(null);
 
@@ -56,6 +56,8 @@ export default function HomePage() {
   const [investorData, setInvestorData] = useState<any>(null);
 
   useEffect(() => {
+    // Before the session check finishes everyone looks signed out.
+    if (authLoading) return;
     if (!isAuthenticated) {
       router.push("/login");
     } else if (!role) {
@@ -63,7 +65,7 @@ export default function HomePage() {
     } else if (!onboardingComplete) {
       router.push("/onboarding");
     }
-  }, [isAuthenticated, role, onboardingComplete, router]);
+  }, [authLoading, isAuthenticated, role, onboardingComplete, router]);
 
   const loadAllData = async () => {
     try {

@@ -28,6 +28,7 @@ export default function robots(): MetadataRoute.Robots {
           "/investor/",
           "/startup/create/",
           "/auth/",
+          "/automation/",
         ],
       },
     ],

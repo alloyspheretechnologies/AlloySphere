@@ -3,6 +3,9 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { isAdmin } from '@/lib/admin/access';
 import { supabaseCookieOptions } from './cookie-options';
 
+/** Where to go after signing in. Holds an in-app path only. */
+export const RETURN_COOKIE = 'after_login';
+
 const PROTECTED_PREFIXES = [
   '/home',
   '/dashboard',
@@ -21,6 +24,7 @@ const PROTECTED_PREFIXES = [
   '/messages',
   '/startup/create',
   '/assistant',
+  '/automation',
 ];
 
 const NOINDEX_PREFIXES = [
@@ -44,6 +48,7 @@ const NOINDEX_PREFIXES = [
   '/login',
   '/api',
   '/join',
+  '/automation',
 ];
 
 const ONBOARDING_EXCLUDED_PREFIXES = [
@@ -69,6 +74,7 @@ const ONBOARDING_EXCLUDED_PREFIXES = [
   '/sitemap.xml',
   '/robots.txt',
   '/opengraph-image',
+  '/.well-known',
 ];
 
 function applyNoIndexHeader(response: NextResponse, pathname: string): NextResponse {
@@ -137,7 +143,19 @@ export async function updateSession(request: NextRequest) {
   if (isProtected && !userId) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    // Connecting Claude or Codex starts in that app, so come back to the
+    // question it asked after signing in (read in app/auth/callback).
+    if (pathname === '/automation/connect') {
+      response.cookies.set(RETURN_COOKIE, `${pathname}${request.nextUrl.search}`, {
+        path: '/',
+        maxAge: 30 * 60,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+      });
+    }
+    return response;
   }
 
   // If user is authenticated, handle routing

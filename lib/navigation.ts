@@ -22,6 +22,7 @@ const COMMUNITY: NavItem = { icon: "dynamic_feed", label: "Community", href: "/f
 const INVESTORS: NavItem = { icon: "account_balance_wallet", label: "Investors", href: "/investments" };
 const COHORT: NavItem = { icon: "school", label: "Investor-Ready Cohort", href: "/cohort" };
 const ASSISTANT: NavItem = { icon: "auto_awesome", label: "AI Assistant", href: "/assistant" };
+const AUTOMATION: NavItem = { icon: "bolt", label: "AI Automation", href: "/automation" };
 
 export function getNavSections(role: string | null | undefined): NavSection[] {
   if (role === "founder") {
@@ -35,6 +36,7 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
           { icon: "work", label: "Hiring", href: "/workspace/recruitment" },
           MESSAGES,
           ASSISTANT,
+          AUTOMATION,
         ],
       },
       {
@@ -62,6 +64,7 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
           { ...PITCHES, label: "Pitches & Intros" },
           MESSAGES,
           ASSISTANT,
+          AUTOMATION,
         ],
       },
       { title: "Network", items: [{ ...COHORT, label: "Demo Day" }, { ...INVESTORS, label: "Investor Network" }, COMMUNITY] },
@@ -79,6 +82,7 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
         { ...WORKSPACE, label: "My Team" },
         MESSAGES,
         ASSISTANT,
+        AUTOMATION,
       ],
     },
     { title: "Network", items: [DISCOVER, COMMUNITY] },
