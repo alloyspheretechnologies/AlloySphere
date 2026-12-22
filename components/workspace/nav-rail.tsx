@@ -19,22 +19,30 @@ export function NavRail({
   header?: ReactNode;
 }) {
   const list = useRef<HTMLDivElement>(null);
-  const [key, setKey] = useState<{ y: number; h: number } | null>(null);
+  const [key, setKey] = useState<{ y: number; h: number; slide: boolean } | null>(null);
+  const lastHref = useRef(activeHref);
   const shape = sections.map((s) => s.items.length).join();
 
   useLayoutEffect(() => {
     const box = list.current;
     if (!box) return;
-    const place = () => {
+    // Slide only when the page changes. When the list itself moves (first load, role
+    // arriving, resize) the key has to stay under its item.
+    const place = (slide: boolean) => {
       const item = box.querySelector<HTMLElement>('[aria-current="page"]');
-      setKey(item ? { y: item.offsetTop, h: item.offsetHeight } : null);
+      setKey(item ? { y: item.offsetTop, h: item.offsetHeight, slide } : null);
     };
-    place();
+    place(lastHref.current !== undefined && lastHref.current !== activeHref);
+    lastHref.current = activeHref;
     const item = box.querySelector<HTMLElement>('[aria-current="page"]');
     if (item && (item.offsetTop < box.scrollTop || item.offsetTop + item.offsetHeight > box.scrollTop + box.clientHeight)) {
       box.scrollTop = item.offsetTop - box.clientHeight / 2;
     }
-    const watch = new ResizeObserver(place);
+    let first = true;
+    const watch = new ResizeObserver(() => {
+      if (!first) place(false);
+      first = false;
+    });
     watch.observe(box);
     return () => watch.disconnect();
   }, [activeHref, shape]);
@@ -42,8 +50,8 @@ export function NavRail({
   return (
     <aside className={styles.rail}>
       {header}
-      <nav aria-label={label} ref={list} className={styles.scroll}>
-        {key && <span aria-hidden="true" className={styles.key} style={{ "--y": `${key.y}px`, "--h": `${key.h}px` } as CSSProperties} />}
+      <nav aria-label={label} ref={list} data-placed={key ? "" : undefined} className={styles.scroll}>
+        {key && <span aria-hidden="true" data-slide={key.slide ? "" : undefined} className={styles.key} style={{ "--y": `${key.y}px`, "--h": `${key.h}px` } as CSSProperties} />}
         {sections.map((section) => (
           <div key={section.title}>
             <div className={styles.gap} />
