@@ -1,5 +1,7 @@
 "use client";
 
+import { RoleCover } from "@/components/alloy/role-cover";
+import { Art } from "@/components/alloy/art";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -77,7 +79,7 @@ export default function ProfilePage() {
 
   if (!profile) return (
     <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center max-w-lg mx-auto">
-      <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block">person_off</span>
+      <Art name="profile" size={112} className="mx-auto mb-4" />
       <h2 className="text-xl font-bold text-white mb-2">Profile Not Found</h2>
       <p className="text-sm text-on-surface-variant">Please sign in to view your profile.</p>
     </div>
@@ -97,9 +99,7 @@ export default function ProfilePage() {
       {/* Banner + Profile Header */}
       <div className="glass-panel rounded-3xl border border-white/10 relative overflow-hidden">
         {/* Banner */}
-        <div className="h-28 sm:h-32 md:h-40 bg-white/10 relative">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.08),transparent_70%)]" />
-        </div>
+        <RoleCover role={profile.role} className="relative h-32 md:h-48" />
 
         {/* Profile Info */}
         <div className="px-4 sm:px-6 md:px-8 pb-6 md:pb-8 -mt-12 md:-mt-16 relative z-10">

@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -230,20 +231,19 @@ export default function FundraisingSettingsPage() {
 
   return (
     <div className="w-full max-w-[900px] mx-auto animate-in fade-in pb-12 space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Investor profile</h1>
-          <p className="text-sm text-on-surface-variant mt-1 max-w-xl">
-            What investors see on the Fundraising tab of your startup page: your round, key metrics, traction and team.
-          </p>
-        </div>
+      <AppHeader
+        title="Investor profile"
+        lead="What investors see on the Fundraising tab of your startup page: your round, key metrics, traction and team."
+        art="growth"
+        className=""
+      >
         <Link
           href={`/startup/${startup.slug}?tab=fundraising`}
           className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-white border border-white/10 hover:bg-white/10 text-center"
         >
           Preview
         </Link>
-      </header>
+      </AppHeader>
 
       <ReadinessCard {...readiness} />
 

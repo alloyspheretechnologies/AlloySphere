@@ -1,10 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { getNavSections, isNavItemActive } from "@/lib/navigation";
+import { NavRail } from "./nav-rail";
+
+const YOU = {
+  title: "You",
+  items: [
+    { icon: "person", label: "Profile", href: "/profile" },
+    { icon: "settings", label: "Settings", href: "/settings" },
+  ],
+};
 
 export function SideNav() {
   const pathname = usePathname();
@@ -12,87 +20,11 @@ export function SideNav() {
 
   useEffect(() => {
     profileService.getCurrentProfile().then(({ data }) => {
-      if (data) {
-        setRole(data.role || null);
-      }
+      if (data) setRole(data.role || null);
     });
   }, []);
 
-  const menus = getNavSections(role);
-
-  return (
-    <aside
-      aria-label="Sidebar navigation"
-      className="fixed left-0 top-0 flex flex-col pt-20 pb-8 z-40 bg-background border-r border-white/10 h-screen w-64 hidden md:flex"
-    >
-      <div className="flex-1 overflow-y-auto mt-6 px-3 flex flex-col gap-1 custom-scrollbar">
-        {menus.map((section, idx) => (
-          <div key={section.title} className={idx > 0 ? "mt-4" : ""}>
-            <div className="text-sm text-on-surface-variant px-4 py-2">
-              {section.title}
-            </div>
-            {section.items.map((item) => {
-              const isActive = isNavItemActive(pathname, item.href);
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`py-2.5 px-4 min-h-11 flex items-center gap-3 rounded-lg transition-colors justify-between ${
-                    isActive
-                      ? "bg-primary text-on-primary font-semibold"
-                      : "text-on-surface-variant hover:bg-white/5 hover:text-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="material-symbols-outlined"
-                      style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                    >
-                      {item.icon}
-                    </span>
-                    <span className={`text-sm ${isActive ? "font-semibold" : ""}`}>
-                      {item.label}
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-auto px-4 flex flex-col gap-1 pt-4 border-t border-white/5">
-        <Link
-          href="/profile"
-          aria-current={pathname === "/profile" ? "page" : undefined}
-          className={`py-2.5 px-4 min-h-11 flex items-center gap-3 rounded-lg transition-colors ${
-            pathname === "/profile"
-              ? "bg-primary text-on-primary font-semibold"
-              : "text-on-surface-variant hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-            person
-          </span>
-          <span className="text-sm">Profile</span>
-        </Link>
-        <Link
-          href="/settings"
-          aria-current={pathname.startsWith("/settings") ? "page" : undefined}
-          className={`py-2.5 px-4 min-h-11 flex items-center gap-3 rounded-lg transition-colors ${
-            pathname.startsWith("/settings")
-              ? "bg-primary text-on-primary font-semibold"
-              : "text-on-surface-variant hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-            settings
-          </span>
-          <span className="text-sm">Settings</span>
-        </Link>
-      </div>
-    </aside>
-  );
+  const sections = [...getNavSections(role), YOU];
+  const active = sections.flatMap((s) => s.items).find((item) => isNavItemActive(pathname, item.href));
+  return <NavRail label="Sidebar navigation" sections={sections} activeHref={active?.href} />;
 }

@@ -14,7 +14,16 @@ import {
 const HIDE_KEY = "alloysphere_checklist_hidden";
 
 /** "Get set up" checklist on Home, per role. Hides itself once everything is done. */
-export function FirstRunChecklist({ role, profile }: { role: string; profile: any }) {
+export function FirstRunChecklist({
+  role,
+  profile,
+  onSteps,
+}: {
+  role: string;
+  profile: any;
+  /** Told the steps once they load, so the page can show progress elsewhere. */
+  onSteps?: (steps: ChecklistStep[]) => void;
+}) {
   const [steps, setSteps] = useState<ChecklistStep[] | null>(null);
   const [hidden, setHidden] = useState(false);
 
@@ -107,10 +116,13 @@ export function FirstRunChecklist({ role, profile }: { role: string; profile: an
     };
   }, [role, profile]);
 
+  useEffect(() => {
+    if (steps) onSteps?.(steps);
+  }, [steps, onSteps]);
+
   if (!steps || hidden) return null;
   const p = progress(steps);
   if (p.done === p.total) return null;
-  const next = steps.find((s) => !s.done);
 
   const hide = () => {
     try {
@@ -122,33 +134,33 @@ export function FirstRunChecklist({ role, profile }: { role: string; profile: an
   };
 
   return (
-    <section className="glass-panel rounded-2xl border border-white/10 p-5 md:p-6" aria-labelledby="first-run-title">
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div>
-          <h2 id="first-run-title" className="text-lg font-bold text-white">Get set up</h2>
-          <p className="text-sm text-on-surface-variant">
-            {p.done} of {p.total} done
-            {next ? <> · Next: <Link href={next.href} className="text-white underline">{next.label}</Link></> : null}
-          </p>
-        </div>
-        <button type="button" onClick={hide} className="text-xs text-on-surface-variant hover:text-white">Hide</button>
+    <section className="glass-panel rounded-3xl p-5 md:p-7" aria-labelledby="first-run-title">
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 id="first-run-title" className="text-xl font-bold">
+          Get set up
+        </h2>
+        <button type="button" onClick={hide} className="min-h-11 px-2 text-sm text-on-surface-variant hover:text-white">
+          Hide
+        </button>
       </div>
-      <div className="h-1.5 rounded-full bg-white/10 mb-4 overflow-hidden" role="progressbar" aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full bg-[#FFC83D]" style={{ width: `${p.percent}%` }} />
-      </div>
-      <ol className="grid gap-2 sm:grid-cols-2">
+      <ol className="grid gap-x-8 sm:grid-cols-2">
         {steps.map((s) => (
-          <li key={s.key}>
-            <Link
-              href={s.href}
-              className={`flex gap-3 rounded-xl border p-3 transition-colors ${s.done ? "border-white/5 opacity-60" : "border-white/10 hover:border-white/30"}`}
-            >
-              <span aria-hidden="true" className={`material-symbols-outlined text-[20px] ${s.done ? "text-emerald-400" : "text-on-surface-variant"}`}>
-                {s.done ? "check_circle" : "radio_button_unchecked"}
+          <li key={s.key} className="border-t border-white/10">
+            <Link href={s.href} className="group flex items-center gap-4 py-3.5">
+              <span
+                aria-hidden="true"
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
+                  s.done ? "bg-sunshine text-graphite shadow-[0_3px_0_#b98a0b]" : "bg-black shadow-[var(--well)]"
+                }`}
+              >
+                {s.done && <span className="material-symbols-outlined text-[20px]">check</span>}
               </span>
               <span className="min-w-0">
-                <span className={`block text-sm font-medium ${s.done ? "line-through text-on-surface-variant" : "text-white"}`}>{s.label}</span>
-                {!s.done && <span className="block text-xs text-on-surface-variant">{s.hint}</span>}
+                <span className={`block font-medium ${s.done ? "text-on-surface-variant" : "underline-offset-4 group-hover:underline"}`}>
+                  {s.label}
+                  {s.done && <span className="sr-only"> (done)</span>}
+                </span>
+                {!s.done && <span className="block text-sm text-on-surface-variant">{s.hint}</span>}
               </span>
             </Link>
           </li>

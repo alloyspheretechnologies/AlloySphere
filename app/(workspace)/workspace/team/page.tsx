@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
@@ -66,18 +67,18 @@ export default function TeamPage() {
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in">
-      <header className="mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Team</h1>
-          <p className="text-sm text-on-surface-variant mt-1">{members.length} member{members.length !== 1 ? "s" : ""} in {startup?.name || "your startup"}</p>
-        </div>
+      <AppHeader
+        title="Team"
+        lead={`${members.length} member${members.length !== 1 ? "s" : ""} in ${startup?.name || "your startup"}`}
+        art="team"
+      >
         {canManage && (
           <Link href="/workspace/recruitment"
             className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shrink-0">
             <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span> Add people via Hiring
           </Link>
         )}
-      </header>
+      </AppHeader>
 
       <div className="glass-panel rounded-2xl border border-white/10 overflow-x-auto">
         <div className="min-w-[520px]">

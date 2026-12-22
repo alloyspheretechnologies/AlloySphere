@@ -1,3 +1,4 @@
+import { AppHeader } from "@/components/layout/app-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -68,29 +69,18 @@ export default async function StartupJourneyPage({
         ]}
       />
 
-      <header className="glass-panel p-6 sm:p-8 rounded-2xl border border-white/10 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs text-on-surface-variant font-semibold">
-            Startup Journey
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-            {startup.name} Milestones &amp; Updates
-          </h1>
-          <p className="text-sm text-on-surface-variant mt-2">
-            {startup.industry || "Technology"} &bull;{" "}
-            <span className="capitalize">
-              {startup.stage?.replace("_", " ")}
-            </span>{" "}
-            stage
-          </p>
-        </div>
+      <AppHeader
+        title={`${startup.name}'s journey`}
+        lead={[startup.industry, startup.stage ? `${startup.stage === "mvp" ? "MVP" : startup.stage.replace("_", " ")} stage` : null].filter(Boolean).join(", ")}
+        art="startup"
+      >
         <Link
           href={`/startup/${startup.slug}`}
           className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0 text-center"
         >
-          View Startup Profile
+          View startup profile
         </Link>
-      </header>
+      </AppHeader>
 
       <section aria-labelledby="journey-timeline-heading" className="space-y-4">
         <h2

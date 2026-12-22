@@ -1,5 +1,7 @@
 "use client";
 
+import { Art } from "@/components/alloy/art";
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { applicationService } from "@/lib/services/application.service";
@@ -72,10 +74,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-on-surface">My Applications</h1>
-        <p className="text-on-surface-variant mt-2">See where each application stands and what to do next.</p>
-      </header>
+      <AppHeader title="My applications" lead="See where each application stands and what to do next." art="applications" />
 
       {nudgeCount > 0 && (
         <div className="glass-panel p-4 rounded-xl border border-primary/30 mb-6 flex gap-3 items-start">
@@ -200,7 +199,7 @@ export default function ApplicationsPage() {
         </div>
       ) : (
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-          <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block">description</span>
+          <Art name="applications" size={112} className="mx-auto mb-4" />
           <h3 className="text-lg font-bold text-white mb-2">No applications yet</h3>
           <p className="text-sm text-on-surface-variant mb-6">Browse opportunities and apply to your first role.</p>
           <Link href="/jobs" className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 inline-block">

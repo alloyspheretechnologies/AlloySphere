@@ -1,3 +1,4 @@
+import { AppHeader } from "@/components/layout/app-header";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo/config";
 import { getPublicOpportunities } from "@/lib/seo/public-data";
@@ -27,12 +28,11 @@ export default async function JobsPage() {
         ]}
       />
 
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-on-surface">Opportunities</h1>
-        <p className="text-on-surface-variant mt-2">
-          Roles at early-stage startups, matched to your skills. Save the ones you like.
-        </p>
-      </header>
+      <AppHeader
+        title="Open roles"
+        lead="Roles at early-stage startups, matched to your skills. Save the ones you like."
+        art="work"
+      />
 
       <JobsClient initialOpportunities={opportunities} />
     </div>

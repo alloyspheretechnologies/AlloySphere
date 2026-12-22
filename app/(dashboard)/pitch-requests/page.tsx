@@ -1,5 +1,7 @@
 "use client";
 
+import { Art } from "@/components/alloy/art";
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { pitchRequestService } from "@/lib/services/pitch-request.service";
@@ -175,22 +177,22 @@ export default function PitchRequestsPage() {
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-12">
-      <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-on-surface">{isInvestor ? "Pitches & Intros" : "Investor Requests"}</h1>
-          <p className="text-on-surface-variant mt-2 max-w-2xl">
-            {isInvestor
-              ? "Founders who asked you for an intro, and the pitches you requested. Accept to continue in Messages."
-              : "Investors who asked for your pitch, and the intros you requested. Accept to continue in Messages."}
-          </p>
-        </div>
+      <AppHeader
+        title={isInvestor ? "Pitches and intros" : "Investor requests"}
+        lead={
+          isInvestor
+            ? "Founders who asked you for an intro, and the pitches you requested. Accept to continue in Messages."
+            : "Investors who asked for your pitch, and the intros you requested. Accept to continue in Messages."
+        }
+        art="requests"
+      >
         <Link
           href={isInvestor ? "/discover" : "/investments"}
           className="px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 text-center"
         >
           {isInvestor ? "Find startups" : "Find investors"}
         </Link>
-      </header>
+      </AppHeader>
 
       <div className="flex gap-1 mb-4 border-b border-white/5" role="tablist">
         {(["incoming", "sent"] as Direction[]).map((t) => (
@@ -367,7 +369,7 @@ export default function PitchRequestsPage() {
         </div>
       ) : (
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-          <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block">handshake</span>
+          <Art name="requests" size={112} className="mx-auto mb-4" />
           <h3 className="text-lg font-bold text-white mb-2">Nothing here yet</h3>
           <p className="text-sm text-on-surface-variant mb-6 max-w-md mx-auto">
             {tab === "incoming"

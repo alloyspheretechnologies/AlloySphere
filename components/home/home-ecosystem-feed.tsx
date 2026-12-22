@@ -1,5 +1,6 @@
 "use client";
 
+import { Art } from "@/components/alloy/art";
 import Link from "next/link";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 
@@ -24,9 +25,15 @@ interface FeedPost {
 export default function HomeEcosystemFeed({ posts }: { posts: FeedPost[] }) {
   if (posts.length === 0) {
     return (
-      <div className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
-        <span className="material-symbols-outlined text-[36px] text-on-surface-variant/30 mb-2 block">dynamic_feed</span>
-        <p className="text-sm text-on-surface-variant">No community activity yet. Share the first update!</p>
+      <div className="glass-panel flex items-center gap-5 rounded-3xl p-5 md:p-7">
+        <Art name="community" size={96} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
+        <div>
+          <h2 className="text-xl font-bold">Community</h2>
+          <p className="mt-1 text-on-surface-variant">No updates yet. Yours can be the first one people see.</p>
+          <Link href="/feed" className="mt-2 inline-flex min-h-11 items-center text-white underline underline-offset-4">
+            Share an update
+          </Link>
+        </div>
       </div>
     );
   }
@@ -34,12 +41,9 @@ export default function HomeEcosystemFeed({ posts }: { posts: FeedPost[] }) {
   return (
     <div className="glass-panel p-4 md:p-6 rounded-2xl border border-white/10">
       <div className="flex items-center justify-between mb-5">
-        <h3 className="text-lg font-bold text-white flex items-center gap-2">
-          <span className="material-symbols-outlined text-on-surface-variant">dynamic_feed</span>
-          Community Feed
-        </h3>
-        <Link href="/feed" className="text-xs text-on-surface-variant hover:text-white transition-colors">
-          View all →
+        <h2 className="text-xl font-bold">Community</h2>
+        <Link href="/feed" className="inline-flex min-h-11 items-center text-sm text-on-surface-variant underline-offset-4 hover:text-white hover:underline">
+          View all
         </Link>
       </div>
       <div className="space-y-4">
@@ -57,16 +61,16 @@ export default function HomeEcosystemFeed({ posts }: { posts: FeedPost[] }) {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-white">{post.author?.name}</span>
                   {post.startup && (
-                    <span className="text-[10px] bg-white/5 text-on-surface-variant px-1.5 py-0.5 rounded font-medium">
+                    <span className="text-xs bg-white/5 text-on-surface-variant px-1.5 py-0.5 rounded font-medium">
                       {post.startup.name}
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] text-on-surface-variant">
-                  {post.author?.headline} • {new Date(post.created_at).toLocaleDateString()}
+                <div className="text-xs text-on-surface-variant">
+                  {post.author?.headline ? `${post.author.headline}, ` : ""}{new Date(post.created_at).toLocaleDateString()}
                 </div>
               </div>
-              <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-[9px] font-bold text-primary">
+              <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-xs text-on-surface-variant">
                 {post.type?.replace("_", " ")}
               </span>
             </div>

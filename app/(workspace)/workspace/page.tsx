@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -81,20 +82,17 @@ export default function WorkspacePage() {
 
   return (
     <div className="flex-1 flex flex-col gap-8 w-full max-w-[1600px] mx-auto pb-12 animate-in fade-in">
-      <header className="flex flex-col md:flex-row justify-between md:items-end gap-6">
-        <div>
-          <h1 className="text-3xl font-bold text-on-surface mb-2 flex flex-wrap items-center gap-3">
-            {startup.name} Workspace
-            {startup.stage && (
-              <span className="bg-white/5 text-on-surface-variant px-2 py-1 rounded text-xs font-semibold capitalize border border-white/10">
-                {startup.stage.replace("_", " ")}
-              </span>
-            )}
-          </h1>
-          <p className="text-on-surface-variant">
-            {members.length} team member{members.length !== 1 ? "s" : ""}
-          </p>
-        </div>
+      <AppHeader
+        title={startup.name}
+        lead={[
+          startup.stage ? `${startup.stage === "mvp" ? "MVP" : startup.stage.replace("_", " ").replace(/^./, (c: string) => c.toUpperCase())} stage` : null,
+          members.length > 0 ? `${members.length} team member${members.length === 1 ? "" : "s"}` : null,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        art="workspace"
+        className=""
+      >
         <div className="flex flex-wrap gap-3">
           <Link href={`/startup/${startup.slug}`} className="glass-panel px-4 py-2 rounded-lg flex items-center gap-2 text-sm text-on-surface hover:bg-white/5 transition-colors border border-white/10">
             <span aria-hidden="true" className="material-symbols-outlined text-[18px]">visibility</span> Public profile
@@ -105,7 +103,7 @@ export default function WorkspacePage() {
             </Link>
           )}
         </div>
-      </header>
+      </AppHeader>
 
       {stats.length > 0 && (
         <section aria-label="Pipeline" className="grid grid-cols-2 lg:grid-cols-4 gap-3">

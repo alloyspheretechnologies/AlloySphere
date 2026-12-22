@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -113,11 +114,12 @@ export default function WhoViewedPage() {
 
   return (
     <div className="w-full max-w-[900px] mx-auto animate-in fade-in pb-12 space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Who viewed {startup.name}</h1>
-          <p className="text-sm text-on-surface-variant mt-1">Signed-in people who opened your startup page. Your own team isn&apos;t counted.</p>
-        </div>
+      <AppHeader
+        title={`Who viewed ${startup.name}`}
+        lead="Signed-in people who opened your startup page. Your own team isn't counted."
+        art="views"
+        className=""
+      >
         <div className="flex gap-1" role="group" aria-label="Time range">
           {RANGES.map((d) => (
             <button
@@ -131,7 +133,7 @@ export default function WhoViewedPage() {
             </button>
           ))}
         </div>
-      </header>
+      </AppHeader>
 
       <div className="grid grid-cols-3 gap-3">
         {[

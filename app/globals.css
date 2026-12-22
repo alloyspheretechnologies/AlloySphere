@@ -89,6 +89,9 @@
   --panel-bg: #22252a;
   --panel-border: rgba(244, 244, 241, 0.1);
   --panel-lift: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  /* Depth: panels are slabs with a lit top and a dark lower edge, fields are pressed in. */
+  --panel-depth: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 0 #16181b;
+  --well: inset 0 2px 5px rgba(0, 0, 0, 0.35);
 }
 
 :root {
@@ -153,6 +156,8 @@
   --panel-bg: #ffffff;
   --panel-border: rgba(28, 30, 34, 0.12);
   --panel-lift: 0 18px 36px -20px rgba(28, 30, 34, 0.35);
+  --panel-depth: 0 3px 0 #dededa;
+  --well: inset 0 2px 4px rgba(28, 30, 34, 0.07);
 
   color-scheme: light;
   background-color: #f4f4f1;
@@ -190,6 +195,21 @@
   }
 }
 
+@layer components {
+  /* Primary buttons are keys: a yellow top, a darker side, and they go down when pressed. */
+  :is(a, button):is(.bg-primary, .bg-sunshine):not(.rounded-full) {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #b98a0b;
+    transition: transform 0.12s, box-shadow 0.12s, background-color 0.2s;
+  }
+  :is(a, button):is(.bg-primary, .bg-sunshine):not(.rounded-full):active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #b98a0b;
+  }
+  main :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) {
+    box-shadow: var(--well);
+  }
+}
+
 @layer utilities {
   .display {
     font-stretch: 125%;
@@ -203,6 +223,7 @@
   .glass-panel {
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
+    box-shadow: var(--panel-depth);
   }
 
   .avatar-glow {
@@ -327,5 +348,35 @@ html, body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* 3D objects in page headers and tiles: they lean with the mouse and cast a soft shadow. */
+.tilt [data-tilt] {
+  transform: perspective(700px) rotateY(calc(var(--tx, 0) * 16deg)) rotateX(calc(var(--ty, 0) * -12deg))
+    translate3d(calc(var(--tx, 0) * 6px), calc(var(--ty, 0) * 4px), 0);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+  will-change: transform;
+}
+.art-floor::after {
+  content: "";
+  position: absolute;
+  inset: auto 6% -7%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.42), transparent);
+  z-index: 0;
+}
+.art-floor > * {
+  position: relative;
+  z-index: 1;
+}
+.theme-cloud .art-floor::after {
+  background: radial-gradient(closest-side, rgba(28, 30, 34, 0.2), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt [data-tilt] {
+    transform: none;
+    transition: none;
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -255,15 +256,7 @@ export default function RecruitmentPage() {
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in space-y-8 pb-12">
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">
-            Hiring
-          </h1>
-          <p className="text-sm text-on-surface-variant mt-1">
-            Manage open opportunities and incoming applications for {startup.name}.
-          </p>
-        </div>
+      <AppHeader title="Hiring" lead={`Post roles and review applicants for ${startup.name}.`} art="work" className="">
         <button
           type="button"
           onClick={() => setShowCreate(true)}
@@ -274,7 +267,7 @@ export default function RecruitmentPage() {
           </span>
           Post Role
         </button>
-      </header>
+      </AppHeader>
 
       {waitingTooLong > 0 && (
         <div className="glass-panel p-4 rounded-xl border border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

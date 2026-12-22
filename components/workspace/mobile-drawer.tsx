@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { NavArt } from "@/components/alloy/art";
 import { SlideOver } from "@/components/shared/slide-over";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { useAuthStore } from "@/lib/store/useAuthStore";
@@ -76,16 +77,14 @@ export function MobileDrawer({ profile }: { profile: any }) {
                       href={item.href}
                       onClick={() => setOpen(false)}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
+                      className={`flex items-center gap-4 px-3 py-2 min-h-12 rounded-xl transition-colors ${
                         isActive
-                          ? "bg-primary text-on-primary font-semibold"
+                          ? "bg-white text-black font-semibold shadow-[0_3px_0_#ffd23f]"
                           : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                       }`}
                     >
-                      <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                        {item.icon}
-                      </span>
-                      <span className="text-sm">{item.label}</span>
+                      <NavArt symbol={item.icon} size={30} />
+                      <span>{item.label}</span>
                     </Link>
                   );
                 })}
@@ -102,29 +101,25 @@ export function MobileDrawer({ profile }: { profile: any }) {
               <Link
                 href="/profile"
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
+                className={`flex items-center gap-4 px-3 py-2 min-h-12 rounded-xl transition-colors ${
                   pathname === "/profile"
-                    ? "bg-primary text-on-primary font-semibold"
+                    ? "bg-white text-black font-semibold shadow-[0_3px_0_#ffd23f]"
                     : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                  person
-                </span>
+                <NavArt symbol="person" size={30} />
                 <span className="text-sm">View profile</span>
               </Link>
               <Link
                 href="/settings"
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
+                className={`flex items-center gap-4 px-3 py-2 min-h-12 rounded-xl transition-colors ${
                   pathname.startsWith("/settings")
-                    ? "bg-primary text-on-primary font-semibold"
+                    ? "bg-white text-black font-semibold shadow-[0_3px_0_#ffd23f]"
                     : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                  settings
-                </span>
+                <NavArt symbol="settings" size={30} />
                 <span className="text-sm">Settings</span>
               </Link>
             </div>

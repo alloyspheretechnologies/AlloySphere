@@ -59,10 +59,10 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
   };
 
   return (
-    <header className="bg-background w-full z-50 fixed top-0 border-b border-white/10">
+    <header className="bg-background w-full z-50 fixed top-0">
       <nav
         aria-label="Workspace top navigation"
-        className="flex justify-between items-center w-full px-3 sm:px-6 md:px-8 py-1.5 md:py-2 max-w-[1920px] mx-auto gap-2"
+        className="flex justify-between items-center w-full px-3 md:px-5 h-16 max-w-[1920px] mx-auto gap-2"
       >
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <button
@@ -104,7 +104,7 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search startups"
-              className="w-full bg-surface-container border border-white/10 rounded-lg py-2 pl-12 pr-16 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-on-surface-variant hover:border-white/20"
+              className="w-full bg-black border border-white/10 shadow-[var(--well)] rounded-xl py-2.5 pl-12 pr-16 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-on-surface-variant hover:border-white/20"
               placeholder="Search startups, industries..."
               type="search"
             />
@@ -143,7 +143,7 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
           <Link
             href="/profile"
             aria-label="View your profile"
-            className="flex items-center gap-2 md:gap-3 p-1 md:pr-3 hover:bg-white/5 rounded-full transition-all duration-300 border border-transparent hover:border-white/10"
+            className="flex items-center gap-2 md:gap-3 p-1 md:pr-4 rounded-full md:rounded-2xl md:glass-panel transition-transform active:translate-y-0.5"
           >
             {profile?.avatar_url ? (
               <OptimizedImage

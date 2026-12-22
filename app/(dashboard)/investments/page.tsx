@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -211,17 +212,15 @@ export default function InvestorsDirectoryPage() {
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-12">
       {/* Header */}
-      <header className="mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold text-on-surface flex items-center gap-3">
-          Investors
-          <span className="material-symbols-outlined text-emerald-400 text-2xl md:text-3xl">account_balance</span>
-        </h1>
-        <p className="text-on-surface-variant mt-1 text-sm md:text-base">
-          {viewerRole === "founder"
+      <AppHeader
+        title="Investors"
+        lead={
+          viewerRole === "founder"
             ? "Find investors whose thesis fits your startup and request an intro."
-            : "Discover and connect with investors on AlloySphere."}
-        </p>
-      </header>
+            : "Discover and connect with investors on AlloySphere."
+        }
+        art="investors"
+      />
 
       {/* Search & Filters */}
       <div className="space-y-4 mb-8">

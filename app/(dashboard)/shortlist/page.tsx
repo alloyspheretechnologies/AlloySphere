@@ -1,5 +1,7 @@
 "use client";
 
+import { Art } from "@/components/alloy/art";
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -107,17 +109,15 @@ export default function ShortlistPage() {
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-12">
-      <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-on-surface">Shortlist</h1>
-          <p className="text-on-surface-variant mt-2 max-w-2xl">
-            Startups you saved, with your own pipeline stage and private notes. Founders never see this page.
-          </p>
-        </div>
+      <AppHeader
+        title="Shortlist"
+        lead="Startups you saved, with your own pipeline stage and private notes. Founders never see this page."
+        art="shortlist"
+      >
         <Link href="/discover" className="px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 text-center">
           Find more startups
         </Link>
-      </header>
+      </AppHeader>
 
       <div className="flex gap-2 mb-6 flex-wrap" role="group" aria-label="Filter by pipeline stage">
         {[{ value: "all", label: "All" }, ...PIPELINE_STAGES].map((s) => (
@@ -135,7 +135,7 @@ export default function ShortlistPage() {
 
       {visible.length === 0 ? (
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-          <span aria-hidden="true" className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block">bookmarks</span>
+          <Art name="shortlist" size={112} className="mx-auto mb-4" />
           <h2 className="text-lg font-bold text-white mb-2">{rows.length === 0 ? "Your shortlist is empty" : "Nothing at this stage"}</h2>
           <p className="text-sm text-on-surface-variant mb-6">
             {rows.length === 0 ? "Use the bookmark on any startup in Deal Flow to add it here." : "Move startups between stages as your conversations progress."}

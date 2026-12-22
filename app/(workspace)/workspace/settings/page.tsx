@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
@@ -73,10 +74,7 @@ export default function WorkspaceSettingsPage() {
 
   return (
     <div className="w-full max-w-[800px] mx-auto animate-in fade-in pb-12">
-      <header className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Workspace Settings</h1>
-        <p className="text-sm text-on-surface-variant mt-1">Manage your startup&apos;s profile and preferences.</p>
-      </header>
+      <AppHeader title="Workspace settings" lead="Your startup's profile and preferences." art="settings" />
 
       <div className="glass-panel p-5 sm:p-8 rounded-2xl border border-white/10 space-y-8">
         <div>

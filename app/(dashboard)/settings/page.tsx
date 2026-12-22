@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
@@ -181,10 +182,7 @@ export default function SettingsPage() {
 
   return (
     <div className="w-full max-w-[1100px] mx-auto animate-in fade-in pb-12">
-      <header className="mb-4 md:mb-8">
-        <h1 className="text-2xl md:text-3xl font-bold text-on-surface">Settings</h1>
-        <p className="text-sm md:text-base text-on-surface-variant mt-1">Manage your account, profile, and preferences.</p>
-      </header>
+      <AppHeader title="Settings" lead="Your account, profile and preferences." art="settings" />
 
       {/* Message */}
       {message && (

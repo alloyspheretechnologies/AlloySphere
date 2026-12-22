@@ -39,12 +39,13 @@ export function PublicNavbar() {
   }, [menuOpen]);
 
   return (
-    // Just short of opaque: under a fully opaque bar, software-rendered Chrome also cuts the
-    // same strip off the bottom of the 3D canvas behind it.
-    <header className="w-full fixed top-0 z-50 bg-graphite/[0.985] text-cloud">
+    // A floating slab with keys on it, like the signed-in navigation. The bar is just short of
+    // opaque: under a fully opaque one, software-rendered Chrome also cuts the same strip off
+    // the bottom of the 3D canvas behind it.
+    <header className="fixed inset-x-0 top-0 z-50 px-2 pt-2 text-cloud sm:px-4 sm:pt-3">
       <nav
         aria-label="Primary navigation"
-        className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3"
+        className="relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#24272c]/[0.985] pl-4 pr-2 shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_5px_0_#131518,0_24px_34px_-18px_rgba(0,0,0,.75)] sm:h-[60px] sm:pl-6 sm:pr-3"
       >
         <Link
           href="/"
@@ -56,7 +57,7 @@ export function PublicNavbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-7 text-[15px] text-on-surface-variant">
+        <div className="hidden lg:flex items-center gap-1 text-[15px] text-on-surface-variant">
           {NAV_LINKS.map((link) => {
             const isActive = pathname.startsWith(link.href);
             return (
@@ -64,8 +65,10 @@ export function PublicNavbar() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`transition-colors whitespace-nowrap ${
-                  isActive ? "text-white font-semibold" : "hover:text-white"
+                className={`flex h-10 items-center whitespace-nowrap rounded-xl px-3.5 transition-[transform,color,background-color,box-shadow] duration-150 active:translate-y-0.5 ${
+                  isActive
+                    ? "-translate-y-0.5 bg-cloud font-semibold text-graphite shadow-[inset_0_1px_0_#fff,0_4px_0_#ffd23f,0_12px_14px_-6px_rgba(0,0,0,.7)]"
+                    : "hover:-translate-y-0.5 hover:bg-white/10 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_3px_0_#131518]"
                 }`}
               >
                 {link.label}
@@ -119,7 +122,7 @@ export function PublicNavbar() {
       {menuOpen && (
         <div
           id="public-mobile-menu"
-          className="lg:hidden border-t border-white/10 bg-graphite px-4 py-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-150"
+          className="lg:hidden mx-auto mt-3 max-w-7xl rounded-2xl border border-white/10 bg-[#24272c] p-3 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_5px_0_#131518,0_24px_34px_-10px_rgba(0,0,0,.8)] animate-in fade-in slide-in-from-top-2 duration-150"
         >
           <div className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => {
@@ -132,7 +135,7 @@ export function PublicNavbar() {
                   aria-current={isActive ? "page" : undefined}
                   className={`px-3 py-3 rounded-xl text-base font-medium transition-colors ${
                     isActive
-                      ? "bg-white/10 text-white font-semibold"
+                      ? "bg-cloud text-graphite font-semibold shadow-[0_3px_0_#ffd23f]"
                       : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                   }`}
                 >

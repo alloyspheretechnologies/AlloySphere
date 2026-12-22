@@ -1,3 +1,4 @@
+import { AppHeader } from "@/components/layout/app-header";
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -57,10 +58,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">Admin Operations</h1>
-        <p className="text-on-surface-variant text-sm sm:text-base">Manage the Closed Beta lifecycle.</p>
-      </div>
+      <AppHeader title="Admin" lead="Members, cohort applications and feedback in one place." art="settings" className="" />
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

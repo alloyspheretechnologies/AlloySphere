@@ -1,5 +1,7 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
+import { Art } from "@/components/alloy/art";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -208,12 +210,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-6">
-      <header className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Messages</h1>
-        <p className="text-sm text-on-surface-variant mt-1">
-          Talk directly with founders, investors and builders you are working with.
-        </p>
-      </header>
+      <AppHeader title="Messages" lead="Talk directly with the founders, investors and builders you are working with." art="messages" />
 
       <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden grid grid-cols-1 md:grid-cols-[320px_1fr] min-h-[60vh]">
         {/* Conversation list */}
@@ -223,9 +220,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
         >
           {conversations.length === 0 ? (
             <div className="p-8 text-center">
-              <span aria-hidden="true" className="material-symbols-outlined text-[40px] text-white/20 mb-3 block">
-                forum
-              </span>
+              <Art name="messages" size={112} className="mx-auto mb-4" />
               <p className="text-sm text-white font-semibold mb-1">No conversations yet</p>
               <p className="text-xs text-on-surface-variant mb-4">
                 Use the Message button on a founder, investor or talent profile to start one.

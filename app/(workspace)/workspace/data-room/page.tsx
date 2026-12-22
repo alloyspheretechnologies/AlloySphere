@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -282,19 +283,18 @@ export default function DataRoomPage() {
 
   return (
     <div className="w-full max-w-[1000px] mx-auto animate-in fade-in pb-12 space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Data room</h1>
-          <p className="text-sm text-on-surface-variant mt-1 max-w-xl">
-            Your pitch deck and diligence documents. Investor documents open only for investors you approve; internal documents stay with your team. Investors you approve can ask AlloySphere AI to summarise your deck.
-          </p>
-        </div>
+      <AppHeader
+        title="Data room"
+        lead={<>Your pitch deck and diligence documents. Investor documents open only for investors you approve; internal documents stay with your team.</>}
+        art="folder"
+        className=""
+      >
         {canManageDocs && (
           <button onClick={() => setShowUpload(true)} className="px-5 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90">
             Upload document
           </button>
         )}
-      </header>
+      </AppHeader>
 
       {isOwner && pending.length > 0 && (
         <section className="glass-panel p-6 rounded-2xl border border-amber-500/20">

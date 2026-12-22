@@ -234,11 +234,11 @@ export function Story({ cohort }: { cohort: ReactNode }) {
         <div className={styles.inner}>
           <div className={styles.words} data-words>
             <h2 id="together-title" className="display max-w-[11ch] text-[clamp(2.3rem,5.6vw,4.8rem)]">
-              By hand, or with AI
+              By hand, or with your AI
             </h2>
             <p className={`mt-5 max-w-[30rem] text-base sm:text-lg ${styles.soft}`}>
-              Everything on AlloySphere works without AI. When you want a head start, AI writes the first draft and you decide
-              what gets posted.
+              Everything on AlloySphere works without AI. If you already use one, connect it to your startup. It writes the
+              drafts, and you approve each one.
             </p>
             <ByHandOrAi />
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { RoleCover } from "@/components/alloy/role-cover";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -70,7 +71,7 @@ export default function InvestorProfilePage() {
       </Link>
 
       <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <div className="absolute top-0 left-0 w-full h-32 bg-white/10" />
+        <RoleCover role="investor" className="absolute inset-x-0 top-0 h-32" />
         
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
           {profile.avatar_url ? (

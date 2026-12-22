@@ -1,5 +1,7 @@
 "use client";
 
+import { Art } from "@/components/alloy/art";
+import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -312,16 +314,12 @@ export default function FeedPage() {
 
   return (
     <div className="w-full max-w-[1100px] mx-auto animate-in fade-in pb-12">
-      <header className="mb-6 flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-on-surface">Community Feed</h1>
-          <p className="text-on-surface-variant mt-1">Updates, milestones, and announcements.</p>
-        </div>
+      <AppHeader title="Community" lead="Progress, milestones and news from startups on AlloySphere." art="community">
         <button onClick={() => setShowCreate(true)}
           className="px-5 py-2 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center gap-2">
           <span className="material-symbols-outlined text-[18px]">add</span> Create Post
         </button>
-      </header>
+      </AppHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Main Feed Column */}
@@ -475,7 +473,7 @@ export default function FeedPage() {
             );
           }) : (
             <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-              <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block">dynamic_feed</span>
+              <Art name="community" size={112} className="mx-auto mb-4" />
               <h3 className="text-lg font-bold text-white mb-2">No posts yet</h3>
               <p className="text-sm text-on-surface-variant">Be the first to share an update with the community.</p>
             </div>

@@ -7,6 +7,10 @@ import { profileService } from "@/lib/services/profile.service";
 import { workflowService, type WorkspaceMemberRole } from "@/lib/services/workflow.service";
 import { useWorkspaceStore } from "@/lib/store/useWorkspaceStore";
 import { TopNav } from "@/components/workspace/top-nav";
+import { NavRail } from "@/components/workspace/nav-rail";
+import { MobileBottomNav } from "@/components/workspace/mobile-bottom-nav";
+import { NavArt } from "@/components/alloy/art";
+import { isNavItemActive } from "@/lib/navigation";
 import { SlideOver } from "@/components/shared/slide-over";
 
 const navItems = [
@@ -30,6 +34,7 @@ export default function WorkspaceGroupLayout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { setStartup } = useWorkspaceStore();
   const [localStartup, setLocalStartup] = useState<any>(null);
+  const [role, setRole] = useState<string | null>(null);
   const [memberRole, setMemberRole] = useState<WorkspaceMemberRole | null>(null);
 
   useEffect(() => {
@@ -40,13 +45,14 @@ export default function WorkspaceGroupLayout({
     try {
       const { data: profile } = await profileService.getCurrentProfile();
       if (!profile) return;
+      setRole(profile.role || null);
 
-      const { startup: myStartup, memberRole: role } =
+      const { startup: myStartup, memberRole: myRole } =
         await workflowService.getWorkspaceContext(profile.id);
 
       setStartup(myStartup);
       setLocalStartup(myStartup);
-      setMemberRole(role);
+      setMemberRole(myRole);
     } catch (e) {
       console.error("Failed to initialize workspace:", e);
     } finally {
@@ -67,104 +73,48 @@ export default function WorkspaceGroupLayout({
     );
   }
 
-  const renderNavLinks = (onSelect?: () => void) => (
-    <nav className="flex-1 overflow-y-auto px-4 space-y-1 pb-6" aria-label="Workspace navigation">
-      {navItems
-        .filter((item) => !item.adminOnly || memberRole === "owner" || memberRole === "admin")
-        .map((item) => {
-        const isActive =
-          item.href === "/workspace"
-            ? pathname === "/workspace"
-            : pathname.startsWith(item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onSelect}
-            className={`flex items-center gap-3 px-3 py-2.5 min-h-11 rounded-lg transition-colors text-sm ${
-              isActive
-                ? "bg-primary text-on-primary font-semibold"
-                : "text-on-surface-variant hover:text-white hover:bg-white/5"
-            }`}
-            aria-current={isActive ? "page" : undefined}
-          >
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-[18px]"
-              style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
-            >
-              {item.icon}
-            </span>
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  const items = navItems.filter((item) => !item.adminOnly || memberRole === "owner" || memberRole === "admin");
+  const active = items.find((item) => isNavItemActive(pathname, item.href))?.href;
 
   return (
-    <div className="min-h-screen bg-background text-on-surface flex flex-col font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-background text-on-surface">
       <TopNav onMenuToggle={() => setMobileMenuOpen(true)} />
-      <div className="flex-1 flex overflow-hidden pt-14 md:pt-[57px]">
-        {/* Desktop Workspace Sidebar */}
-        <aside className="w-64 border-r border-white/10 bg-background flex flex-col pt-6 z-10 shrink-0 hidden md:flex">
-          <div className="px-6 mb-6">
-            <Link
-              href="/home"
-              className="text-xs font-semibold text-on-surface-variant hover:text-white flex items-center gap-1 transition-colors mb-4"
-              aria-label="Back to home"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
-                arrow_back
-              </span>{" "}
-              Back to home
-            </Link>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary font-bold">
-                {(localStartup?.name || "W").charAt(0)}
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-white truncate">
-                  {localStartup?.name || "Workspace"}
-                </div>
-                <div className="text-xs text-on-surface-variant">
-                  Workspace
-                </div>
-              </div>
-            </div>
-          </div>
-          {renderNavLinks()}
-        </aside>
+      <NavRail
+        label="Workspace navigation"
+        sections={[
+          { title: "", items: [{ icon: "home", label: "Back to home", href: "/home" }] },
+          { title: localStartup?.name || "Workspace", items },
+        ]}
+        activeHref={active}
+      />
+      <MobileBottomNav role={role} onMore={() => setMobileMenuOpen(true)} />
 
-        {/* Mobile Workspace Drawer */}
+      {/* Phone menu */}
         <SlideOver
           open={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
           title={localStartup?.name || "Workspace"}
           width="sm"
         >
-          <div className="flex flex-col h-full pt-4">
-            <div className="px-4 mb-4">
+          <nav aria-label="Workspace menu" className="space-y-1 p-4">
+            {[{ icon: "home", label: "Back to home", href: "/home" }, ...items].map((item) => (
               <Link
-                href="/home"
+                key={item.href}
+                href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-xs font-semibold text-on-surface-variant hover:text-white flex items-center gap-1 transition-colors py-2"
+                aria-current={active === item.href ? "page" : undefined}
+                className={`flex min-h-12 items-center gap-4 rounded-xl px-3 ${
+                  active === item.href ? "bg-white font-semibold text-black shadow-[0_3px_0_#ffd23f]" : "text-on-surface-variant hover:text-white"
+                }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
-                  arrow_back
-                </span>{" "}
-                Back to home
+                <NavArt symbol={item.icon} size={30} />
+                {item.label}
               </Link>
-            </div>
-            {renderNavLinks(() => setMobileMenuOpen(false))}
-          </div>
+            ))}
+          </nav>
         </SlideOver>
 
-        {/* Main Content area */}
-        <main className="flex-1 min-w-0 overflow-y-auto bg-background p-4 sm:p-6 md:p-8 custom-scrollbar relative">
-          <div className="relative z-10 min-w-0">{children}</div>
-        </main>
-      </div>
+      <main className="min-w-0 p-3 pb-28 pt-[72px] sm:px-4 md:ml-[96px] md:pb-12 md:pr-5 md:pt-[84px] min-[68.75rem]:ml-[272px]">{children}</main>
     </div>
   );
 }

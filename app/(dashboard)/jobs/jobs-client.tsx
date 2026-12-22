@@ -1,5 +1,6 @@
 "use client";
 
+import { Art } from "@/components/alloy/art";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -443,12 +444,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
           ))
         ) : (
           <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block"
-            >
-              work_off
-            </span>
+            <Art name="work" size={112} className="mx-auto mb-4" />
             <h2 className="text-lg font-bold text-white mb-2">
               {savedOnly ? "No saved roles yet" : "No opportunities found"}
             </h2>

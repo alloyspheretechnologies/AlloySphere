@@ -1,5 +1,6 @@
 "use client";
 
+import { RoleCover } from "@/components/alloy/role-cover";
 import { useEffect, useState } from "react";
 import { StartupBadgeRow } from "@/components/trust/startup-badges";
 import { useStartupBadges } from "@/lib/trust/use-startup-badges";
@@ -309,7 +310,8 @@ export function StartupProfileClient({
     <>
       {/* Hero */}
       <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden mb-8 mt-2">
-        <div className="h-32 bg-white/10 relative">
+        <div className="relative h-32 overflow-hidden bg-surface-container-high sm:h-44">
+          {!startup.cover_image && <RoleCover role="founder" className="absolute inset-0" />}
           {startup.cover_image && (
             <Image
               src={startup.cover_image}

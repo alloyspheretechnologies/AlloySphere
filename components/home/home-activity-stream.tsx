@@ -29,27 +29,12 @@ const formatAction = (action: string) => {
 
 export default function HomeActivityStream({ activities }: { activities: ActivityItem[] }) {
   if (activities.length === 0) {
-    return (
-      <div className="glass-panel p-6 rounded-2xl border border-white/10">
-        <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-4">
-          <span className="material-symbols-outlined text-on-surface-variant">electric_bolt</span>
-          Activity Stream
-        </h3>
-        <div className="text-center py-6">
-          <span className="material-symbols-outlined text-[36px] text-on-surface-variant/30 mb-2 block">history</span>
-          <p className="text-sm text-on-surface-variant">Nothing new yet.</p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (
     <div className="glass-panel p-4 md:p-6 rounded-2xl border border-white/10">
-      <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-5">
-        <span className="material-symbols-outlined text-on-surface-variant">electric_bolt</span>
-        Activity Stream
-        <span className="inline-block w-2 h-2 bg-emerald-400 rounded-full animate-pulse ml-1"></span>
-      </h3>
+      <h2 className="mb-3 text-xl font-bold">Recent activity</h2>
       <div className="space-y-1">
         {activities.slice(0, 8).map((activity, idx) => {
           const { icon, color } = getActivityIcon(activity.action, activity.entity_type);
@@ -66,7 +51,7 @@ export default function HomeActivityStream({ activities }: { activities: Activit
                   <span className="text-on-surface-variant">{formatAction(activity.action)}</span>
                 </div>
               </div>
-              <span className="text-[10px] text-on-surface-variant/50 shrink-0">
+              <span className="text-xs text-on-surface-variant shrink-0">
                 {getRelativeTime(activity.created_at)}
               </span>
             </div>

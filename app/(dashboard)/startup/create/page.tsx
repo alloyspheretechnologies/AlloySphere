@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { startupService } from "@/lib/services/startup.service";
@@ -76,12 +77,13 @@ export default function CreateStartupPage() {
   const canProceed = () => startupName.trim().length > 0;
 
   return (
-    <div className="w-full max-w-3xl mx-auto animate-in fade-in pb-12 mt-10">
-      <div className="glass-panel p-8 md:p-10 rounded-3xl border border-white/10">
-        <h1 className="text-3xl font-display-lg font-bold mb-2">Launch Your Startup</h1>
-        <p className="text-on-surface-variant mb-8">
-          Fill in the details below to create your startup workspace and begin building.
-        </p>
+    <div className="w-full max-w-3xl mx-auto animate-in fade-in pb-12">
+      <AppHeader
+        title="Launch your startup"
+        lead="A few details to create your startup page and workspace. You can change all of it later."
+        art="startup"
+      />
+      <div className="glass-panel p-5 sm:p-8 md:p-10 rounded-3xl border border-white/10">
 
         {error && (
           <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400 font-medium flex items-center gap-3">

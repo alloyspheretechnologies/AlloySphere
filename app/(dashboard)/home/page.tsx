@@ -12,9 +12,10 @@ import { recommendRoles } from "@/lib/talent/matching";
 import { workflowService } from "@/lib/services/workflow.service";
 import { fundraisingService } from "@/lib/services/fundraising.service";
 import { investorReadiness } from "@/lib/fundraising";
+import type { ChecklistStep } from "@/lib/onboarding/first-run";
 import { takePendingInvite } from "@/lib/trust/pending-invite";
 
-import HomeEcosystemStats from "@/components/home/home-ecosystem-stats";
+import { HomeHero } from "@/components/home/home-hero";
 import HomeTrendingStartups from "@/components/home/home-trending-startups";
 import HomeEcosystemFeed from "@/components/home/home-ecosystem-feed";
 import HomeRoleWidgets from "@/components/home/home-role-widgets";
@@ -38,6 +39,7 @@ export default function HomePage() {
   const router = useRouter();
   const { isAuthenticated, role, onboardingComplete, user, loading: authLoading } = useAuthStore();
   const [loading, setLoading] = useState(true);
+  const [steps, setSteps] = useState<ChecklistStep[] | null>(null);
   const [profile, setProfile] = useState<any>(null);
 
   // Ecosystem data
@@ -275,48 +277,28 @@ export default function HomePage() {
 
   return (
     <div className="w-full max-w-[1600px] mx-auto animate-in fade-in duration-500 pb-12">
-      {/* Hero */}
-      <header className="mb-5 md:mb-8">
-        <h1 className="text-2xl md:text-3xl font-bold text-on-surface">
-          {getGreeting()}, {profile?.name?.split(" ")[0] || user?.user_metadata?.name?.split(" ")[0] || "User"}{" "}
-        </h1>
-        <p className="text-sm md:text-base text-on-surface-variant mt-1 md:mt-2">
-          Here&apos;s what needs you, and what&apos;s new.
-        </p>
-      </header>
-
-      {/* First-run checklist (hides itself when everything is done) */}
-      {profile && (
-        <div className="mb-5 md:mb-8">
-          <FirstRunChecklist role={role} profile={profile} />
-        </div>
-      )}
-
-      {/* Ecosystem Stats */}
-      <div className="mb-5 md:mb-8">
-        <HomeEcosystemStats stats={ecosystemStats} />
-      </div>
-
-      {/* Role-specific Widgets */}
-      <div className="mb-5 md:mb-8">
-        <HomeRoleWidgets
+      <div className="space-y-4 md:space-y-6">
+        <HomeHero
+          greeting={getGreeting()}
+          name={profile?.name?.split(" ")[0] || user?.user_metadata?.name?.split(" ")[0] || "there"}
           role={role}
-          founderData={founderData}
-          talentData={talentData}
-          investorData={investorData}
+          steps={steps}
         />
+        <HomeRoleWidgets role={role} founderData={founderData} talentData={talentData} investorData={investorData} />
+        {/* Hides itself when everything is done. */}
+        {profile && <FirstRunChecklist role={role} profile={profile} onSteps={setSteps} />}
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+      <div className="mt-4 md:mt-6 grid grid-cols-1 xl:grid-cols-12 gap-4 md:gap-6">
         {/* Left Column — Feed + Startups */}
-        <div className="lg:col-span-8 flex flex-col gap-4 md:gap-6">
+        <div className="xl:col-span-8 flex flex-col gap-4 md:gap-6">
           <HomeTrendingStartups startups={trendingStartups} />
           <HomeEcosystemFeed posts={feedPosts} />
         </div>
 
         {/* Right Column — Activity + Contributors */}
-        <div className="lg:col-span-4 flex flex-col gap-4 md:gap-6">
+        <div className="xl:col-span-4 flex flex-col gap-4 md:gap-6">
           <HomeActivityStream activities={activities} />
           <HomeTopContributors contributors={topContributors} />
         </div>
