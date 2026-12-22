@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/page-header";
+import { AppHeader } from "@/components/layout/app-header";
 import { createPageMetadata } from "@/lib/seo/config";
 import { getPublicStartups } from "@/lib/seo/public-data";
 import { buildWebPageSchema } from "@/lib/seo/jsonld";
@@ -54,7 +54,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
         ]}
       />
 
-      <PageHeader title="Startups building in the open" lead="See what early-stage startups have made so far, follow the ones you like, and find out who is hiring." />
+      <AppHeader art="discover" title="Startups building in the open" lead="See what early-stage startups have made so far, follow the ones you like, and find out who is hiring." />
 
       <DiscoverClient initialStartups={startups} initialQuery={initialQuery} />
     </div>

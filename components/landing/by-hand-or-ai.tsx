@@ -153,7 +153,7 @@ export function ByHandOrAi() {
           ))}
         </ul>
         <p className="mt-4 text-sm text-[#b9bdc5]">
-          Founders can connect today. Your AI saves drafts and can&apos;t publish or send anything itself.
+          Connecting is for founders for now. Your AI saves drafts and can&apos;t publish or send anything itself.
         </p>
         <Link
           href="/role-selection"

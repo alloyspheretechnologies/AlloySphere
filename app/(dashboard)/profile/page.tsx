@@ -99,7 +99,7 @@ export default function ProfilePage() {
       {/* Banner + Profile Header */}
       <div className="glass-panel rounded-3xl border border-white/10 relative overflow-hidden">
         {/* Banner */}
-        <RoleCover role={profile.role} className="relative h-32 md:h-48" />
+        <RoleCover role={profile.role} className="relative h-32 md:h-44" />
 
         {/* Profile Info */}
         <div className="px-4 sm:px-6 md:px-8 pb-6 md:pb-8 -mt-12 md:-mt-16 relative z-10">
@@ -119,7 +119,7 @@ export default function ProfilePage() {
               </div>
             )}
 
-            <div className="flex-1 mt-0 md:mt-2 min-w-0">
+            <div className="flex-1 min-w-0 md:mt-[4.75rem]">
               <h1 className="text-2xl md:text-3xl font-bold text-white truncate">{profile.name}</h1>
               {profile.headline && (
                 <p className="text-base text-on-surface-variant mt-1">{profile.headline}</p>
@@ -139,7 +139,7 @@ export default function ProfilePage() {
 
             <Link
               href="/settings"
-              className="w-full md:w-auto bg-white/10 hover:bg-white/20 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-white/10 hover:border-white/20 mt-2 md:mt-6"
+              className="w-full md:w-auto bg-white/10 hover:bg-white/20 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-white/10 hover:border-white/20 mt-2 md:mt-[4.75rem]"
             >
               <span className="material-symbols-outlined text-[18px]">edit</span> Edit Profile
             </Link>
@@ -203,7 +203,7 @@ export default function ProfilePage() {
                 Recent Activity
               </h3>
               <Link href="/feed" className="text-xs text-on-surface-variant hover:text-white transition-colors">
-                View all →
+                View all
               </Link>
             </div>
             {posts.length > 0 ? (
@@ -235,7 +235,7 @@ export default function ProfilePage() {
             ) : (
               <div className="text-center py-8">
                 <span className="material-symbols-outlined text-[36px] text-on-surface-variant/30 mb-2 block">edit_note</span>
-                <p className="text-sm text-on-surface-variant">No posts yet. Share your first update in the Community Feed.</p>
+                <p className="text-sm text-on-surface-variant">No posts yet. Share your first update in the community feed.</p>
               </div>
             )}
           </div>
@@ -249,7 +249,7 @@ export default function ProfilePage() {
                   Recent Applications
                 </h3>
                 <Link href="/applications" className="text-xs text-on-surface-variant hover:text-white transition-colors">
-                  View all →
+                  View all
                 </Link>
               </div>
               <div className="space-y-3">

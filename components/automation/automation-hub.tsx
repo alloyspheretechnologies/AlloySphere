@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/layout/app-header";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
@@ -55,10 +56,12 @@ export function AutomationHub() {
   const { role } = profile;
   return (
     <div className="w-full max-w-[1000px] mx-auto space-y-6 pb-12">
-      <header>
-        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">{role === "founder" ? "Connect your AI" : "AI Automation"}</h1>
-        <p className="text-sm sm:text-base text-on-surface-variant mt-2 max-w-2xl">{INTRO[role] ?? INTRO.talent}</p>
-      </header>
+      <AppHeader
+        title={role === "founder" ? "Connect your AI" : "AI Automation"}
+        lead={INTRO[role] ?? INTRO.talent}
+        art="connect"
+        className=""
+      />
 
       {role !== "investor" && <ApprovalInbox key={version} profileId={profile.id} role={role} />}
       {role === "founder" && <ConnectCard />}

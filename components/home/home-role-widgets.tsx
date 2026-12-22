@@ -103,7 +103,7 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
                     <span className="min-w-0">
                       <span className="block text-lg font-semibold underline-offset-4 group-hover:underline">{opp.title}</span>
                       <span className="block text-sm text-on-surface-variant">
-                        {[opp.startup_name, opp.commitment?.replace("_", " "), compensationSummary(opp).label].filter(Boolean).join(", ")}
+                        {[opp.startup_name, opp.commitment?.replace("_", " "), compensationSummary(opp).label].filter(Boolean).join(", ").replace(/^./, (c: string) => c.toUpperCase())}
                       </span>
                       {opp.matchedSkills?.length > 0 && (
                         <span className="block text-sm">You have {opp.matchedSkills.slice(0, 3).join(", ")}</span>
