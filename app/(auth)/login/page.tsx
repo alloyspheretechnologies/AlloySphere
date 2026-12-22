@@ -33,7 +33,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="theme-cloud grid min-h-screen lg:grid-cols-2">
+    <main className="theme-cloud grid min-h-screen sm:landscape:grid-cols-2 lg:grid-cols-2">
       <div className="relative min-h-[34svh] bg-graphite lg:min-h-screen">
         <Link href="/" aria-label="AlloySphere Home" className="absolute left-5 top-4 z-10 inline-flex min-h-11 items-center gap-2 text-cloud sm:left-8">
           <BrandMark className="h-6 w-6 text-sunshine" />

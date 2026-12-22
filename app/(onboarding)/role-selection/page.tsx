@@ -65,7 +65,7 @@ export default function RoleSelectionPage() {
   };
 
   return (
-    <main className="theme-cloud grid min-h-screen lg:grid-cols-[1fr_1.15fr]">
+    <main className="theme-cloud grid min-h-screen sm:landscape:grid-cols-[1fr_1.4fr] lg:grid-cols-[1fr_1.15fr]">
       <div className="relative min-h-[30svh] bg-sunshine lg:min-h-screen">
         <Link href="/" aria-label="AlloySphere Home" className="absolute left-5 top-4 z-10 inline-flex min-h-11 items-center gap-2 text-graphite sm:left-8">
           <BrandMark className="h-6 w-6" />

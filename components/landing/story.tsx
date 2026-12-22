@@ -56,6 +56,9 @@ const ROLES = [
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+/** Same condition as the two-column rule in story.module.css. */
+const SIDE_BY_SIDE = "(min-width: 900px) and (min-aspect-ratio: 1/1), (min-width: 640px) and (min-aspect-ratio: 13/10)";
+
 export function Story({ cohort }: { cohort: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const scenes = useRef<(HTMLElement | null)[]>([]);
@@ -66,7 +69,7 @@ export function Story({ cohort }: { cohort: ReactNode }) {
 
   const getPose = useCallback((): AlloyPose => {
     const height = window.innerHeight;
-    const tall = window.innerWidth < 900 || window.innerWidth < height;
+    const tall = !window.matchMedia(SIDE_BY_SIDE).matches;
     // Which scene is centred? 0 is the hero, 1.5 is halfway between 1 and 2.
     let position = 0;
     const tops = scenes.current.map((el) => (el ? el.getBoundingClientRect().top : Infinity));
@@ -79,9 +82,9 @@ export function Story({ cohort }: { cohort: ReactNode }) {
     const [from, length] = tall ? [0.12, 0.76] : [0.06, 0.5];
     const between = Math.min(1, Math.max(0, (position - index - from) / length));
     const pose = mixPose(poseFor(SCENES[index], tall), poseFor(SCENES[index + 1], tall), smooth(between));
-    // After the last scene the sphere leaves with its section instead of floating over the next one.
-    const last = scenes.current[SCENES.length - 1]?.getBoundingClientRect();
-    if (last && last.bottom < height) pose.y += (2 * (height - last.bottom)) / height;
+    // Once the last scene reaches the top, the sphere scrolls away with it, clear of the words below.
+    const last = tops[SCENES.length - 1];
+    if (last < 0) pose.lift = (-2 * last) / height;
 
     // On phones the sphere sits above the words. Words fade as they scroll up to it,
     // so text never runs over the sphere. The last scene has a form, so it stays clear.
@@ -179,7 +182,7 @@ export function Story({ cohort }: { cohort: ReactNode }) {
             type="button"
             onClick={togglePaused}
             aria-pressed={paused}
-            className="absolute right-4 top-20 z-[2] inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+            className="absolute right-4 top-20 z-[2] inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs bg-graphite/70 text-white/80 hover:bg-graphite hover:text-white"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
               {paused ? "play_arrow" : "pause"}

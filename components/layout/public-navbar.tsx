@@ -39,7 +39,9 @@ export function PublicNavbar() {
   }, [menuOpen]);
 
   return (
-    <header className="w-full fixed top-0 z-50 bg-graphite text-cloud">
+    // Just short of opaque: under a fully opaque bar, software-rendered Chrome also cuts the
+    // same strip off the bottom of the 3D canvas behind it.
+    <header className="w-full fixed top-0 z-50 bg-graphite/[0.985] text-cloud">
       <nav
         aria-label="Primary navigation"
         className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3"

@@ -97,7 +97,7 @@ export default function ProfilePage() {
       {/* Banner + Profile Header */}
       <div className="glass-panel rounded-3xl border border-white/10 relative overflow-hidden">
         {/* Banner */}
-        <div className="h-28 sm:h-32 md:h-40 bg-surface-container-high relative">
+        <div className="h-28 sm:h-32 md:h-40 bg-white/10 relative">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.08),transparent_70%)]" />
         </div>
 

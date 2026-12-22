@@ -50,6 +50,8 @@ export interface AlloyPose {
   filings: number;
   /** Contact shadow strength, for light grounds. */
   shadow: number;
+  /** Extra height that follows the page scroll exactly, with no easing. */
+  lift?: number;
 }
 
 const BEVEL = 0.085;
@@ -325,7 +327,7 @@ export class AlloyEngine {
     // Pieces fly in from the side away from the words: the right, or the top on phones.
     const sideways = p.x > 0.2;
     const cx = (p.x * this.viewW) / 2 + (sideways ? (1 - arrive) * this.viewW * 0.55 : 0);
-    const cy = (p.y * this.viewH) / 2 + (sideways ? 0 : (1 - arrive) * this.viewH * 0.4) + Math.sin(this.time * 0.7) * 0.03 * unit;
+    const cy = ((p.y + (t.lift ?? 0)) * this.viewH) / 2 + (sideways ? 0 : (1 - arrive) * this.viewH * 0.4) + Math.sin(this.time * 0.7) * 0.03 * unit;
 
     this.group.position.set(cx, cy, 0);
     this.group.scale.setScalar(unit);

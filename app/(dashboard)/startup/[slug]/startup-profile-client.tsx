@@ -303,11 +303,13 @@ export function StartupProfileClient({
     { key: "updates", label: "Updates" },
   ];
 
+  const teamSize = Math.max(startup.team_size || 0, members.length, 1);
+
   return (
     <>
       {/* Hero */}
       <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden mb-8 mt-2">
-        <div className="h-32 bg-surface-container-high relative">
+        <div className="h-32 bg-white/10 relative">
           {startup.cover_image && (
             <Image
               src={startup.cover_image}
@@ -345,7 +347,7 @@ export function StartupProfileClient({
                   <span className="capitalize">
                     {startup.stage?.replace("_", " ")}
                   </span>{" "}
-                  &bull; {Math.max(startup.team_size || 0, members.length, 1)} Members
+                  &bull; {teamSize === 1 ? "1 person" : `${teamSize} people`}
                   {fundraising?.is_raising && (
                     <button
                       type="button"
@@ -383,7 +385,7 @@ export function StartupProfileClient({
                 >
                   favorite
                 </span>
-                {likesCount} {isLiked ? "Liked" : "Like"}
+                {likesCount > 0 && `${likesCount} `}{isLiked ? "Liked" : "Like"}
               </button>
               {profile && (
                 <button
@@ -448,13 +450,13 @@ export function StartupProfileClient({
                     : "bg-primary text-on-primary hover:bg-primary/90"
                 }`}
               >
-                {followersCount} {isFollowing ? "Following" : "Follow"}
+                {followersCount > 0 && `${followersCount} `}{isFollowing ? "Following" : "Follow"}
               </button>
               <Link
                 href={`/startup/${startup.slug}/journey`}
                 className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-white border border-white/10 hover:bg-white/10 transition-all"
               >
-                Public Journey
+                Progress
               </Link>
             </div>
           </div>
