@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AlloyCanvas, type AlloyStatus } from "@/components/alloy/alloy-canvas";
 import type { AlloyPose } from "@/components/alloy/alloy-engine";
-import { mixPose, poseFor, SCENES, type SceneName } from "@/components/alloy/poses";
+import { fitHero, mixPose, poseFor, SCENES, type SceneName } from "@/components/alloy/poses";
 import { ByHandOrAi } from "./by-hand-or-ai";
 import styles from "./story.module.css";
 
@@ -63,6 +63,7 @@ const SIDE_BY_SIDE = "(min-width: 900px) and (min-aspect-ratio: 1/1), (min-width
 export function Story({ cohort }: { cohort: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const scenes = useRef<(HTMLElement | null)[]>([]);
+  const headline = useRef<HTMLHeadingElement>(null);
   const nudge = useRef<number | null>(null);
   const nudged = useRef([0, 0, 0]);
   const [status, setStatus] = useState<AlloyStatus>("loading");
@@ -82,7 +83,13 @@ export function Story({ cohort }: { cohort: ReactNode }) {
     // Side by side, the sphere must finish crossing before the next heading reaches it.
     const [from, length] = tall ? [0.12, 0.76] : [0.06, 0.5];
     const between = Math.min(1, Math.max(0, (position - index - from) / length));
-    const pose = mixPose(poseFor(SCENES[index], tall), poseFor(SCENES[index + 1], tall), smooth(between));
+    let start = poseFor(SCENES[index], tall);
+    if (index === 0 && !tall && headline.current) {
+      // Short screens put the sphere beside the headline, all others under it.
+      const top = height <= 520 ? 72 : headline.current.getBoundingClientRect().bottom - tops[0] + height * 0.015;
+      start = fitHero(top, height - Math.max(16, height * 0.035), window.innerWidth, height);
+    }
+    const pose = mixPose(start, poseFor(SCENES[index + 1], tall), smooth(between));
     // Once the last scene reaches the top, the sphere scrolls away with it, clear of the words below.
     const last = tops[SCENES.length - 1];
     if (last < 0) pose.lift = (-2 * last) / height;
@@ -136,7 +143,7 @@ export function Story({ cohort }: { cohort: ReactNode }) {
         <div className={styles.inner}>
           <Still scene="hero" priority />
           <div className={styles.words} data-words>
-            <h1 className={`display ${styles.headline}`}>
+            <h1 ref={headline} className={`display ${styles.headline}`}>
               <span>Real progress. </span>
               <span>The right people.</span>
             </h1>
@@ -189,7 +196,7 @@ export function Story({ cohort }: { cohort: ReactNode }) {
             className="absolute right-4 top-20 z-[2] inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm bg-graphite/70 text-white/80 hover:bg-graphite hover:text-white"
           >
             <Icon name={paused ? "play_arrow" : "pause"} className="text-[18px]" />
-            {paused ? "Play motion" : "Pause motion"}
+            <span className="[@media(max-height:520px)]:sr-only">{paused ? "Play motion" : "Pause motion"}</span>
           </button>
         )}
       </section>

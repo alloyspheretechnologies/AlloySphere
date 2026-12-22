@@ -138,22 +138,32 @@
   /* The headline runs the full width. The sphere rises from the bottom edge beneath it. */
   .hero {
     align-content: start;
-    padding-top: clamp(6rem, 15svh, 9rem);
-    overflow: clip;
+    --top: clamp(5.75rem, 12svh, 8rem);
+    --type: min(7.7vw, 7rem, 17svh);
+    padding-top: var(--top);
+    padding-bottom: 2rem;
   }
   .hero .words {
     width: 100%;
   }
+  /* Keep the text clear of the sphere on small tablets. */
+  .hero .words > p {
+    max-width: min(30rem, 40vw);
+  }
+  .hero .words > p:last-child {
+    max-width: min(36rem, 40vw);
+  }
   .headline {
-    font-size: min(7.7vw, 7rem, 17svh);
+    font-size: var(--type);
   }
   .headline span {
     display: block;
   }
   .hero .still {
-    top: 13svh;
-    right: 1rem;
-    width: min(46vw, 70svh);
+    /* Under the two headline lines, down to the bottom of the screen. */
+    top: calc(var(--type) * 1.9);
+    right: 2rem;
+    width: min(44vw, calc(100svh - var(--top) - var(--type) * 1.9));
     transform: none;
   }
   .right .words {
@@ -188,5 +198,27 @@
   .scene {
     min-height: 0;
     padding-block: 5.5rem 3rem;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 640px) and (min-aspect-ratio: 13/10) {
+  .hero {
+    --type: min(4.3vw, 3rem);
+  }
+  .hero .still {
+    top: -1.5rem;
+    width: min(42vw, calc(100svh - 5rem));
+  }
+}
+
+/* One column: leave room above the words for the sphere (see TALL.together in poses.ts). */
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .live .together {
+    padding-top: calc(24svh + 27vw + 1.5rem);
+  }
+}
+@media (min-width: 640px) and (min-aspect-ratio: 13/10) {
+  .live .together {
+    padding-top: 9rem;
   }
 }

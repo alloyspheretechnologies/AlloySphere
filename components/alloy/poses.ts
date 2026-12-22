@@ -11,24 +11,36 @@ export function yawFor(piece: number, turns = 0): number {
 }
 
 const WIDE: Record<SceneName, AlloyPose> = {
-  hero: { x: 0.42, y: -0.5, size: 0.56, rx: 0.32, ry: yawFor(0) + 0.75, rz: -0.32, open: [0.2, 0.2, 0.2], filings: 1, shadow: 0 },
+  // Turned so all three pieces show and close enough together to read as one sphere.
+  // Story sets y and size to fit the space under the headline.
+  hero: { x: 0.42, y: -0.4, size: 0.5, rx: 0.12, ry: yawFor(0) + 0.2, rz: -0.32, open: [0.13, 0.13, 0.13], filings: 1, shadow: 0 },
   founders: { x: 0.44, y: 0, size: 0.6, rx: 0.12, ry: yawFor(0) + 0.42, rz: -0.18, open: [0.62, 0.06, 0.06], filings: 0.9, shadow: 0 },
   talent: { x: -0.46, y: 0.02, size: 0.6, rx: 0.1, ry: yawFor(1) - 0.42, rz: 0.2, open: [0.06, 0.62, 0.06], filings: 0.9, shadow: 0.7 },
   investors: { x: 0.44, y: 0.02, size: 0.6, rx: 0.12, ry: yawFor(2) + 0.42, rz: -0.18, open: [0.06, 0.06, 0.62], filings: 0.9, shadow: 0.8 },
-  together: { x: 0.92, y: 0.34, size: 0.78, rx: 0.3, ry: yawFor(3) + 0.6, rz: -0.3, open: [0.006, 0.006, 0.006], filings: 0, shadow: 0 },
+  together: { x: 0.46, y: 0.2, size: 0.48, rx: 0.3, ry: yawFor(3) + 0.6, rz: -0.3, open: [0.006, 0.006, 0.006], filings: 0, shadow: 0 },
 };
 
 /** Phones and portrait tablets: sphere above, words below. */
 const TALL: Record<SceneName, AlloyPose> = {
-  hero: { ...WIDE.hero, x: 0.02, y: 0.4, size: 0.72 },
+  hero: { ...WIDE.hero, x: 0.02, y: 0.4, size: 0.72, rx: 0.3, ry: yawFor(0) + 0.4 },
   founders: { ...WIDE.founders, x: -0.02, y: 0.42, size: 0.56 },
   talent: { ...WIDE.talent, x: 0.02, y: 0.42, size: 0.56 },
   investors: { ...WIDE.investors, x: -0.02, y: 0.42, size: 0.56 },
-  together: { ...WIDE.together, x: 0.72, y: 0.72, size: 0.62 },
+  together: { ...WIDE.together, x: 0.02, y: 0.52, size: 0.5 },
 };
 
 export function poseFor(scene: SceneName, tall: boolean): AlloyPose {
   return (tall ? TALL : WIDE)[scene];
+}
+
+/** How far the hero sphere reaches past its nominal size, with pieces open and moving. */
+const HERO_REACH = 1.16;
+
+/** The hero sphere, whole, between two heights on screen (pixels from the top). */
+export function fitHero(top: number, bottom: number, width: number, height: number): AlloyPose {
+  const room = Math.max(0, bottom - top);
+  const size = Math.min(room / HERO_REACH, width * 0.42) / Math.min(width, height);
+  return { ...WIDE.hero, x: height <= 520 ? 0.52 : WIDE.hero.x, size, y: 1 - (top + bottom) / height };
 }
 
 export function mixPose(a: AlloyPose, b: AlloyPose, t: number): AlloyPose {
