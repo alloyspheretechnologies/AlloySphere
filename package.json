@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.115",
-    "@ai-sdk/react": "^4.0.119",
     "@modelcontextprotocol/server": "^2.6.0",
     "@sentry/nextjs": "^10.57.0",
     "@supabase/ssr": "^0.10.3",

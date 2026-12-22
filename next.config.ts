@@ -105,6 +105,11 @@ const nextConfig: NextConfig = {
   // Never ship browser source maps publicly (Sentry uploads its own copy and deletes them).
   productionBrowserSourceMaps: false,
 
+  // The built-in assistant was replaced by connecting your own AI.
+  async redirects() {
+    return [{ source: "/assistant", destination: "/automation", permanent: true }];
+  },
+
   // Security & crawler control headers
   async headers() {
     return [

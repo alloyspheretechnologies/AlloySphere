@@ -68,9 +68,9 @@ export function ConsentForm({ requestId, appName, host, onThisComputer }: Consen
 
       <p className="text-xs text-on-surface-variant mt-6">
         {onThisComputer
-          ? "Only allow this if you just started connecting from Claude Code, Codex or another app on this computer."
+          ? "Only allow this if you just started connecting from Claude Code, Codex, Grok or another app on this computer."
           : `Only allow this if you started connecting from ${appName} yourself and the address above is right.`}{" "}
-        You can disconnect any time under AI Automation.
+        You can disconnect any time on the Connect your AI page.
       </p>
       {error && (
         <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-500/5 p-3 text-sm text-red-200">

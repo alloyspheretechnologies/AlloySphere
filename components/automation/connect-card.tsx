@@ -26,7 +26,11 @@ function Copyable({ text, label }: { text: string; label: string }) {
 const APPS = [
   { id: "claude", label: "Claude" },
   { id: "claude-code", label: "Claude Code" },
+  { id: "chatgpt", label: "ChatGPT" },
   { id: "codex", label: "Codex" },
+  { id: "grok", label: "Grok" },
+  { id: "grok-bot", label: "Grok Bot" },
+  { id: "other", label: "Another AI" },
 ] as const;
 
 const EXAMPLES = [
@@ -37,7 +41,7 @@ const EXAMPLES = [
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-/** How a founder connects Claude or Codex, and the apps already connected. */
+/** How a founder connects the AI they use, and the apps already connected. */
 export function ConnectCard() {
   const [app, setApp] = useState<(typeof APPS)[number]["id"]>("claude");
   const [url, setUrl] = useState<string | null>(null);
@@ -65,7 +69,7 @@ export function ConnectCard() {
     <section className="glass-panel rounded-2xl border border-white/10 p-5 sm:p-6 space-y-5">
       <div>
         <h2 className="text-lg font-bold text-white">Connect your AI</h2>
-        <p className="text-sm text-on-surface-variant mt-1">Use the Claude or Codex account you already have. It takes about a minute.</p>
+        <p className="text-sm text-on-surface-variant mt-1">Pick the AI you already use. It works with your own account there, and takes about a minute.</p>
       </div>
 
       {error ? (
@@ -107,6 +111,45 @@ export function ConnectCard() {
                   <Copyable text={`claude mcp add --transport http alloysphere ${url}`} label="Claude Code command" />
                 </li>
                 <li>In Claude Code, type /mcp, pick alloysphere and sign in. Choose Allow on the page that opens.</li>
+              </>
+            )}
+            {app === "chatgpt" && (
+              <>
+                <li>On chatgpt.com, open Plugins, choose the plus button, then Add custom MCP server.</li>
+                <li className="space-y-2">
+                  <span>Name it AlloySphere and paste this address under Connection:</span>
+                  <Copyable text={url} label="connector address" />
+                </li>
+                <li>Choose Create as a plugin, sign in, then choose Allow on the AlloySphere page that opens. On a Business or Enterprise plan, an admin may need to add it.</li>
+              </>
+            )}
+            {app === "grok" && (
+              <>
+                <li>Open grok.com/connectors, choose New Connector, then Custom.</li>
+                <li className="space-y-2">
+                  <span>Paste this address:</span>
+                  <Copyable text={url} label="connector address" />
+                </li>
+                <li>Sign in, then choose Allow on the AlloySphere page that opens.</li>
+              </>
+            )}
+            {app === "grok-bot" && (
+              <>
+                <li className="space-y-2">
+                  <span>Send this to your Grok Bot:</span>
+                  <Copyable text={`Add a custom MCP server called alloysphere at ${url}`} label="Grok Bot message" />
+                </li>
+                <li>Confirm the address, then choose Authorize on the card it posts.</li>
+                <li>Choose Allow on the AlloySphere page that opens. Grok Bot signs in through Cursor, so the page may say Cursor and www.cursor.com.</li>
+              </>
+            )}
+            {app === "other" && (
+              <>
+                <li className="space-y-2">
+                  <span>In your AI app, add a remote MCP server (some apps call it a connector or plugin) with this address:</span>
+                  <Copyable text={url} label="connector address" />
+                </li>
+                <li>Choose OAuth if it asks how to sign in, then choose Allow on the AlloySphere page that opens.</li>
               </>
             )}
             {app === "codex" && (

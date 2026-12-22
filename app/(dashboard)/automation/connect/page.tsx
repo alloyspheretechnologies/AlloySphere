@@ -24,7 +24,7 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
   if (ctx.profile.role !== "founder") {
     return (
       <Notice title="The connector is for founders">
-        Claude and Codex can connect to founder accounts for now. You can still use AI inside AlloySphere, or do everything by hand.
+        AI apps can connect to founder accounts for now. Everything on AlloySphere still works by hand.
       </Notice>
     );
   }

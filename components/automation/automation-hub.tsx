@@ -9,7 +9,7 @@ import { ConnectCard } from "./connect-card";
 import { InvestorReportSettings } from "./investor-report-settings";
 
 const INTRO: Record<string, string> = {
-  founder: "Let Claude or Codex draft your updates, roles, applicant replies and investor pitches. Nothing goes out until you approve it here.",
+  founder: "Bring the AI you already use. It drafts your updates, roles, applicant replies and investor pitches. Nothing goes out until you approve it here.",
   talent: "Let AI find roles that match your skills and write the application. You set the rules, and you can switch it off any time.",
   investor: "Get an AI report on each pitch: what the founder states, what is checked, what is missing, and how it fits your thesis.",
 };
@@ -19,7 +19,6 @@ const BY_HAND: Record<string, { href: string; label: string }[]> = {
     { href: "/startup", label: "Post an update" },
     { href: "/workspace/recruitment", label: "Post a role or review applicants" },
     { href: "/investments", label: "Pitch an investor" },
-    { href: "/assistant", label: "Write with AI in AlloySphere" },
   ],
   talent: [
     { href: "/jobs", label: "Browse and apply to roles" },
@@ -57,7 +56,7 @@ export function AutomationHub() {
   return (
     <div className="w-full max-w-[1000px] mx-auto space-y-6 pb-12">
       <header>
-        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">AI Automation</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">{role === "founder" ? "Connect your AI" : "AI Automation"}</h1>
         <p className="text-sm sm:text-base text-on-surface-variant mt-2 max-w-2xl">{INTRO[role] ?? INTRO.talent}</p>
       </header>
 

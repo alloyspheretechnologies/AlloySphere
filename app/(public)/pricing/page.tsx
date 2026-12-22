@@ -21,7 +21,7 @@ const FAQS = [
   {
     question: 'Is AlloySphere free?',
     answer:
-      'Yes. Talent use AlloySphere free forever, investors are free while the community grows, and founders get a free plan with a startup profile, data room, unlimited job posts and AI assists every month.',
+      'Yes. Talent use AlloySphere free forever, investors are free while the community grows, and founders get a free plan with a startup profile, data room and unlimited job posts.',
   },
   {
     question: 'What does the early founder price mean?',
@@ -100,7 +100,6 @@ export default function PricingPage() {
               <Check>{FREE_FOUNDER_LIMITS.startups} startup with its own data room</Check>
               <Check>Unlimited job posts</Check>
               <Check>Request intros to investors and receive their pitch requests</Check>
-              <Check>{FREE_FOUNDER_LIMITS.aiAssistsPerMonth} AI assists a month</Check>
             </ul>
             <Link href="/role-selection" className={`${outlineButton} w-full`}>
               Create your startup
@@ -121,7 +120,6 @@ export default function PricingPage() {
             </div>
             <ul className="flex-1 space-y-3">
               <Check>Everything in Free</Check>
-              <Check>Unlimited AI deck and pitch assists</Check>
               <Check>More than one startup and data room</Check>
               <Check>See which investors viewed your profile and data room</Check>
               <Check soon>Featured placement in Discover</Check>

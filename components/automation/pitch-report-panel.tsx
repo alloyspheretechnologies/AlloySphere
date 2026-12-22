@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AiLoading } from "@/components/ai/ai-result";
 import { DECK_NOTES, type PitchReport } from "@/lib/automation/pitch-report-types";
 import { automationService } from "@/lib/services/automation.service";
 
@@ -136,7 +135,14 @@ export function PitchReportPanel({ pitchRequestId, startupSlug, initial, auto }:
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 space-y-4">
-          {loading && <AiLoading label="Reading the pitch. This can take half a minute." />}
+          {loading && (
+            <div className="space-y-2" role="status" aria-live="polite">
+              <p className="text-xs text-on-surface-variant">Reading the pitch. This can take half a minute.</p>
+              <div className="h-3 w-11/12 rounded bg-white/5 animate-pulse" />
+              <div className="h-3 w-9/12 rounded bg-white/5 animate-pulse" />
+              <div className="h-3 w-10/12 rounded bg-white/5 animate-pulse" />
+            </div>
+          )}
           {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-500/5 p-3 text-sm text-red-200">{error}</p>}
           {report && !loading && <PitchReportView report={report} startupSlug={startupSlug} />}
           {(report || error) && !loading && (

@@ -11,8 +11,8 @@ const bodySchema = z.looseObject({
 });
 
 /**
- * Dynamic client registration (RFC 7591). Claude and Codex call this once
- * before the person signs in. Open to anyone by design: registering gives no
+ * Dynamic client registration (RFC 7591). AI apps call this once before
+ * the person signs in. Open to anyone by design: registering gives no
  * access until a founder approves the app on the consent page.
  */
 export async function POST(req: Request) {
@@ -21,7 +21,11 @@ export async function POST(req: Request) {
 
   try {
     const body = await parseJsonBody(req, bodySchema, 16 * 1024);
-    if (!body.redirect_uris.every(isAllowedRedirect)) {
+    // Some apps (Cursor, Grok Bot) list a custom-scheme address next to a web
+    // one. Keep the addresses we accept; the reply says which those are, and
+    // sign-in only ever returns to a kept one.
+    const redirectUris = body.redirect_uris.filter(isAllowedRedirect);
+    if (!redirectUris.length) {
       return Response.json(
         { error: 'invalid_redirect_uri', error_description: 'Use https, or http on localhost.' },
         { status: 400 },
@@ -31,7 +35,7 @@ export async function POST(req: Request) {
     const db = await createSupabaseAdminClient();
     const { data, error } = await db
       .from('mcp_clients')
-      .insert({ name, redirect_uris: body.redirect_uris })
+      .insert({ name, redirect_uris: redirectUris })
       .select('id, created_at')
       .single();
     if (error) throw error;
@@ -40,7 +44,7 @@ export async function POST(req: Request) {
         client_id: data.id,
         client_id_issued_at: Math.floor(new Date(data.created_at).getTime() / 1000),
         client_name: name,
-        redirect_uris: body.redirect_uris,
+        redirect_uris: redirectUris,
         grant_types: ['authorization_code', 'refresh_token'],
         response_types: ['code'],
         token_endpoint_auth_method: 'none',

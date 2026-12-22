@@ -21,7 +21,6 @@ const WORKSPACE: NavItem = { icon: "grid_view", label: "Workspace", href: "/work
 const COMMUNITY: NavItem = { icon: "dynamic_feed", label: "Community", href: "/feed" };
 const INVESTORS: NavItem = { icon: "account_balance_wallet", label: "Investors", href: "/investments" };
 const COHORT: NavItem = { icon: "school", label: "Investor-Ready Cohort", href: "/cohort" };
-const ASSISTANT: NavItem = { icon: "auto_awesome", label: "AI Assistant", href: "/assistant" };
 const AUTOMATION: NavItem = { icon: "bolt", label: "AI Automation", href: "/automation" };
 
 export function getNavSections(role: string | null | undefined): NavSection[] {
@@ -35,8 +34,7 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
           WORKSPACE,
           { icon: "work", label: "Hiring", href: "/workspace/recruitment" },
           MESSAGES,
-          ASSISTANT,
-          AUTOMATION,
+          { ...AUTOMATION, icon: "hub", label: "Connect your AI" },
         ],
       },
       {
@@ -63,7 +61,6 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
           { icon: "bookmarks", label: "Shortlist", href: "/shortlist" },
           { ...PITCHES, label: "Pitches & Intros" },
           MESSAGES,
-          ASSISTANT,
           AUTOMATION,
         ],
       },
@@ -81,7 +78,6 @@ export function getNavSections(role: string | null | undefined): NavSection[] {
         { icon: "description", label: "My Applications", href: "/applications" },
         { ...WORKSPACE, label: "My Team" },
         MESSAGES,
-        ASSISTANT,
         AUTOMATION,
       ],
     },
