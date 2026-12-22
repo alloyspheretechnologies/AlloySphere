@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 
 const NAV_LINKS = [
-  { href: "/discover", label: "Discover Startups" },
-  { href: "/opportunities", label: "Opportunities" },
-  { href: "/insights", label: "Insights" },
+  { href: "/discover", label: "Startups" },
+  { href: "/opportunities", label: "Open roles" },
+  { href: "/insights", label: "Guides" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -38,29 +39,22 @@ export function PublicNavbar() {
   }, [menuOpen]);
 
   return (
-    <header className="w-full fixed top-0 z-50 bg-background/85 backdrop-blur-xl border-b border-white/10">
+    <header className="w-full fixed top-0 z-50 bg-graphite text-cloud">
       <nav
         aria-label="Primary navigation"
-        className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3"
+        className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3"
       >
         <Link
           href="/"
           aria-label="AlloySphere Home"
           className="flex items-center gap-2 shrink-0 min-h-[44px]"
         >
-          <span
-            aria-hidden="true"
-            className="material-symbols-outlined text-primary text-2xl"
-          >
-            change_history
-          </span>
-          <span className="font-bold text-lg text-white tracking-tight">
-            AlloySphere
-          </span>
+          <BrandMark className="h-6 w-6 text-primary" />
+          <span className="text-lg font-bold tracking-tight text-white [font-stretch:112%]">AlloySphere</span>
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-6 text-sm text-on-surface-variant">
+        <div className="hidden lg:flex items-center gap-7 text-[15px] text-on-surface-variant">
           {NAV_LINKS.map((link) => {
             const isActive = pathname.startsWith(link.href);
             return (
@@ -83,7 +77,7 @@ export function PublicNavbar() {
           {isAuthenticated ? (
             <Link
               href="/home"
-              className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary/90 transition-all text-sm min-h-[40px]"
+              className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-white transition-colors text-sm min-h-[40px]"
             >
               Go to dashboard
             </Link>
@@ -93,13 +87,13 @@ export function PublicNavbar() {
                 href="/login"
                 className="hidden sm:inline-flex items-center text-sm font-semibold text-on-surface-variant hover:text-white transition-colors px-3 py-2 min-h-[40px]"
               >
-                Sign In
+                Sign in
               </Link>
               <Link
                 href="/role-selection"
-                className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary/90 transition-all text-sm min-h-[40px]"
+                className="hidden sm:inline-flex items-center px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-white transition-colors text-sm min-h-[40px]"
               >
-                Sign Up
+                Start free
               </Link>
             </>
           )}
@@ -110,7 +104,7 @@ export function PublicNavbar() {
             aria-expanded={menuOpen}
             aria-controls="public-mobile-menu"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/10 bg-white/5 text-white hover:bg-white/10 transition-colors"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/10 bg-white/5 text-white hover:bg-white/10 transition-colors"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[22px]">
               {menuOpen ? "close" : "menu"}
@@ -123,7 +117,7 @@ export function PublicNavbar() {
       {menuOpen && (
         <div
           id="public-mobile-menu"
-          className="md:hidden border-t border-white/10 bg-black/95 backdrop-blur-xl px-4 py-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-150"
+          className="lg:hidden border-t border-white/10 bg-graphite px-4 py-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-150"
         >
           <div className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => {
@@ -134,7 +128,7 @@ export function PublicNavbar() {
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`px-3 py-3 rounded-xl text-sm font-medium transition-colors ${
+                  className={`px-3 py-3 rounded-xl text-base font-medium transition-colors ${
                     isActive
                       ? "bg-white/10 text-white font-semibold"
                       : "text-on-surface-variant hover:bg-white/5 hover:text-white"
@@ -150,7 +144,7 @@ export function PublicNavbar() {
               <Link
                 href="/home"
                 onClick={() => setMenuOpen(false)}
-                className="block py-2.5 text-center rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 transition-colors"
+                className="block py-3 text-center rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-white transition-colors"
               >
                 Go to dashboard
               </Link>
@@ -160,16 +154,16 @@ export function PublicNavbar() {
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
-              className="py-2.5 text-center rounded-xl border border-white/15 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+              className="py-3 text-center rounded-xl border border-white/15 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
             >
-              Sign In
+              Sign in
             </Link>
             <Link
               href="/role-selection"
               onClick={() => setMenuOpen(false)}
-              className="py-2.5 text-center rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 transition-colors"
+              className="py-3 text-center rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-white transition-colors"
             >
-              Sign Up
+              Start free
             </Link>
           </div>
           )}

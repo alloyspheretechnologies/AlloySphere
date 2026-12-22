@@ -1,6 +1,5 @@
 import { TopNav } from "@/components/workspace/top-nav";
 import { SideNav } from "@/components/workspace/side-nav";
-import { ThreeBackground } from "@/components/ui/three-background";
 import { MobileBottomNav } from "@/components/workspace/mobile-bottom-nav";
 import { MobileDrawer } from "@/components/workspace/mobile-drawer";
 import { PublicNavbar, PublicFooter } from "@/components/layout/public-shell";
@@ -35,9 +34,9 @@ export default async function DashboardLayout({
 
   if (!user) {
     return (
-      <div className="flex flex-col min-h-screen bg-black text-foreground">
+      <div className="flex flex-col min-h-screen bg-graphite">
         <PublicNavbar />
-        <main className="flex-1 min-w-0 w-full pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+        <main className="theme-cloud flex-1 min-w-0 w-full pt-24 pb-20 px-4 sm:px-6 lg:px-8">
           {children}
         </main>
         <PublicFooter />
@@ -46,8 +45,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-transparent text-foreground">
-      <ThreeBackground />
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
       <TopNav />
       <div className="flex flex-1 pt-12 md:pt-20 pb-[72px] md:pb-0">
         <SideNav />

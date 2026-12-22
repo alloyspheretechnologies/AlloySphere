@@ -1,0 +1,167 @@
+/*
+ * The 3D canvas is one sticky layer that spans every scene. Each scene paints
+ * its own flat ground below the canvas and its words above it, so a new colour
+ * slides up behind the sphere as you scroll. No scroll-jacking: these are
+ * normal sections, and they read fine with the canvas missing.
+ */
+.story {
+  position: relative;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100lvh;
+  z-index: 1;
+  pointer-events: none;
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.live .canvas {
+  opacity: 1;
+}
+.live .still {
+  opacity: 0;
+}
+
+.scene {
+  position: static;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 5rem 0 3.5rem;
+  display: grid;
+  align-content: end;
+}
+.inner {
+  position: relative;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+}
+.words {
+  position: relative;
+  z-index: 2;
+}
+
+.live .words {
+  --cut: -100px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--cut) - 48px), #000 var(--cut));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--cut) - 48px), #000 var(--cut));
+}
+
+/* Still image of the scene: shown until, or instead of, live 3D. */
+.still {
+  position: relative;
+  width: min(88vw, 46svh);
+  aspect-ratio: 1;
+  margin: 0 auto 0.5rem;
+  transition: opacity 0.5s;
+}
+
+.graphite {
+  background: #1c1e22;
+  color: #f4f4f1;
+  --soft: #b9bdc5;
+  --rule: rgba(244, 244, 241, 0.18);
+  --dot: #ffd23f;
+}
+.sunshine {
+  background: #ffd23f;
+  color: #1c1e22;
+  --soft: #3d3720;
+  --rule: rgba(28, 30, 34, 0.24);
+  --dot: #1c1e22;
+}
+.cloud {
+  background: #f4f4f1;
+  color: #1c1e22;
+  --soft: #50545c;
+  --rule: rgba(28, 30, 34, 0.18);
+  --dot: #1c1e22;
+}
+
+@media (min-width: 640px) {
+  .inner {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .inner {
+    padding-inline: 3rem;
+  }
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.steps {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.steps li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.together {
+  padding-block: 7rem 5rem;
+  min-height: 0;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .scene {
+    align-content: center;
+    padding: 6rem 0 4rem;
+  }
+  .live .words {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .words {
+    width: min(47%, 36rem);
+  }
+  .right .words {
+    margin-left: auto;
+  }
+  .still {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: min(44vw, 78svh);
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .right .still {
+    right: auto;
+    left: 0;
+  }
+  .steps li {
+    padding: 0.9rem 0;
+  }
+  .together {
+    padding-block: 9rem 8rem;
+    min-height: 100svh;
+  }
+  .together .words {
+    width: 100%;
+  }
+}
+
+/* Short landscape phones: let the content set the height. */
+@media (max-height: 520px) {
+  .scene {
+    min-height: 0;
+    padding-block: 5.5rem 3rem;
+  }
+}

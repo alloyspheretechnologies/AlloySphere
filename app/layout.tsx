@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
-import { AOSProvider } from "@/components/providers/aos-provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { AppErrorBoundary } from "@/components/shared/error-boundary";
 import { PostHogProvider } from "@/components/providers/posthog-provider";
@@ -15,15 +14,11 @@ import {
   getGoogleVerificationToken,
 } from "@/lib/seo/config";
 
-const inter = Inter({
+// One variable family. Headings use its width axis (see globals.css). latin-ext has the rupee sign.
+const archivo = Archivo({
   variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -100,7 +95,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} dark antialiased h-full`}
+      className={`${archivo.variable} dark antialiased h-full`}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -117,7 +112,6 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground overflow-x-hidden relative">
         <AppErrorBoundary>
           <PostHogProvider>
-            <AOSProvider />
             <ToastProvider>
               <AuthProvider>{children}</AuthProvider>
             </ToastProvider>

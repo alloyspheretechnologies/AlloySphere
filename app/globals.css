@@ -8,20 +8,35 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-heading: var(--font-sans);
-  
-  /*
-   * AlloySphere brand palette
-   *   Deep Graphite   #1C1E22  (canvas and surfaces)
-   *   Soft Cloud White #F4F4F1 (text and light surfaces)
-   *   Sunshine Yellow #FFD23F  (primary actions, highlights, focus)
-   * Tailwind's white/black are remapped so existing utilities such as
-   * text-white, border-white/10 and text-black follow the brand palette.
-   */
+  --font-headline-lg: var(--font-sans);
+  --font-headline-md: var(--font-sans);
+  --font-headline-sm: var(--font-sans);
+  --font-display-lg: var(--font-sans);
+  --font-body-lg: var(--font-sans);
+  --font-body-md: var(--font-sans);
+  --font-body-sm: var(--font-sans);
+  --font-label-md: var(--font-sans);
+}
+
+/*
+ * AlloySphere brand palette
+ *   Deep Graphite    #1C1E22
+ *   Soft Cloud White #F4F4F1
+ *   Sunshine Yellow  #FFD23F
+ *
+ * The default theme is graphite (signed-in app, navigation, footer). Adding
+ * the `theme-cloud` class to a container flips everything inside it to the
+ * light theme: `white` means "strongest ink" and `black` means "page ground",
+ * so text-white, border-white/10 or bg-black work in both without changes.
+ * These must stay in a plain @theme block (not inline) or the flip breaks.
+ */
+@theme {
   --color-white: #f4f4f1;
   --color-black: #141619;
 
+  /* Fixed brand colours. These never flip. */
   --color-graphite: #1c1e22;
   --color-cloud: #f4f4f1;
   --color-sunshine: #ffd23f;
@@ -29,6 +44,8 @@
   --color-primary: #ffd23f;
   --color-on-primary: #1c1e22;
   --color-primary-foreground: #1c1e22;
+  /* Yellow text is unreadable on a light ground, so text gets its own token. */
+  --text-color-primary: #ffd23f;
 
   --color-secondary: #a9adb5;
   --color-on-secondary: #1c1e22;
@@ -40,7 +57,7 @@
   --color-surface: #1c1e22;
   --color-on-surface: #f4f4f1;
   --color-surface-variant: #2a2d33;
-  --color-on-surface-variant: #a9adb5;
+  --color-on-surface-variant: #b2b6be;
 
   --color-surface-container-lowest: #141619;
   --color-surface-container-low: #1c1e22;
@@ -49,7 +66,7 @@
   --color-surface-container-highest: #34383f;
 
   --color-muted: #2a2d33;
-  --color-muted-foreground: #a9adb5;
+  --color-muted-foreground: #b2b6be;
   --color-card: #22252a;
   --color-card-foreground: #f4f4f1;
   --color-accent: #34383f;
@@ -58,26 +75,20 @@
   --color-popover-foreground: #f4f4f1;
   --color-destructive: #f87171;
 
-  /* Fonts */
-  --font-headline-lg: "Inter", sans-serif;
-  --font-headline-md: "Inter", sans-serif;
-  --font-headline-sm: "Inter", sans-serif;
-  --font-display-lg: "Inter", sans-serif;
-  --font-body-lg: "Inter", sans-serif;
-  --font-body-md: "Inter", sans-serif;
-  --font-body-sm: "Inter", sans-serif;
-  --font-label-md: "Geist", sans-serif;
-  
-  /* Radii - Crisper edges for premium feel */
-  --radius-sm: 0.125rem;
-  --radius-md: 0.25rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  --radius-xl: 0.625rem;
   --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
 
   --color-border: #34383f;
   --color-input: #2a2d33;
   --color-ring: #ffd23f;
+
+  --panel-bg: #22252a;
+  --panel-border: rgba(244, 244, 241, 0.1);
+  --panel-lift: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
 }
 
 :root {
@@ -86,9 +97,66 @@
   --radius: 0.5rem;
 }
 
-.dark {
-  --background: #1c1e22;
-  --foreground: #f4f4f1;
+.theme-cloud {
+  --background: #f4f4f1;
+  --foreground: #1c1e22;
+
+  --color-white: #1c1e22;
+  --color-black: #f4f4f1;
+
+  --text-color-primary: #1c1e22;
+  --color-secondary: #565a63;
+  --color-tertiary: #3b3f47;
+
+  --color-surface: #f4f4f1;
+  --color-on-surface: #1c1e22;
+  --color-surface-variant: #e8e8e3;
+  --color-on-surface-variant: #565a63;
+
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #fafaf8;
+  --color-surface-container: #ffffff;
+  --color-surface-container-high: #ffffff;
+  --color-surface-container-highest: #e8e8e3;
+
+  --color-muted: #e8e8e3;
+  --color-muted-foreground: #565a63;
+  --color-card: #ffffff;
+  --color-card-foreground: #1c1e22;
+  --color-accent: #e8e8e3;
+  --color-accent-foreground: #1c1e22;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1c1e22;
+  --color-destructive: #b42318;
+  --color-border: #d9d9d3;
+  --color-input: #ffffff;
+  --color-ring: #1c1e22;
+
+  /* Status colours the app uses as text on dark, darkened to stay readable. */
+  --color-emerald-100: #064e3b;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #047857;
+  --color-red-100: #7f1d1d;
+  --color-red-200: #991b1b;
+  --color-red-300: #b42318;
+  --color-red-400: #b42318;
+  --color-amber-300: #92400e;
+  --color-amber-400: #92400e;
+  --color-yellow-200: #854d0e;
+  --color-yellow-300: #854d0e;
+  --color-blue-300: #1d4ed8;
+  --color-blue-400: #1d4ed8;
+  --color-sky-200: #075985;
+  --color-rose-400: #be123c;
+
+  --panel-bg: #ffffff;
+  --panel-border: rgba(28, 30, 34, 0.12);
+  --panel-lift: 0 18px 36px -20px rgba(28, 30, 34, 0.35);
+
+  color-scheme: light;
+  background-color: #f4f4f1;
+  color: #1c1e22;
 }
 
 @layer base {
@@ -102,53 +170,58 @@
     @apply font-sans;
     color-scheme: dark;
   }
+  /* Archivo's width axis carries the brand: headings run wide, text runs normal. */
+  h1, h2 {
+    font-stretch: 116%;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  h3 {
+    font-stretch: 106%;
+    letter-spacing: -0.01em;
+  }
   ::selection {
-    background: rgba(255, 210, 63, 0.35);
-    color: #f4f4f1;
+    background: #ffd23f;
+    color: #1c1e22;
   }
   :focus-visible {
-    outline: 2px solid #ffd23f;
+    outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
-  .glass-panel {
-    background: rgba(34, 37, 42, 0.72);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(244, 244, 241, 0.1);
-    box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.5);
+  .display {
+    font-stretch: 125%;
+    font-weight: 680;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-wrap: balance;
   }
-  
-  /* Subtle sunshine ambient glow */
-  .neon-glow {
-    box-shadow: 0 0 30px rgba(255, 210, 63, 0.08);
+
+  /* Solid surface. (Was a 24px backdrop blur, which is slow on phones.) */
+  .glass-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
   }
 
   .avatar-glow {
-    box-shadow: 0 0 15px rgba(255, 210, 63, 0.18);
+    box-shadow: 0 0 0 2px var(--color-primary);
   }
 
-  /* Crisp lift animation */
   .holographic-lift {
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s;
   }
-  
-  .holographic-lift:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 210, 63, 0.25);
-    border-color: rgba(255, 210, 63, 0.3);
-    background: rgba(42, 45, 51, 0.85);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .holographic-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--panel-lift);
+    }
   }
 
   .btn-glow {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  .btn-glow:hover {
-    box-shadow: 0 0 20px rgba(255, 210, 63, 0.25);
-    transform: translateY(-1px);
+    transition: background-color 0.2s, border-color 0.2s;
   }
 }
 
@@ -160,13 +233,6 @@
   50% { transform: scale(1.05); opacity: 1; }
 }
 
-.perspective-tilt {
-  perspective: 1500px;
-}
-.tilt-container {
-  transform-style: preserve-3d;
-  transition: transform 0.5s ease;
-}
 
 @layer utilities {
   /* Mobile Touch Targets — scoped to interactive elements in main content, not nav bars */
@@ -204,7 +270,7 @@
   /* Custom scrollbar for overflow containers */
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(244, 244, 241, 0.1) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-white) 18%, transparent) transparent;
   }
   .custom-scrollbar::-webkit-scrollbar {
     width: 4px;
@@ -213,11 +279,11 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(244, 244, 241, 0.1);
+    background: color-mix(in srgb, var(--color-white) 18%, transparent);
     border-radius: 2px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(244, 244, 241, 0.2);
+    background: color-mix(in srgb, var(--color-white) 30%, transparent);
   }
 }
 
@@ -252,5 +318,14 @@ html, body {
   body.overflow-hidden {
     position: fixed;
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-black text-foreground flex flex-col">
+    <div className="min-h-screen bg-graphite flex flex-col">
       <PublicNavbar />
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-24 text-center">
+      <main className="theme-cloud flex-1 flex flex-col items-center justify-center px-6 py-24 text-center">
         <span
           aria-hidden="true"
           className="material-symbols-outlined text-6xl text-on-surface-variant mb-4"
