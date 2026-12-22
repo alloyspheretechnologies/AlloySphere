@@ -48,6 +48,13 @@ export const RATE_LIMITS = {
   emailBroadcast: { name: 'email:broadcast:user', limit: 10, windowSec: 60 * 60 },
   billingCheckout: { name: 'billing:checkout:user', limit: 10, windowSec: 60 * 10 },
   billingVerify: { name: 'billing:verify:user', limit: 30, windowSec: 60 * 10 },
+  oauthRegister: { name: 'oauth:register:ip', limit: 60, windowSec: 60 * 10 },
+  oauthAuthorize: { name: 'oauth:authorize:ip', limit: 60, windowSec: 60 * 10 },
+  oauthConsent: { name: 'oauth:consent:user', limit: 30, windowSec: 60 * 10 },
+  oauthToken: { name: 'oauth:token:ip', limit: 600, windowSec: 60 },
+  mcpPerConnection: { name: 'mcp:connection', limit: 120, windowSec: 60 },
+  aiActionDecision: { name: 'automation:decision:user', limit: 60, windowSec: 60 * 10 },
+  autopilotRun: { name: 'automation:autopilot:user', limit: 6, windowSec: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 // ── In-memory fallback ──────────────────────────────────────────────────

@@ -30,6 +30,8 @@ export type NotificationType =
   | 'task_assigned'
   | 'task_updated'
   | 'application_received'
+  | 'auto_applied'
+  | 'ai_drafts_ready'
   | 'application_accepted'
   | 'application_rejected'
   | 'application_updated'

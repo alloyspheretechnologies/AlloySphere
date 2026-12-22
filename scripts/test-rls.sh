@@ -84,3 +84,11 @@ echo "== Talent experience (00041) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261207000042_growth_features.sql" >/dev/null 2>&1
 echo "== Growth features (00042) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/60_growth_tests.sql" | tail -n 1
+
+# Security guide fixes (00043), then AI automation (00044): apply 00044 twice
+# to prove it re-runs, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261210000043_security_guide_fixes.sql" >/dev/null 2>&1
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261222000044_ai_automation.sql" >/dev/null 2>&1
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261222000044_ai_automation.sql" >/dev/null
+echo "== AI automation (00044) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/70_ai_automation_tests.sql" | tail -n 1

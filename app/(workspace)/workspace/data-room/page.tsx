@@ -286,7 +286,7 @@ export default function DataRoomPage() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-on-surface">Data room</h1>
           <p className="text-sm text-on-surface-variant mt-1 max-w-xl">
-            Your pitch deck and diligence documents. Investor documents open only for investors you approve; internal documents stay with your team.
+            Your pitch deck and diligence documents. Investor documents open only for investors you approve; internal documents stay with your team. Investors you approve can ask AlloySphere AI to summarise your deck.
           </p>
         </div>
         {canManageDocs && (

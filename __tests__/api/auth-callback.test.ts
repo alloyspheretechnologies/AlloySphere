@@ -5,8 +5,12 @@
  * fix, setting pending_role=admin in the browser made the account an admin.
  */
 let mockCookieRole: string | undefined;
+let mockReturnTo: string | undefined;
 jest.mock('next/headers', () => ({
-  cookies: async () => ({ get: (name: string) => (name === 'pending_role' && mockCookieRole ? { value: mockCookieRole } : undefined) }),
+  cookies: async () => ({ get: (name: string) => {
+    const value = name === 'pending_role' ? mockCookieRole : name === 'after_login' ? mockReturnTo : undefined;
+    return value ? { value } : undefined;
+  } }),
 }));
 
 const mockUpdate = jest.fn();
@@ -71,4 +75,22 @@ it('rate limits repeated callback hits per IP', async () => {
   let last: Response | undefined;
   for (let i = 0; i < 31; i++) last = await call('x=1');
   expect(last!.headers.get('location')).toContain('error=too_many_attempts');
+});
+
+describe('return to the connector question', () => {
+  beforeEach(() => {
+    mockCookieRole = undefined;
+    mockProfile = { role: 'founder', onboarding_complete: true };
+  });
+  afterEach(() => { mockReturnTo = undefined; });
+  it('goes back to the consent page after signing in', async () => {
+    mockReturnTo = '/automation/connect?request=1';
+    const res = await call();
+    expect(res.headers.get('location')).toBe('https://alloysphere.online/automation/connect?request=1');
+    expect(res.headers.get('set-cookie')).toContain('after_login=;');
+  });
+  it.each(['//evil.example', 'https://evil.example/automation/connect', '/admin'])('ignores %s', async (path) => {
+    mockReturnTo = path;
+    expect((await call()).headers.get('location')).toBe('https://alloysphere.online/home');
+  });
 });

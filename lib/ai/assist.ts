@@ -96,6 +96,9 @@ function data(label: string, body: string): string {
   return `<data label="${label}">\n${body.trim() || '(nothing provided)'}\n</data>`;
 }
 
+/** Same helpers for other server-side prompts (pitch reports). */
+export { describe as compactRow, data as dataBlock };
+
 interface StartupContext {
   startup: Row;
   isOwner: boolean;

@@ -73,7 +73,7 @@ const t = (n: NotificationRecord) => singleLine(n.title, 140);
 export const KNOWN_ROUTE_SEGMENTS = [
   'home', 'dashboard', 'messages', 'discover', 'feed', 'jobs', 'opportunities', 'applications',
   'investments', 'pitch-requests', 'startup', 'investor', 'talent', 'profile',
-  'workspace', 'settings', 'insights', 'about', 'contact', 'shortlist', 'cohort',
+  'workspace', 'settings', 'insights', 'about', 'contact', 'shortlist', 'cohort', 'automation',
 ] as const;
 
 export function resolveCtaPath(raw: unknown, fallback: string): string {
@@ -195,6 +195,22 @@ const RULES: Record<string, TypeRule> = {
     defaultPath: '/workspace/settings',
     eventKey: ['startup_id', 'status'],
     throttle: 'none',
+  },
+  auto_applied: {
+    category: 'applications',
+    subject: t,
+    ctaLabel: 'See what was sent',
+    defaultPath: '/applications',
+    eventKey: ['application_id'],
+    throttle: 'none',
+    extra: 'You turned on auto-apply. Change the rules or switch it off any time under AI Automation.',
+  },
+  ai_drafts_ready: {
+    category: 'applications',
+    subject: t,
+    ctaLabel: 'Check the drafts',
+    defaultPath: '/automation',
+    throttle: '1d',
   },
   connection_request: {
     category: 'network',
