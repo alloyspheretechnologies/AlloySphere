@@ -73,7 +73,7 @@ export default async function TalentProfilePage({ params }: TalentPageProps) {
   }
 
   return (
-    <div className="w-full max-w-[800px] animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <JsonLd data={buildPersonSchema(publicTalent)} />
 
       <Breadcrumbs
