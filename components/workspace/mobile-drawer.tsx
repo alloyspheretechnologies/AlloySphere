@@ -64,7 +64,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
         <nav aria-label="Mobile menu navigation" className="flex-1 overflow-y-auto p-4 space-y-5">
           {sections.map((section) => (
             <div key={section.title}>
-              <h4 className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2 px-3">
+              <h4 className="text-sm text-on-surface-variant mb-1 px-3">
                 {section.title}
               </h4>
               <div className="space-y-0.5">
@@ -78,7 +78,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
                       aria-current={isActive ? "page" : undefined}
                       className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
                         isActive
-                          ? "bg-white/10 text-white font-semibold"
+                          ? "bg-primary text-on-primary font-semibold"
                           : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                       }`}
                     >
@@ -86,9 +86,6 @@ export function MobileDrawer({ profile }: { profile: any }) {
                         {item.icon}
                       </span>
                       <span className="text-sm">{item.label}</span>
-                      {isActive && (
-                        <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(255,210,63,0.6)]" />
-                      )}
                     </Link>
                   );
                 })}
@@ -98,7 +95,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
 
           {/* Account Section */}
           <div>
-            <h4 className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2 px-3">
+            <h4 className="text-sm text-on-surface-variant mb-1 px-3">
               Account
             </h4>
             <div className="space-y-0.5">
@@ -107,21 +104,21 @@ export function MobileDrawer({ profile }: { profile: any }) {
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
                   pathname === "/profile"
-                    ? "bg-white/10 text-white font-semibold"
+                    ? "bg-primary text-on-primary font-semibold"
                     : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                 }`}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                   person
                 </span>
-                <span className="text-sm">View Profile</span>
+                <span className="text-sm">View profile</span>
               </Link>
               <Link
                 href="/settings"
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
                   pathname.startsWith("/settings")
-                    ? "bg-white/10 text-white font-semibold"
+                    ? "bg-primary text-on-primary font-semibold"
                     : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -144,7 +141,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
             <span aria-hidden="true" className="material-symbols-outlined">
               logout
             </span>{" "}
-            Log Out
+            Log out
           </button>
         </div>
       </div>

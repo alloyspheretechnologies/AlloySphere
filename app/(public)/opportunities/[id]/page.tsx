@@ -106,7 +106,7 @@ export default async function OpportunityDetailPage({
               </div>
             )}
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">
+              <h1 className="text-3xl sm:text-4xl font-bold">
                 {opp.title}
               </h1>
               <p className="text-sm text-on-surface-variant mt-1">
@@ -115,11 +115,7 @@ export default async function OpportunityDetailPage({
                   className="text-white hover:underline font-medium"
                 >
                   {opp.startup_name}
-                </Link>{" "}
-                &bull; {opp.location} &bull;{" "}
-                <span className="capitalize">
-                  {opp.commitment?.replace("_", " ")}
-                </span>
+                </Link>, {opp.location}
               </p>
               <StartupBadgeRow badges={badges} className="mt-2" />
             </div>
@@ -127,7 +123,7 @@ export default async function OpportunityDetailPage({
 
           <Link
             href={`/jobs?apply=${opp.id}`}
-            className="px-6 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors text-center shrink-0"
+            className="inline-flex min-h-12 items-center justify-center px-6 bg-primary text-on-primary rounded-lg text-[15px] font-semibold hover:bg-primary/90 transition-colors text-center shrink-0"
           >
             Apply for this role
           </Link>
@@ -141,8 +137,8 @@ export default async function OpportunityDetailPage({
         />
 
         <section aria-labelledby="role-overview">
-          <h2 id="role-overview" className="text-lg font-bold text-white mb-3">
-            Role Overview
+          <h2 id="role-overview" className="text-xl font-bold mb-3">
+            About this role
           </h2>
           <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed whitespace-pre-wrap">
             {opp.description ||
@@ -164,7 +160,7 @@ export default async function OpportunityDetailPage({
             { label: "Equity", value: comp.equity?.replace(/\s*equity$/i, "") || "None listed" },
           ].map((d) => (
             <div key={d.label} className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-              <div className="text-xs text-on-surface-variant uppercase tracking-wider">{d.label}</div>
+              <div className="text-sm text-on-surface-variant">{d.label}</div>
               <div className={`text-sm font-semibold text-white mt-1 ${d.capitalize ? "capitalize" : ""}`}>{d.value}</div>
             </div>
           ))}
@@ -182,8 +178,8 @@ export default async function OpportunityDetailPage({
 
         {opp.required_skills && opp.required_skills.length > 0 && (
           <section aria-labelledby="skills-heading">
-            <h2 id="skills-heading" className="text-lg font-bold text-white mb-3">
-              Required Skills
+            <h2 id="skills-heading" className="text-xl font-bold mb-3">
+              Skills they need
             </h2>
             <div className="flex flex-wrap gap-2">
               {opp.required_skills.map((skill) => (
@@ -203,7 +199,7 @@ export default async function OpportunityDetailPage({
             href={`/startup/${opp.startup_slug}`}
             className="text-sm text-white hover:underline"
           >
-            Explore {opp.startup_name} Profile &rarr;
+            Explore {opp.startup_name} Profile
           </Link>
           <Link
             href="/opportunities"

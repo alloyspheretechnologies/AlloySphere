@@ -13,9 +13,9 @@ const navItems = [
   { label: "Overview", href: "/workspace", icon: "grid_view", adminOnly: false },
   { label: "Team", href: "/workspace/team", icon: "group", adminOnly: false },
   { label: "Hiring", href: "/workspace/recruitment", icon: "work", adminOnly: true },
-  { label: "Investor Profile", href: "/workspace/fundraising", icon: "monitoring", adminOnly: true },
-  { label: "Data Room", href: "/workspace/data-room", icon: "folder_shared", adminOnly: true },
-  { label: "Investor Requests", href: "/pitch-requests", icon: "handshake", adminOnly: true },
+  { label: "Investor profile", href: "/workspace/fundraising", icon: "monitoring", adminOnly: true },
+  { label: "Data room", href: "/workspace/data-room", icon: "folder_shared", adminOnly: true },
+  { label: "Investor requests", href: "/pitch-requests", icon: "handshake", adminOnly: true },
   { label: "Messages", href: "/messages", icon: "chat", adminOnly: false },
   { label: "Settings", href: "/workspace/settings", icon: "settings", adminOnly: true },
 ];
@@ -61,7 +61,7 @@ export default function WorkspaceGroupLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" />
       </div>
     );
@@ -81,9 +81,9 @@ export default function WorkspaceGroupLayout({
             key={item.href}
             href={item.href}
             onClick={onSelect}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm ${
+            className={`flex items-center gap-3 px-3 py-2.5 min-h-11 rounded-lg transition-colors text-sm ${
               isActive
-                ? "bg-white/10 text-white font-semibold shadow-glow"
+                ? "bg-primary text-on-primary font-semibold"
                 : "text-on-surface-variant hover:text-white hover:bg-white/5"
             }`}
             aria-current={isActive ? "page" : undefined}
@@ -103,31 +103,31 @@ export default function WorkspaceGroupLayout({
   );
 
   return (
-    <div className="min-h-screen bg-black text-on-surface flex flex-col font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-background text-on-surface flex flex-col font-sans overflow-x-hidden">
       <TopNav onMenuToggle={() => setMobileMenuOpen(true)} />
       <div className="flex-1 flex overflow-hidden pt-14 md:pt-[57px]">
         {/* Desktop Workspace Sidebar */}
-        <aside className="w-64 border-r border-white/10 bg-surface-container flex flex-col pt-6 z-10 shrink-0 hidden md:flex">
+        <aside className="w-64 border-r border-white/10 bg-background flex flex-col pt-6 z-10 shrink-0 hidden md:flex">
           <div className="px-6 mb-6">
             <Link
               href="/home"
               className="text-xs font-semibold text-on-surface-variant hover:text-white flex items-center gap-1 transition-colors mb-4"
-              aria-label="Back to Home"
+              aria-label="Back to home"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
                 arrow_back
               </span>{" "}
-              Back to Home
+              Back to home
             </Link>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white font-bold shadow-glow">
+              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary font-bold">
                 {(localStartup?.name || "W").charAt(0)}
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white truncate">
                   {localStartup?.name || "Workspace"}
                 </div>
-                <div className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
+                <div className="text-xs text-on-surface-variant">
                   Workspace
                 </div>
               </div>
@@ -153,7 +153,7 @@ export default function WorkspaceGroupLayout({
                 <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
                   arrow_back
                 </span>{" "}
-                Back to Home
+                Back to home
               </Link>
             </div>
             {renderNavLinks(() => setMobileMenuOpen(false))}
@@ -161,8 +161,7 @@ export default function WorkspaceGroupLayout({
         </SlideOver>
 
         {/* Main Content area */}
-        <main className="flex-1 min-w-0 overflow-y-auto bg-black p-4 sm:p-6 md:p-8 custom-scrollbar relative">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
+        <main className="flex-1 min-w-0 overflow-y-auto bg-background p-4 sm:p-6 md:p-8 custom-scrollbar relative">
           <div className="relative z-10 min-w-0">{children}</div>
         </main>
       </div>

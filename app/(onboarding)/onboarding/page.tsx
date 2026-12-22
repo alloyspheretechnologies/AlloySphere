@@ -38,7 +38,7 @@ export default function OnboardingPage() {
             <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>
               {role === "founder" ? "rocket_launch" : role === "talent" ? "code_blocks" : "monitoring"}
             </span>
-            <span className="text-sm text-primary font-bold uppercase tracking-wider">
+            <span className="text-sm text-primary font-bold">
               {role} Onboarding
             </span>
           </div>

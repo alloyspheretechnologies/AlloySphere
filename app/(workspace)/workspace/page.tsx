@@ -111,7 +111,7 @@ export default function WorkspacePage() {
         <section aria-label="Pipeline" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {stats.map((s) => (
             <Link key={s.label} href={s.href} className="glass-panel p-4 rounded-2xl border border-white/10 hover:border-white/20 transition-colors">
-              <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">{s.label}</div>
+              <div className="text-xs text-on-surface-variant mb-1">{s.label}</div>
               <div className="text-2xl font-bold text-white">{s.value}</div>
             </Link>
           ))}

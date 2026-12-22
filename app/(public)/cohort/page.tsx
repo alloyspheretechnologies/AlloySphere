@@ -1,27 +1,21 @@
-import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPageMetadata } from '@/lib/seo/config';
 import { getCohortOverview } from '@/lib/seo/public-data';
 import { CohortActions } from '@/components/cohort/cohort-actions';
 import { ShareButtons } from '@/components/share/share-buttons';
+import { PageHeader } from '@/components/layout/page-header';
 import { absoluteUrl } from '@/lib/share';
 
 const COHORT_SLUG = 'cohort-1';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Investor-Ready Cohort 1 – Free 4-week founder program and demo day | AlloySphere',
+  title: 'Investor-Ready Cohort 1 – Free 4-week founder program and demo day',
   description:
     'A free 4-week program for early-stage Indian founders: get your profile, metrics and pitch investor-ready, then pitch at an online demo day in front of invited investors.',
   path: '/cohort',
   keywords: ['startup cohort India', 'demo day', 'investor ready', 'pre-seed founders', 'AlloySphere cohort'],
 });
-
-const palette = {
-  '--c-cloud': '#F5F6F8',
-  '--c-muted': '#B9BCC4',
-  '--c-sun': '#FFC83D',
-} as CSSProperties;
 
 function formatDate(value: string | null, withTime = false) {
   if (!value) return 'To be announced';
@@ -48,7 +42,7 @@ export default async function CohortPage() {
 
   if (!cohort) {
     return (
-      <div className="max-w-2xl mx-auto text-center space-y-4" style={{ color: 'var(--c-cloud)' }}>
+      <div className="max-w-2xl mx-auto text-center space-y-4">
         <h1 className="text-3xl font-bold text-white">Investor-Ready Cohort</h1>
         <p className="text-on-surface-variant">The next cohort will be announced soon.</p>
         <Link href="/discover" className="underline">Browse startups meanwhile</Link>
@@ -60,71 +54,74 @@ export default async function CohortPage() {
   const seatsLeft = cohort.seats ? Math.max(cohort.seats - stats.accepted, 0) : null;
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto space-y-12" style={{ ...palette, color: 'var(--c-cloud)' }}>
-      <header className="space-y-4">
-        <p className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--c-sun)' }}>Free · Online · For early-stage founders</p>
-        <h1 className="text-3xl md:text-5xl font-bold text-white">{cohort.name}</h1>
-        {cohort.summary && <p className="text-lg max-w-2xl" style={{ color: 'var(--c-muted)' }}>{cohort.summary}</p>}
-        <p className="text-sm max-w-2xl" style={{ color: 'var(--c-muted)' }}>
-          AlloySphere introduces founders to investors. It does not promise funding.
-        </p>
+    <div className="w-full max-w-[74rem] mx-auto">
+      <PageHeader title={cohort.name} lead={cohort.summary}>
         <ShareButtons
           url={absoluteUrl('/cohort')}
           text={`${cohort.name}: a free 4-week program to get investor-ready, ending in an online demo day.`}
         />
-      </header>
+      </PageHeader>
 
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-3xl bg-graphite text-cloud lg:grid-cols-4">
         {[
           { label: 'Apply by', value: formatDate(cohort.apply_by) },
           { label: 'Starts', value: formatDate(cohort.starts_on) },
           { label: 'Demo day', value: formatDate(cohort.demo_day_at, true) },
           { label: 'Seats', value: seatsLeft === null ? 'Open' : `${seatsLeft} of ${cohort.seats} left` },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <p className="text-xs uppercase tracking-wider" style={{ color: 'var(--c-muted)' }}>{item.label}</p>
-            <p className="mt-1 text-sm font-semibold text-white">{item.value}</p>
+          <div key={item.label} className="-mb-px -mr-px border-b border-r border-cloud/15 p-5 sm:p-7">
+            <dt className="text-sm text-[#b9bdc5]">{item.label}</dt>
+            <dd className="mt-1 text-lg font-semibold leading-snug sm:text-xl">{item.value}</dd>
           </div>
         ))}
-      </section>
+      </dl>
 
-      <div className="grid md:grid-cols-5 gap-8">
-        <section className="md:col-span-3 space-y-4">
-          <h2 className="text-xl font-semibold text-white">What happens</h2>
-          <ol className="space-y-3">
+      <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
+        <section aria-labelledby="weeks-heading">
+          <h2 id="weeks-heading" className="text-2xl font-bold sm:text-3xl">Four weeks, then demo day</h2>
+          <ol className="mt-6 border-l-2 border-white/20">
             {WEEKS.map((w) => (
-              <li key={w.title} className="rounded-xl border border-white/10 p-4">
-                <p className="font-semibold text-white">{w.title}</p>
-                <p className="text-sm mt-1" style={{ color: 'var(--c-muted)' }}>{w.body}</p>
+              <li key={w.title} className="relative pb-8 pl-7">
+                <span aria-hidden="true" className="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full border-2 border-graphite bg-cloud" />
+                <h3 className="text-lg font-semibold">{w.title}</h3>
+                <p className="mt-1 max-w-[36rem] leading-relaxed text-on-surface-variant">{w.body}</p>
               </li>
             ))}
-            <li className="rounded-xl border p-4" style={{ borderColor: 'var(--c-sun)' }}>
-              <p className="font-semibold text-white">Demo day</p>
-              <p className="text-sm mt-1" style={{ color: 'var(--c-muted)' }}>
-                Pitch online to invited investors. They get your AlloySphere profile a week before, and can request your data room afterwards.
+            <li className="relative pl-7">
+              <span aria-hidden="true" className="absolute -left-[13px] top-0.5 h-6 w-6 rounded-full border-2 border-graphite bg-sunshine" />
+              <h3 className="text-lg font-semibold">Demo day</h3>
+              <p className="mt-1 max-w-[36rem] leading-relaxed text-on-surface-variant">
+                Pitch online to invited investors. They get your AlloySphere profile a week before, and can request your data room
+                afterwards.
               </p>
             </li>
           </ol>
-          <p className="text-sm" style={{ color: 'var(--c-muted)' }}>
-            {stats.applied} {stats.applied === 1 ? 'startup has' : 'startups have'} applied so far
-            {stats.investors_attending > 0 ? `, and ${stats.investors_attending} ${stats.investors_attending === 1 ? 'investor has' : 'investors have'} RSVPed for demo day` : ''}.
-          </p>
+          {/* Small numbers put founders off, so counts appear once they mean something. */}
+          {stats.applied >= 5 && (
+            <p className="mt-8 text-on-surface-variant">
+              {stats.applied} startups have applied so far
+              {stats.investors_attending >= 5 ? `, and ${stats.investors_attending} investors have RSVPed for demo day` : ''}.
+            </p>
+          )}
         </section>
 
-        <aside className="md:col-span-2 space-y-4">
+        <aside className="space-y-4 self-start lg:sticky lg:top-24">
           <CohortActions cohortId={cohort.id} cohortName={cohort.name} applicationsOpen={!applyClosed} />
+          <p className="text-sm text-on-surface-variant">
+            AlloySphere introduces founders to investors. It does not promise funding.
+          </p>
         </aside>
       </div>
 
       {lineup.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-white">Demo day lineup</h2>
+        <section className="mt-16 space-y-4">
+          <h2 className="text-2xl font-bold sm:text-3xl">Demo day lineup</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {lineup.map((s) => (
               <Link key={s.startup_id} href={`/startup/${s.slug}`} className="rounded-xl border border-white/10 p-4 hover:border-white/30 transition-colors">
                 <p className="font-semibold text-white">{s.name}</p>
-                <p className="text-xs mt-0.5 capitalize" style={{ color: 'var(--c-muted)' }}>{[s.stage, s.industry].filter(Boolean).join(' · ')}</p>
-                {s.description && <p className="text-sm mt-2 line-clamp-3" style={{ color: 'var(--c-muted)' }}>{s.description}</p>}
+                <p className="text-xs mt-0.5 capitalize text-on-surface-variant">{[s.stage, s.industry].filter(Boolean).join(', ')}</p>
+                {s.description && <p className="text-sm mt-2 line-clamp-3 text-on-surface-variant">{s.description}</p>}
               </Link>
             ))}
           </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
 import { createPageMetadata } from "@/lib/seo/config";
 import { getPublicStartups } from "@/lib/seo/public-data";
 import { buildWebPageSchema } from "@/lib/seo/jsonld";
@@ -36,7 +36,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
   const initialQuery = typeof q === "string" ? q : "";
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto animate-in fade-in">
+    <div className="w-full max-w-[74rem] mx-auto">
       <JsonLd
         data={buildWebPageSchema({
           title: "Discover Startups – Browse Active Ventures",
@@ -54,31 +54,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
         ]}
       />
 
-      <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-on-surface">
-            Discover Startups
-          </h1>
-          <p className="text-on-surface-variant mt-2">
-            Explore active ventures across the AlloySphere ecosystem, review
-            their public journeys, and connect with founding teams.
-          </p>
-        </div>
-        <div className="flex items-center gap-3 text-xs sm:text-sm">
-          <Link
-            href="/opportunities"
-            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"
-          >
-            Browse Opportunities
-          </Link>
-          <Link
-            href="/insights"
-            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-on-surface-variant hover:text-white transition-colors"
-          >
-            Startup Insights
-          </Link>
-        </div>
-      </header>
+      <PageHeader title="Startups building in the open" lead="See what early-stage startups have made so far, follow the ones you like, and find out who is hiring." />
 
       <DiscoverClient initialStartups={startups} initialQuery={initialQuery} />
     </div>

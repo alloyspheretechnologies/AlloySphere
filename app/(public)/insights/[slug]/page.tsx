@@ -48,7 +48,7 @@ export default async function InsightArticlePage({ params }: ArticlePageProps) {
   }
 
   return (
-    <div className="w-full max-w-[820px] mx-auto animate-in fade-in">
+    <div className="w-full max-w-[74rem] mx-auto">
       <JsonLd data={buildArticleSchema(article)} />
 
       <Breadcrumbs
@@ -59,47 +59,25 @@ export default async function InsightArticlePage({ params }: ArticlePageProps) {
         ]}
       />
 
-      <article className="glass-panel p-6 sm:p-10 rounded-3xl border border-white/10 space-y-8">
-        <header className="space-y-4 border-b border-white/10 pb-6">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-on-surface-variant">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-white font-semibold">
-              {article.category}
-            </span>
-            <span>{article.readingTime}</span>
-            <span>&bull;</span>
+      <article className="mx-auto max-w-[46rem]">
+        <header className="pb-10 pt-4 sm:pt-8">
+          <h1 className="text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-[1.05]">{article.title}</h1>
+          <p className="mt-6 text-xl leading-relaxed text-on-surface-variant">{article.description}</p>
+          <p className="mt-6 text-on-surface-variant">
+            By <span className="font-semibold text-white">{article.authorName}</span>, {article.authorRole}. Published{" "}
             <time dateTime={article.publishedAt}>
-              Published{" "}
-              {new Date(article.publishedAt).toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
+              {new Date(article.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
             </time>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
-            {article.title}
-          </h1>
-
-          <p className="text-base text-on-surface-variant leading-relaxed">
-            {article.description}
+            , {article.readingTime}.
           </p>
-
-          <div className="pt-2 text-xs text-on-surface-variant">
-            By <span className="text-white font-medium">{article.authorName}</span>{" "}
-            &mdash; {article.authorRole}
-          </div>
         </header>
 
-        <div className="space-y-8">
+        <div className="space-y-10 border-t border-white/20 pt-10">
           {article.sections.map((sec) => (
-            <section key={sec.heading} className="space-y-3">
-              <h2 className="text-xl font-bold text-white">{sec.heading}</h2>
+            <section key={sec.heading}>
+              <h2 className="text-2xl font-bold">{sec.heading}</h2>
               {sec.paragraphs.map((p, idx) => (
-                <p
-                  key={idx}
-                  className="text-sm sm:text-base text-on-surface-variant leading-relaxed"
-                >
+                <p key={idx} className="mt-4 text-lg leading-[1.7]">
                   {p}
                 </p>
               ))}
@@ -107,27 +85,17 @@ export default async function InsightArticlePage({ params }: ArticlePageProps) {
           ))}
         </div>
 
-        <footer className="pt-6 border-t border-white/10 space-y-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
-            Explore Related Ecosystem Resources
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            {article.relatedLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10 transition-colors"
-              >
-                {link.label} &rarr;
-              </Link>
+        <footer className="mt-12 border-t border-white/20 pt-8">
+          <h2 className="text-xl font-bold">Where to go next</h2>
+          <ul className="mt-4 space-y-1">
+            {[...article.relatedLinks, { href: "/insights", label: "All guides" }].map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="inline-flex min-h-11 items-center text-lg font-semibold underline underline-offset-4">
+                  {link.label}
+                </Link>
+              </li>
             ))}
-            <Link
-              href="/insights"
-              className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-on-surface-variant hover:text-white transition-colors"
-            >
-              All Insights
-            </Link>
-          </div>
+          </ul>
         </footer>
       </article>
     </div>

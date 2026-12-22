@@ -66,7 +66,7 @@ export default function PublicProfilePage() {
       </Link>
 
       <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-white/10 to-transparent" />
+        <div className="absolute top-0 left-0 w-full h-32 bg-surface-container-high" />
         
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
           {profile.avatar_url ? (
@@ -79,7 +79,7 @@ export default function PublicProfilePage() {
           
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
-            <p className="text-sm text-primary uppercase font-bold tracking-wider">{profile.role}</p>
+            <p className="text-sm text-primary font-semibold">{profile.role}</p>
             <p className="text-on-surface-variant mt-1">{profile.headline || 'No headline provided'}</p>
           </div>
           
@@ -100,7 +100,7 @@ export default function PublicProfilePage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-1 space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">Stats</h3>
+            <h3 className="font-bold text-white mb-4 text-sm">Stats</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-on-surface-variant">Followers</span>
@@ -115,7 +115,7 @@ export default function PublicProfilePage() {
           
           {profile.location && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-2 text-sm uppercase tracking-wider">Location</h3>
+              <h3 className="font-bold text-white mb-2 text-sm">Location</h3>
               <p className="text-on-surface flex items-center gap-2 text-sm">
                 <span className="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
                 {profile.location}
@@ -126,7 +126,7 @@ export default function PublicProfilePage() {
 
         <div className="md:col-span-2 space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">About</h3>
+            <h3 className="font-bold text-white mb-4 text-sm">About</h3>
             <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
               {profile.bio || "This user hasn't added a bio yet."}
             </p>
@@ -134,7 +134,7 @@ export default function PublicProfilePage() {
 
           {profile.skills && profile.skills.length > 0 && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">Skills</h3>
+              <h3 className="font-bold text-white mb-4 text-sm">Skills</h3>
               <div className="flex flex-wrap gap-2">
                 {profile.skills.map((skill: string) => (
                   <span key={skill} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface">

@@ -318,7 +318,7 @@ export default function FeedPage() {
           <p className="text-on-surface-variant mt-1">Updates, milestones, and announcements.</p>
         </div>
         <button onClick={() => setShowCreate(true)}
-          className="px-5 py-2 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center gap-2 shadow-glow">
+          className="px-5 py-2 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center gap-2">
           <span className="material-symbols-outlined text-[18px]">add</span> Create Post
         </button>
       </header>
@@ -359,7 +359,7 @@ export default function FeedPage() {
                   </div>
                 </div>
 
-                <div className="inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] uppercase tracking-wider font-bold text-primary mb-3">
+                <div className="inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] font-bold text-primary mb-3">
                   {post.type.replace('_', ' ')}
                 </div>
                 
@@ -537,14 +537,6 @@ export default function FeedPage() {
             <Link href="/discover" className="mt-4 w-full py-2 border border-white/10 rounded-lg text-sm text-white hover:bg-white/5 transition-colors text-center block">
               Discover More
             </Link>
-          </div>
-          
-          <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="text-base font-bold text-on-surface mb-2">Build Your Network</h3>
-            <p className="text-sm text-on-surface-variant mb-4">Engage with posts to discover the next big thing and connect with visionary founders.</p>
-            <div className="h-32 rounded-xl bg-gradient-to-br from-primary/20 to-transparent border border-white/5 flex items-center justify-center">
-              <span className="material-symbols-outlined text-4xl text-primary/50">hub</span>
-            </div>
           </div>
         </div>
       </div>

@@ -37,7 +37,7 @@ export default function HomeActivityStream({ activities }: { activities: Activit
         </h3>
         <div className="text-center py-6">
           <span className="material-symbols-outlined text-[36px] text-on-surface-variant/30 mb-2 block">history</span>
-          <p className="text-sm text-on-surface-variant">No recent activity in the ecosystem.</p>
+          <p className="text-sm text-on-surface-variant">Nothing new yet.</p>
         </div>
       </div>
     );

@@ -18,7 +18,7 @@ export default function HomeTrendingStartups({ startups }: { startups: TrendingS
     return (
       <div className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
         <span className="material-symbols-outlined text-[36px] text-on-surface-variant/30 mb-2 block">rocket</span>
-        <p className="text-sm text-on-surface-variant">No startups in the ecosystem yet. Be the first to launch!</p>
+        <p className="text-sm text-on-surface-variant">No startups here yet.</p>
       </div>
     );
   }

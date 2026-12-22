@@ -60,7 +60,7 @@ export function JoinStartupClient({ token }: { token: string }) {
 
   return (
     <div className={card}>
-      <p className="text-xs uppercase tracking-wider text-on-surface-variant">You&apos;re invited</p>
+      <p className="text-xs text-on-surface-variant">You&apos;re invited</p>
       <h1 className="text-2xl font-bold text-white">Join {preview.startup_name}</h1>
       <p className="text-sm text-on-surface-variant">
         You&apos;ll join the team as {preview.role === "admin" ? "an admin" : "a member"} and show up on its public team page.

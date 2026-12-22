@@ -97,9 +97,8 @@ export default function ProfilePage() {
       {/* Banner + Profile Header */}
       <div className="glass-panel rounded-3xl border border-white/10 relative overflow-hidden">
         {/* Banner */}
-        <div className="h-28 sm:h-32 md:h-40 bg-gradient-to-r from-white/5 via-white/10 to-white/5 relative">
+        <div className="h-28 sm:h-32 md:h-40 bg-surface-container-high relative">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.08),transparent_70%)]" />
-          <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[rgba(10,10,10,0.7)] to-transparent" />
         </div>
 
         {/* Profile Info */}
@@ -126,7 +125,7 @@ export default function ProfilePage() {
                 <p className="text-base text-on-surface-variant mt-1">{profile.headline}</p>
               )}
               <div className="flex flex-wrap gap-2 mt-3">
-                <span className="bg-white/10 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-white">
+                <span className="bg-white/10 px-3 py-1 rounded-full text-xs font-bold text-white">
                   {profile.role}
                 </span>
                 {profile.location && (
@@ -157,19 +156,19 @@ export default function ProfilePage() {
           <div className="flex flex-wrap gap-4 md:gap-6 mt-6 pt-6 border-t border-white/5">
             <div className="text-center min-w-[60px]">
               <div className="text-lg md:text-xl font-bold text-white">{stats.contributions}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant uppercase tracking-wider">Contributions</div>
+              <div className="text-[10px] md:text-xs text-on-surface-variant">Contributions</div>
             </div>
             <div className="text-center min-w-[60px]">
               <div className="text-lg md:text-xl font-bold text-white">{applicationCount}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant uppercase tracking-wider">Applications</div>
+              <div className="text-[10px] md:text-xs text-on-surface-variant">Applications</div>
             </div>
             <div className="text-center min-w-[60px]">
               <div className="text-lg md:text-xl font-bold text-white">{startups.length}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant uppercase tracking-wider">Startups</div>
+              <div className="text-[10px] md:text-xs text-on-surface-variant">Startups</div>
             </div>
             <div className="text-center min-w-[60px]">
               <div className="text-lg md:text-xl font-bold text-white">{stats.followers}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant uppercase tracking-wider">Connections</div>
+              <div className="text-[10px] md:text-xs text-on-surface-variant">Connections</div>
             </div>
           </div>
         </div>
@@ -212,7 +211,7 @@ export default function ProfilePage() {
                 {posts.map((post: any) => (
                   <div key={post.id} className="p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold text-primary">
+                      <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-[10px] font-bold text-primary">
                         {post.type?.replace("_", " ")}
                       </span>
                       <span className="text-[10px] text-on-surface-variant">
@@ -262,7 +261,7 @@ export default function ProfilePage() {
                         <div className="text-sm font-medium text-white">{app.opportunity_title}</div>
                         <div className="text-xs text-on-surface-variant">{app.startup_name} • {new Date(app.applied_at || app.created_at).toLocaleDateString()}</div>
                       </div>
-                      <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-bold ${cfg.bg} ${cfg.text}`}>
+                      <span className={`text-[10px]  px-2 py-0.5 rounded font-bold ${cfg.bg} ${cfg.text}`}>
                         {app.status}
                       </span>
                     </div>
@@ -336,7 +335,7 @@ export default function ProfilePage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-white truncate">{s.name}</div>
-                      <div className="text-[10px] text-on-surface-variant uppercase tracking-wider">{s.industry} • {s.stage?.replace("_", " ")}</div>
+                      <div className="text-[10px] text-on-surface-variant">{s.industry} • {s.stage?.replace("_", " ")}</div>
                     </div>
                   </Link>
                 ))}

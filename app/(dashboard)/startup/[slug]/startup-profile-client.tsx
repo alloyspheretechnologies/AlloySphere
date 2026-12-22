@@ -307,7 +307,7 @@ export function StartupProfileClient({
     <>
       {/* Hero */}
       <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden mb-8 mt-2">
-        <div className="h-32 bg-gradient-to-r from-white/5 via-white/10 to-white/5 relative">
+        <div className="h-32 bg-surface-container-high relative">
           {startup.cover_image && (
             <Image
               src={startup.cover_image}
@@ -530,7 +530,7 @@ export function StartupProfileClient({
                   href="/opportunities"
                   className="text-xs text-on-surface-variant hover:text-white"
                 >
-                  All Opportunities &rarr;
+                  All Opportunities
                 </Link>
               </div>
               <div className="space-y-3">
@@ -610,7 +610,7 @@ export function StartupProfileClient({
                   <div className="text-xs text-on-surface-variant">
                     {m.profile?.headline || ""}
                   </div>
-                  <span className="text-[10px] uppercase font-bold text-on-surface-variant capitalize">
+                  <span className="text-[10px] font-bold text-on-surface-variant capitalize">
                     {m.role}
                   </span>
                 </div>
@@ -653,7 +653,7 @@ export function StartupProfileClient({
                   </h3>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[10px] uppercase px-2 py-1 rounded font-bold ${
+                      className={`text-[10px] px-2 py-1 rounded font-bold ${
                         opp.status === "open"
                           ? "bg-emerald-500/20 text-emerald-400"
                           : "bg-white/5 text-on-surface-variant"
@@ -740,7 +740,7 @@ export function StartupProfileClient({
               href={`/startup/${startup.slug}/journey`}
               className="text-xs text-on-surface-variant hover:text-white"
             >
-              Full Journey Timeline &rarr;
+              Full Journey Timeline
             </Link>
           </div>
           {updates.length > 0 &&

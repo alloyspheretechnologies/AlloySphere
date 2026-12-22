@@ -10,11 +10,14 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { CompanyDetails } from "@/components/legal/legal-page";
 import { COMPANY } from "@/lib/company";
+import { AlloyStage } from "@/components/alloy/alloy-stage";
+import { Faq } from "@/components/layout/faq";
+import { PageHeader, outlineButton, primaryButton } from "@/components/layout/page-header";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About AlloySphere – Collaborative Startup Ecosystem",
+  title: "About AlloySphere: where young startups find their people",
   description:
-    "Learn how AlloySphere unites startup founders, talented builders, and venture investors in one collaborative operating system built for transparent execution.",
+    "AlloySphere is where early-stage founders show their progress, hire their first team and meet investors. Who we are, how it works and what stays private.",
   path: "/about",
   keywords: [
     "About AlloySphere",
@@ -42,15 +45,33 @@ const PLATFORM_FAQS = [
   },
 ];
 
+const SIDES = [
+  {
+    who: "Founders",
+    colour: "#ffd23f",
+    body: "Publish a startup profile and post progress as it happens. List roles, review applicants, and run the team from a private workspace.",
+  },
+  {
+    who: "Talent",
+    colour: "#ffffff",
+    body: "Find startups by stage and sector, see what each role really involves, and apply straight to the founding team.",
+  },
+  {
+    who: "Investors",
+    colour: "#1c1e22",
+    body: "Follow startups through their updates and milestones, then ask for a pitch or data room access when the evidence is there.",
+  },
+];
+
 export default function AboutPage() {
   return (
-    <div className="w-full max-w-[1000px] mx-auto animate-in fade-in space-y-10">
+    <div className="w-full max-w-[74rem] mx-auto">
       <JsonLd data={buildOrganizationSchema()} />
       <JsonLd
         data={buildWebPageSchema({
-          title: "About AlloySphere – Collaborative Startup Ecosystem",
+          title: "About AlloySphere: where young startups find their people",
           description:
-            "Transparent overview of AlloySphere's platform, mission, and security architecture.",
+            "Who runs AlloySphere, how it works for founders, talent and investors, and what stays private.",
           path: "/about",
           type: "AboutPage",
         })}
@@ -64,138 +85,98 @@ export default function AboutPage() {
         ]}
       />
 
-      <header className="glass-panel p-8 sm:p-10 rounded-3xl border border-white/10">
-        <span className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
-          About AlloySphere
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">
-          Where early-stage startups find their people
-        </h1>
-        <p className="text-base text-on-surface-variant leading-relaxed max-w-3xl">
-          AlloySphere brings startup discovery, team recruitment, execution
-          workspaces, and investor collaboration into a single platform. Instead
-          of fragmenting early-stage operations across disconnected job boards,
-          spreadsheets, and slide decks, founders and builders collaborate in
-          one structured ecosystem.
-        </p>
-      </header>
-
-      <section aria-labelledby="how-it-works" className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <h2 id="how-it-works" className="sr-only">
-          Core Platform Capabilities
-        </h2>
-        <div className="glass-panel p-6 rounded-2xl border border-white/10">
-          <h3 className="text-lg font-bold text-white mb-2">For Founders</h3>
-          <p className="text-sm text-on-surface-variant leading-relaxed">
-            Publish a public startup profile and milestone journey, recruit
-            mission-aligned builders, and run daily execution inside private,
-            role-permissioned workspaces.
-          </p>
-        </div>
-        <div className="glass-panel p-6 rounded-2xl border border-white/10">
-          <h3 className="text-lg font-bold text-white mb-2">For Talent</h3>
-          <p className="text-sm text-on-surface-variant leading-relaxed">
-            Discover active ventures by stage and industry, explore transparent
-            role expectations and equity details, and apply directly to founding
-            teams.
-          </p>
-        </div>
-        <div className="glass-panel p-6 rounded-2xl border border-white/10">
-          <h3 className="text-lg font-bold text-white mb-2">For Investors</h3>
-          <p className="text-sm text-on-surface-variant leading-relaxed">
-            Evaluate startups through ongoing execution updates and public
-            milestones, then request structured pitch access through
-            authenticated channels.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        title="Where young startups find their people"
+        lead="An alloy is stronger than the metals that go into it. AlloySphere brings founders, talent and investors into one place, so a startup can show its progress, build its team and meet investors without five different tools."
+      />
 
       <section
-        aria-labelledby="trust-privacy"
-        className="glass-panel p-8 rounded-2xl border border-white/10 space-y-4"
+        aria-labelledby="story"
+        className="grid overflow-hidden rounded-3xl bg-sunshine text-graphite md:grid-cols-[1.15fr_1fr]"
       >
-        <h2 id="trust-privacy" className="text-2xl font-bold text-white">
-          Transparency &amp; Security Principles
-        </h2>
-        <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-          We separate public ecosystem discovery from private venture
-          operations. Public startup pages and open opportunities are indexed so
-          founders can attract talent organically, while internal workspaces,
-          messages, financial documents, and private user profiles stay gated
-          by server-side authentication and Row Level Security.
-        </p>
+        <div className="p-7 sm:p-10 lg:p-14">
+          <h2 id="story" className="text-3xl font-bold sm:text-4xl">
+            It started with 500 phone calls
+          </h2>
+          <p className="mt-5 max-w-[34rem] text-lg leading-relaxed">
+            Our founder sent 100 emails and made 500 calls to get a startup noticed, and heard almost nothing back. The work
+            was real, but nobody could see it. AlloySphere is built so that the work is the first thing people see.
+          </p>
+          <p className="mt-4 max-w-[34rem] text-lg leading-relaxed">
+            We make introductions. We don&apos;t promise funding or jobs.
+          </p>
+        </div>
+        <div className="relative min-h-72">
+          <AlloyStage className="absolute inset-0" />
+        </div>
       </section>
 
-      <section
-        aria-labelledby="company-info"
-        className="glass-panel p-8 rounded-2xl border border-white/10 space-y-4"
-      >
-        <h2 id="company-info" className="text-2xl font-bold text-white">
-          Company Information
+      <section aria-labelledby="how-it-works" className="mt-20">
+        <h2 id="how-it-works" className="text-3xl font-bold sm:text-4xl">
+          What each side does here
         </h2>
-        <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-          AlloySphere is built and operated by {COMPANY.legalName}, a private limited
-          company incorporated in {COMPANY.country}.
-        </p>
-        <CompanyDetails className="text-on-surface-variant" />
-        <p className="text-sm text-on-surface-variant">
-          Read our{" "}
-          <Link href="/terms" className="text-white hover:underline">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="text-white hover:underline">
-            Privacy Policy
-          </Link>
-          .
-        </p>
-      </section>
-
-      <section aria-labelledby="faq-heading" className="space-y-4">
-        <h2 id="faq-heading" className="text-2xl font-bold text-white">
-          Frequently Asked Questions
-        </h2>
-        <div className="space-y-3">
-          {PLATFORM_FAQS.map((faq) => (
-            <div
-              key={faq.question}
-              className="glass-panel p-6 rounded-2xl border border-white/10"
-            >
-              <h3 className="text-base font-bold text-white mb-2">
-                {faq.question}
-              </h3>
-              <p className="text-sm text-on-surface-variant leading-relaxed">
-                {faq.answer}
-              </p>
+        <dl className="mt-8 border-b border-white/20">
+          {SIDES.map((side) => (
+            <div key={side.who} className="grid gap-2 border-t border-white/20 py-6 md:grid-cols-[14rem_1fr] md:gap-10">
+              <dt className="flex items-center gap-3 text-xl font-semibold">
+                <span aria-hidden="true" className="h-4 w-4 rounded-full border border-graphite/40" style={{ background: side.colour }} />
+                {side.who}
+              </dt>
+              <dd className="max-w-[44rem] text-lg leading-relaxed text-on-surface-variant">{side.body}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      <section className="glass-panel p-6 sm:p-8 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-white">
-            Explore the AlloySphere Ecosystem
+      <div className="mt-20 grid gap-12 md:grid-cols-2 lg:gap-20">
+        <section aria-labelledby="trust-privacy">
+          <h2 id="trust-privacy" className="text-2xl font-bold sm:text-3xl">
+            What stays private
           </h2>
-          <p className="text-sm text-on-surface-variant">
-            Browse public startups, open roles, or reach out to our support team.
+          <p className="mt-4 text-lg leading-relaxed text-on-surface-variant">
+            Startup pages and open roles are public, so people can find you. Workspaces, messages, pitch requests, data rooms and
+            private profiles are only for the people you let in. That is enforced on our servers and in the database, not just
+            hidden on the page.
           </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/discover"
-            className="px-5 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors"
-          >
-            Discover Startups
-          </Link>
-          <Link
-            href="/contact"
-            className="px-5 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-white/10 transition-colors"
-          >
-            Contact Us
-          </Link>
-        </div>
+        </section>
+
+        <section aria-labelledby="company-info">
+          <h2 id="company-info" className="text-2xl font-bold sm:text-3xl">
+            The company
+          </h2>
+          <p className="mb-5 mt-4 text-lg leading-relaxed text-on-surface-variant">
+            AlloySphere is built and run by {COMPANY.legalName}, a private limited company incorporated in {COMPANY.country}.
+          </p>
+          <CompanyDetails className="text-on-surface-variant" />
+          <p className="mt-5 text-on-surface-variant">
+            Read our{" "}
+            <Link href="/terms" className="font-semibold text-white underline underline-offset-4">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="font-semibold text-white underline underline-offset-4">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </section>
+      </div>
+
+      <section aria-labelledby="faq-heading" className="mt-20">
+        <h2 id="faq-heading" className="text-2xl font-bold sm:text-3xl">
+          Common questions
+        </h2>
+        <Faq items={PLATFORM_FAQS} />
       </section>
+
+      <div className="mt-14 flex flex-wrap gap-3">
+        <Link href="/discover" className={primaryButton}>
+          Browse startups
+        </Link>
+        <Link href="/contact" className={outlineButton}>
+          Contact us
+        </Link>
+      </div>
     </div>
   );
 }

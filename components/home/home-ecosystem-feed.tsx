@@ -66,7 +66,7 @@ export default function HomeEcosystemFeed({ posts }: { posts: FeedPost[] }) {
                   {post.author?.headline} • {new Date(post.created_at).toLocaleDateString()}
                 </div>
               </div>
-              <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-[9px] uppercase tracking-wider font-bold text-primary">
+              <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-[9px] font-bold text-primary">
                 {post.type?.replace("_", " ")}
               </span>
             </div>

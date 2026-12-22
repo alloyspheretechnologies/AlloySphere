@@ -70,7 +70,7 @@ export default function InvestorProfilePage() {
       </Link>
 
       <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-emerald-500/10 to-transparent" />
+        <div className="absolute top-0 left-0 w-full h-32 bg-surface-container-high" />
         
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
           {profile.avatar_url ? (
@@ -83,7 +83,7 @@ export default function InvestorProfilePage() {
           
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
-            <p className="text-sm text-emerald-400 uppercase font-bold tracking-wider">{investorData?.firm_name || 'Angel Investor'}</p>
+            <p className="text-sm text-emerald-400 font-semibold">{investorData?.firm_name || 'Angel Investor'}</p>
             <p className="text-on-surface-variant mt-1">{profile.headline || 'No headline provided'}</p>
           </div>
           
@@ -119,7 +119,7 @@ export default function InvestorProfilePage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-1 space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">Criteria</h3>
+            <h3 className="font-bold text-white mb-4 text-sm">Criteria</h3>
             <div className="space-y-4 text-sm">
               <div>
                 <span className="text-on-surface-variant block mb-1">Ticket Size</span>
@@ -143,7 +143,7 @@ export default function InvestorProfilePage() {
           
           {profile.location && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-2 text-sm uppercase tracking-wider">Location</h3>
+              <h3 className="font-bold text-white mb-2 text-sm">Location</h3>
               <p className="text-on-surface flex items-center gap-2 text-sm">
                 <span className="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
                 {profile.location}
@@ -154,7 +154,7 @@ export default function InvestorProfilePage() {
 
         <div className="md:col-span-2 space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">Investment Thesis</h3>
+            <h3 className="font-bold text-white mb-4 text-sm">Investment Thesis</h3>
             <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
               {investorData?.investment_thesis || profile.bio || "No investment thesis provided."}
             </p>
@@ -162,7 +162,7 @@ export default function InvestorProfilePage() {
 
           {investorData?.preferred_industries && investorData.preferred_industries.length > 0 && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">Preferred Industries</h3>
+              <h3 className="font-bold text-white mb-4 text-sm">Preferred Industries</h3>
               <div className="flex flex-wrap gap-2">
                 {investorData.preferred_industries.map((ind: string) => (
                   <span key={ind} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface">
@@ -175,7 +175,7 @@ export default function InvestorProfilePage() {
           
           {investorData?.preferred_stages && investorData.preferred_stages.length > 0 && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">Preferred Stages</h3>
+              <h3 className="font-bold text-white mb-4 text-sm">Preferred Stages</h3>
               <div className="flex flex-wrap gap-2">
                 {investorData.preferred_stages.map((stg: string) => (
                   <span key={stg} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface capitalize">

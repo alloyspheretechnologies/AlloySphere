@@ -118,9 +118,9 @@ export function Story({ cohort }: { cohort: ReactNode }) {
     });
   };
 
-  const setScene = (name: SceneName) => (el: HTMLElement | null) => {
-    scenes.current[SCENES.indexOf(name)] = el;
-  };
+  useEffect(() => {
+    scenes.current = SCENES.map((name) => root.current?.querySelector<HTMLElement>(`[data-scene="${name}"]`) ?? null);
+  }, []);
 
   return (
     <div ref={root} className={`${styles.story} ${status === "live" ? styles.live : ""}`}>
@@ -128,7 +128,7 @@ export function Story({ cohort }: { cohort: ReactNode }) {
         <AlloyCanvas getPose={getPose} onStatus={setStatus} paused={paused} className={styles.canvas} />
       </div>
 
-      <section ref={setScene("hero")} className={`${styles.scene} ${styles.graphite}`}>
+      <section data-scene="hero" className={`${styles.scene} ${styles.graphite}`}>
         <div className={styles.inner}>
           <Still scene="hero" priority />
           <div className={styles.words} data-words>
@@ -193,7 +193,7 @@ export function Story({ cohort }: { cohort: ReactNode }) {
         <section
           key={role.scene}
           id={role.scene}
-          ref={setScene(role.scene)}
+          data-scene={role.scene}
           aria-labelledby={`${role.scene}-title`}
           className={`${styles.scene} ${role.ground} ${i === 1 ? styles.right : ""}`}
         >
@@ -224,7 +224,7 @@ export function Story({ cohort }: { cohort: ReactNode }) {
       ))}
 
       <section
-        ref={setScene("together")}
+        data-scene="together"
         aria-labelledby="together-title"
         className={`${styles.scene} ${styles.graphite} ${styles.together}`}
       >

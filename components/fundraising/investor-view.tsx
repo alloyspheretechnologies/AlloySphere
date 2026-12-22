@@ -238,13 +238,13 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {f.ask_amount ? (
                   <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
-                    <div className="text-xs text-on-surface-variant uppercase mb-1">Raising</div>
+                    <div className="text-xs text-on-surface-variant mb-1">Raising</div>
                     <div className="text-xl font-bold text-white">{formatMoney(f.ask_amount, f.currency)}</div>
                   </div>
                 ) : null}
                 {f.committed_amount ? (
                   <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
-                    <div className="text-xs text-on-surface-variant uppercase mb-1">Committed</div>
+                    <div className="text-xs text-on-surface-variant mb-1">Committed</div>
                     <div className="text-xl font-bold text-white">{formatMoney(f.committed_amount, f.currency)}</div>
                     {progress > 0 && (
                       <div className="h-1.5 rounded-full bg-white/5 overflow-hidden mt-2" aria-label={`${progress}% committed`}>
@@ -255,7 +255,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                 ) : null}
                 {f.min_ticket ? (
                   <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
-                    <div className="text-xs text-on-surface-variant uppercase mb-1">Minimum ticket</div>
+                    <div className="text-xs text-on-surface-variant mb-1">Minimum ticket</div>
                     <div className="text-xl font-bold text-white">{formatMoney(f.min_ticket, f.currency)}</div>
                   </div>
                 ) : null}
@@ -269,7 +269,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {metrics.map((m) => (
                   <div key={m.label} className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
-                    <div className="text-xs text-on-surface-variant uppercase mb-1">{m.label}</div>
+                    <div className="text-xs text-on-surface-variant mb-1">{m.label}</div>
                     <div className="text-lg font-bold text-white break-words">{m.value}</div>
                   </div>
                 ))}

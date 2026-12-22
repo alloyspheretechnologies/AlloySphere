@@ -62,7 +62,7 @@ export function AiBioHelper({ headline, bio, skills, onHeadline, onBio }: AiBioH
         <div className="space-y-3">
           {draft.headline && (
             <div className="rounded-lg bg-white/[0.03] border border-white/5 p-3 space-y-2">
-              <div className="text-[11px] uppercase tracking-wider text-on-surface-variant">Headline</div>
+              <div className="text-[11px] text-on-surface-variant">Headline</div>
               <p className="text-sm text-white">{draft.headline}</p>
               <button
                 type="button"
@@ -75,7 +75,7 @@ export function AiBioHelper({ headline, bio, skills, onHeadline, onBio }: AiBioH
           )}
           {draft.bio && (
             <div className="rounded-lg bg-white/[0.03] border border-white/5 p-3 space-y-2">
-              <div className="text-[11px] uppercase tracking-wider text-on-surface-variant">Bio</div>
+              <div className="text-[11px] text-on-surface-variant">Bio</div>
               <p className="text-sm text-white whitespace-pre-line">{draft.bio}</p>
               <button
                 type="button"
@@ -88,7 +88,7 @@ export function AiBioHelper({ headline, bio, skills, onHeadline, onBio }: AiBioH
           )}
           {draft.tips && (
             <div className="space-y-1">
-              <div className="text-[11px] uppercase tracking-wider text-on-surface-variant">To make it stronger</div>
+              <div className="text-[11px] text-on-surface-variant">To make it stronger</div>
               <AiText text={draft.tips} />
             </div>
           )}

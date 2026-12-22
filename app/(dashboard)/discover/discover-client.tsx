@@ -41,6 +41,9 @@ interface DiscoverClientProps {
   initialQuery?: string;
 }
 
+const stageLabel = (stage?: string | null) =>
+  stage === "mvp" ? "MVP" : (stage ?? "").replace("_", " ");
+
 export function DiscoverClient({
   initialStartups,
   initialQuery = "",
@@ -261,7 +264,7 @@ export function DiscoverClient({
                     : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
                 }`}
               >
-                {stage === "all" ? "All Stages" : stage.replace("_", " ")}
+                {stage === "all" ? "All stages" : stageLabel(stage)}
               </button>
             )
           )}
@@ -361,7 +364,7 @@ export function DiscoverClient({
                 )}
                 <div className="flex items-center gap-2">
                   <span className="bg-white/5 text-on-surface-variant px-2 py-1 rounded text-xs font-semibold capitalize">
-                    {startup.stage?.replace("_", " ")}
+                    {stageLabel(startup.stage)}
                   </span>
                   <button
                     onClick={() => handleSave(startup.id)}
@@ -441,7 +444,7 @@ export function DiscoverClient({
                   href={`/startup/${startup.slug}/journey`}
                   className="text-xs hover:text-white transition-colors"
                 >
-                  Journey &rarr;
+                  See progress
                 </Link>
               </div>
 
@@ -450,7 +453,7 @@ export function DiscoverClient({
                   href={`/startup/${startup.slug}${fundraising.has(startup.id) && profile?.role === "investor" ? "?tab=fundraising" : ""}`}
                   className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl transition-colors border border-white/10 hover:border-white/20 text-sm font-semibold text-center btn-glow"
                 >
-                  View Profile
+                  View profile
                 </Link>
                 <button
                   onClick={() => handleFollow(startup.id)}

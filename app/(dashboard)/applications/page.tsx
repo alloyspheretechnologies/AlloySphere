@@ -128,7 +128,7 @@ export default function ApplicationsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`text-xs uppercase tracking-wider px-3 py-1 rounded font-bold ${cfg.bg} ${cfg.text}`}>{copy.label}</span>
+                    <span className={`text-xs  px-3 py-1 rounded font-bold ${cfg.bg} ${cfg.text}`}>{copy.label}</span>
                     {app.status === "accepted" && (
                       <Link href="/workspace" className="text-xs px-3 py-1 rounded-lg bg-primary text-on-primary font-semibold hover:bg-primary/90">
                         Open team workspace
@@ -165,7 +165,7 @@ export default function ApplicationsPage() {
                   </p>
                   {app.founder_note && (
                     <div className="rounded-lg bg-primary/5 border border-primary/20 p-3">
-                      <div className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">
+                      <div className="text-[10px] text-primary font-semibold mb-1">
                         Message from {app.startup_name || "the startup"}
                         {app.founder_note_at ? ` • ${waitingLabel(daysSince(app.founder_note_at))}` : ""}
                       </div>
@@ -187,7 +187,7 @@ export default function ApplicationsPage() {
                     return (
                       <div key={step} className="flex items-center gap-2 sm:flex-1 min-w-0">
                         <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-white/10"}`} />
-                        <span className={`text-[10px] uppercase tracking-wider truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{STATUS_COPY[step as AppStatus].label}</span>
+                        <span className={`text-[10px]  truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{STATUS_COPY[step as AppStatus].label}</span>
                         {i < 3 && <div className={`hidden sm:block flex-1 h-px ${isActive && i < currentIdx ? "bg-white/30" : "bg-white/5"}`} />}
                       </div>
                     );

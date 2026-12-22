@@ -7,11 +7,14 @@ import type { AlloyPose } from "./alloy-engine";
 
 const BASE: AlloyPose = { x: 0, y: 0.02, size: 0.7, rx: 0.3, ry: -0.9, rz: -0.3, open: [0.16, 0.16, 0.16], filings: 0.7, shadow: 0.6 };
 
+const STILLS = ["founders", "talent", "investors"] as const;
+
 /**
  * A small standalone sphere for pages other than the landing page.
+ * `className` must position the box (relative or absolute) and give it a size.
  * `focus` slides one piece out: 0 founders, 1 talent, 2 investors.
  */
-export function AlloyStage({ focus = null, className = "" }: { focus?: 0 | 1 | 2 | null; className?: string }) {
+export function AlloyStage({ focus = null, className = "relative" }: { focus?: 0 | 1 | 2 | null; className?: string }) {
   const [status, setStatus] = useState<AlloyStatus>("loading");
   const focusRef = useRef(focus);
   // The render loop reads this between frames, so it must not restart the scene.
@@ -27,13 +30,13 @@ export function AlloyStage({ focus = null, className = "" }: { focus?: 0 | 1 | 2
   }, []);
 
   return (
-    <div className={`relative ${className}`} aria-hidden="true">
+    <div className={className} aria-hidden="true">
       <Image
-        src="/alloy/hero.webp"
+        src={`/alloy/${status === "static" && focus !== null ? STILLS[focus] : "hero"}.webp`}
         alt=""
         fill
         sizes="(max-width: 768px) 80vw, 40vw"
-        className={`object-contain transition-opacity duration-500 ${status === "live" ? "opacity-0" : ""}`}
+        className={`object-contain p-[6%] transition-opacity duration-500 ${status === "live" ? "opacity-0" : ""}`}
       />
       <AlloyCanvas getPose={getPose} onStatus={setStatus} className="absolute inset-0 h-full w-full" />
     </div>

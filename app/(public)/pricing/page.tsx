@@ -1,10 +1,12 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPageMetadata } from '@/lib/seo/config';
 import { buildFaqSchema } from '@/lib/seo/jsonld';
 import { JsonLd } from '@/components/seo/json-ld';
 import { CheckoutButton } from '@/components/billing/checkout-button';
+import { Faq } from '@/components/layout/faq';
+import { PageHeader, outlineButton, primaryButton, sunButton } from '@/components/layout/page-header';
 import { EARLY_FOUNDER_SEATS, FREE_FOUNDER_LIMITS, PLANS, formatInr, isBillingEnabled } from '@/lib/billing/plans';
 
 export const metadata: Metadata = createPageMetadata({
@@ -14,15 +16,6 @@ export const metadata: Metadata = createPageMetadata({
   path: '/pricing',
   keywords: ['AlloySphere pricing', 'startup platform pricing India', 'founder pro', 'investor ready cohort', 'demo day India'],
 });
-
-// Approved brand palette.
-const palette = {
-  '--price-graphite': '#2B2D31',
-  '--price-graphite-2': '#36393F',
-  '--price-cloud': '#F5F6F8',
-  '--price-muted': '#B9BCC4',
-  '--price-sun': '#FFC83D',
-} as CSSProperties;
 
 const FAQS = [
   {
@@ -53,100 +46,80 @@ const FAQS = [
 
 function Check({ children, soon }: { children: ReactNode; soon?: boolean }) {
   return (
-    <li className="flex gap-2 text-sm leading-relaxed">
-      <span aria-hidden="true" style={{ color: 'var(--price-sun)' }}>✓</span>
+    <li className="flex gap-3 leading-relaxed">
+      <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.6">
+        <path d="m3.5 10.5 4.2 4.2 8.8-9.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       <span>
         {children}
-        {soon && (
-          <span className="ml-2 text-[10px] uppercase tracking-wider" style={{ color: 'var(--price-muted)' }}>
-            Coming soon
-          </span>
-        )}
+        {soon && <span className="opacity-70"> (coming soon)</span>}
       </span>
     </li>
   );
 }
 
-const cardClass = 'rounded-2xl p-6 flex flex-col gap-5 border';
-const primaryButton =
-  'inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-60';
-const secondaryButton =
-  'inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold border transition-colors';
+function Price({ children, per }: { children: ReactNode; per?: string }) {
+  return (
+    <p className="mt-3 text-4xl font-bold tracking-tight [font-stretch:112%]">
+      {children}
+      {per && <span className="text-base font-normal tracking-normal opacity-75"> {per}</span>}
+    </p>
+  );
+}
+
+const card = 'flex flex-col gap-6 rounded-3xl p-6 sm:p-8';
 
 export default function PricingPage() {
   const billingEnabled = isBillingEnabled();
 
   return (
-    <div className="w-full max-w-[1100px] mx-auto space-y-14" style={{ ...palette, color: 'var(--price-cloud)' }}>
+    <div className="w-full max-w-[74rem] mx-auto">
       <JsonLd data={buildFaqSchema(FAQS)} />
 
-      <header className="text-center space-y-4 max-w-2xl mx-auto">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: 'var(--price-sun)' }}>
-          Pricing
+      <PageHeader
+        title="Start free. Pay when it brings investors closer."
+        lead="Talent and investors use AlloySphere free. Founders get a full free plan, and fair prices in rupees when they want more."
+      />
+      {!billingEnabled && (
+        <p className="-mt-4 mb-10 inline-block rounded-lg bg-sunshine px-4 py-3 font-semibold text-graphite sm:-mt-6">
+          Early access: every plan is free right now. Paid plans open after our first demo day.
         </p>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Start free. Pay only when it gets you closer to investors.</h1>
-        <p className="text-base" style={{ color: 'var(--price-muted)' }}>
-          Talent and investors use AlloySphere free. Founders get a generous free plan and India-friendly prices when they want more.
-        </p>
-        {!billingEnabled && (
-          <p
-            className="inline-block rounded-full px-4 py-1.5 text-xs font-medium"
-            style={{ background: 'var(--price-graphite-2)', color: 'var(--price-sun)' }}
-          >
-            Early access: every plan is free right now. Paid plans open after our first demo day.
-          </p>
-        )}
-      </header>
+      )}
 
-      <section aria-labelledby="founders-heading" className="space-y-6">
-        <h2 id="founders-heading" className="text-xl font-semibold">For founders</h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          <article className={cardClass} style={{ background: 'var(--price-graphite)', borderColor: 'rgba(245,246,248,0.08)' }}>
+      <section aria-labelledby="founders-heading">
+        <h2 id="founders-heading" className="text-2xl font-bold sm:text-3xl">For founders</h2>
+        <div className="mt-6 grid gap-5 lg:grid-cols-3">
+          <article className={`${card} glass-panel`}>
             <div>
-              <h3 className="text-lg font-semibold">Free</h3>
-              <p className="mt-2 text-3xl font-bold">₹0</p>
-              <p className="text-xs" style={{ color: 'var(--price-muted)' }}>Forever</p>
+              <h3 className="text-xl font-semibold">Free</h3>
+              <Price>₹0</Price>
+              <p className="mt-2 text-sm text-on-surface-variant">For as long as you like</p>
             </div>
-            <ul className="space-y-2 flex-1">
+            <ul className="flex-1 space-y-3">
               <Check>Startup profile and team page</Check>
               <Check>{FREE_FOUNDER_LIMITS.startups} startup with its own data room</Check>
               <Check>Unlimited job posts</Check>
               <Check>Request intros to investors and receive their pitch requests</Check>
               <Check>{FREE_FOUNDER_LIMITS.aiAssistsPerMonth} AI assists a month</Check>
             </ul>
-            <Link
-              href="/role-selection"
-              className={secondaryButton}
-              style={{ borderColor: 'var(--price-muted)', color: 'var(--price-cloud)' }}
-            >
+            <Link href="/role-selection" className={`${outlineButton} w-full`}>
               Create your startup
             </Link>
           </article>
 
-          <article
-            className={`${cardClass} relative`}
-            style={{ background: 'var(--price-graphite)', borderColor: 'var(--price-sun)' }}
-          >
-            <span
-              className="absolute -top-3 left-6 rounded-full px-3 py-0.5 text-[11px] font-semibold"
-              style={{ background: 'var(--price-sun)', color: 'var(--price-graphite)' }}
-            >
-              Most popular
-            </span>
+          <article className={`${card} bg-graphite text-cloud`}>
             <div>
-              <h3 className="text-lg font-semibold">Founder Pro</h3>
-              <p className="mt-2 text-3xl font-bold">
-                {formatInr(PLANS.founder_pro_monthly.amountPaise)}
-                <span className="text-sm font-normal" style={{ color: 'var(--price-muted)' }}> / month</span>
-              </p>
-              <p className="text-xs" style={{ color: 'var(--price-muted)' }}>
-                or {formatInr(PLANS.founder_pro_yearly.amountPaise)} a year.{' '}
-                <span style={{ color: 'var(--price-sun)' }}>
-                  First 100 founders: {formatInr(PLANS.founder_pro_early_monthly.amountPaise)} a month, locked for life.
+              <h3 className="text-xl font-semibold">Founder Pro</h3>
+              <Price per="a month">{formatInr(PLANS.founder_pro_monthly.amountPaise)}</Price>
+              <p className="mt-2 text-sm text-[#b9bdc5]">
+                Or {formatInr(PLANS.founder_pro_yearly.amountPaise)} a year.{' '}
+                <span className="font-semibold text-sunshine">
+                  The first {EARLY_FOUNDER_SEATS} founders pay {formatInr(PLANS.founder_pro_early_monthly.amountPaise)} a month for as
+                  long as they stay subscribed.
                 </span>
               </p>
             </div>
-            <ul className="space-y-2 flex-1">
+            <ul className="flex-1 space-y-3">
               <Check>Everything in Free</Check>
               <Check>Unlimited AI deck and pitch assists</Check>
               <Check>More than one startup and data room</Check>
@@ -158,31 +131,28 @@ export default function PricingPage() {
                 planCode="founder_pro_monthly"
                 label="Get Founder Pro monthly"
                 billingEnabled={billingEnabled}
-                className={primaryButton}
-                style={{ background: 'var(--price-sun)', color: 'var(--price-graphite)' }}
+                className={`${sunButton} w-full`}
               />
               {billingEnabled && (
                 <CheckoutButton
                   planCode="founder_pro_yearly"
                   label={`Pay yearly (${formatInr(PLANS.founder_pro_yearly.amountPaise)})`}
                   billingEnabled={billingEnabled}
-                  className={secondaryButton}
-                  style={{ borderColor: 'var(--price-muted)', color: 'var(--price-cloud)' }}
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-cloud/35 px-6 text-[15px] font-semibold text-cloud transition-colors hover:border-cloud disabled:opacity-60"
                 />
               )}
             </div>
           </article>
 
-          <article className={cardClass} style={{ background: 'var(--price-graphite)', borderColor: 'rgba(245,246,248,0.08)' }}>
+          <article className={`${card} glass-panel`}>
             <div>
-              <h3 className="text-lg font-semibold">Investor-Ready Cohort</h3>
-              <p className="mt-2 text-3xl font-bold">
-                {formatInr(PLANS.cohort_seat.amountPaise)}
-                <span className="text-sm font-normal" style={{ color: 'var(--price-muted)' }}> / cohort</span>
+              <h3 className="text-xl font-semibold">Investor-Ready Cohort</h3>
+              <Price per="a cohort">{formatInr(PLANS.cohort_seat.amountPaise)}</Price>
+              <p className="mt-2 text-sm font-semibold">
+                <span className="rounded bg-sunshine px-1.5 py-0.5 text-graphite">Cohort 1 (January 2027) is free</span>
               </p>
-              <p className="text-xs" style={{ color: 'var(--price-sun)' }}>Cohort 1 (January 2027) is free</p>
             </div>
-            <ul className="space-y-2 flex-1">
+            <ul className="flex-1 space-y-3">
               <Check>4 weeks of structured investor prep</Check>
               <Check>Feedback on your pitch deck from the AlloySphere team</Check>
               <Check>A slot at the online demo day with invited investors</Check>
@@ -192,69 +162,62 @@ export default function PricingPage() {
               planCode="cohort_seat"
               label="Reserve a cohort seat"
               billingEnabled={billingEnabled}
-              className={secondaryButton}
-              style={{ borderColor: 'var(--price-muted)', color: 'var(--price-cloud)' }}
+              className={`${outlineButton} w-full`}
             />
           </article>
         </div>
-
-        <p className="text-sm" style={{ color: 'var(--price-muted)' }}>
+        <p className="mt-6 text-on-surface-variant">
           Hiring? Boost any job to the top of Jobs and in front of matching talent for{' '}
-          <strong style={{ color: 'var(--price-cloud)' }}>{formatInr(PLANS.job_boost.amountPaise)} for 30 days</strong>, from your
-          startup&apos;s job list.
+          <strong className="text-white">{formatInr(PLANS.job_boost.amountPaise)} for 30 days</strong>, from your startup&apos;s job
+          list.
         </p>
       </section>
 
-      <section aria-labelledby="others-heading" className="grid gap-6 md:grid-cols-2">
-        <h2 id="others-heading" className="sr-only">For talent and investors</h2>
-        <article className={cardClass} style={{ background: 'var(--price-graphite)', borderColor: 'rgba(245,246,248,0.08)' }}>
-          <div>
-            <h3 className="text-lg font-semibold">Talent</h3>
-            <p className="mt-2 text-3xl font-bold">Free forever</p>
-          </div>
-          <ul className="space-y-2 flex-1">
-            <Check>Build your profile and portfolio</Check>
-            <Check>Roles matched to your skills, with pay where the startup lists it</Check>
-            <Check>Apply to every startup role, save roles and track each reply</Check>
-            <Check>Join startup workspaces and teams</Check>
-          </ul>
-          <Link href="/opportunities" className={secondaryButton} style={{ borderColor: 'var(--price-muted)', color: 'var(--price-cloud)' }}>
-            Browse opportunities
-          </Link>
-        </article>
-
-        <article className={cardClass} style={{ background: 'var(--price-graphite)', borderColor: 'rgba(245,246,248,0.08)' }}>
-          <div>
-            <h3 className="text-lg font-semibold">Investors</h3>
-            <p className="mt-2 text-3xl font-bold">Free</p>
-            <p className="text-xs" style={{ color: 'var(--price-muted)' }}>
-              Investor Pro ({formatInr(PLANS.investor_pro_monthly.amountPaise)} a month) arrives later with saved searches, alerts and early demo day access.
+      <section aria-labelledby="others-heading" className="mt-20">
+        <h2 id="others-heading" className="text-2xl font-bold sm:text-3xl">For talent and investors</h2>
+        <div className="mt-6 grid border-y border-white/20 md:grid-cols-2 md:divide-x md:divide-white/20">
+          <article className="flex flex-col gap-5 py-8 md:pr-10">
+            <div>
+              <h3 className="text-xl font-semibold">Talent</h3>
+              <Price>Free forever</Price>
+            </div>
+            <ul className="flex-1 space-y-3">
+              <Check>Build your profile and portfolio</Check>
+              <Check>Roles matched to your skills, with pay where the startup lists it</Check>
+              <Check>Apply to every startup role, save roles and track each reply</Check>
+              <Check>Join startup workspaces and teams</Check>
+            </ul>
+            <Link href="/opportunities" className={`${primaryButton} self-start`}>
+              Browse open roles
+            </Link>
+          </article>
+          <article className="flex flex-col gap-5 border-t border-white/20 py-8 md:border-t-0 md:pl-10">
+            <div>
+              <h3 className="text-xl font-semibold">Investors</h3>
+              <Price>Free</Price>
+            </div>
+            <ul className="flex-1 space-y-3">
+              <Check>Browse and follow startups</Check>
+              <Check>Send pitch requests and request data room access</Check>
+              <Check>Invitations to cohort demo days</Check>
+            </ul>
+            <p className="text-sm text-on-surface-variant">
+              Investor Pro ({formatInr(PLANS.investor_pro_monthly.amountPaise)} a month) comes later, with saved searches, alerts and
+              early demo day access.
             </p>
-          </div>
-          <ul className="space-y-2 flex-1">
-            <Check>Browse and follow startups</Check>
-            <Check>Send pitch requests and request data room access</Check>
-            <Check>Invitations to cohort demo days</Check>
-          </ul>
-          <Link href="/discover" className={secondaryButton} style={{ borderColor: 'var(--price-muted)', color: 'var(--price-cloud)' }}>
-            Discover startups
-          </Link>
-        </article>
+            <Link href="/discover" className={`${primaryButton} self-start`}>
+              Browse startups
+            </Link>
+          </article>
+        </div>
       </section>
 
-      <section aria-labelledby="faq-heading" className="space-y-4 max-w-3xl">
-        <h2 id="faq-heading" className="text-xl font-semibold">Questions</h2>
-        <dl className="space-y-5">
-          {FAQS.map((faq) => (
-            <div key={faq.question}>
-              <dt className="font-medium">{faq.question}</dt>
-              <dd className="mt-1 text-sm leading-relaxed" style={{ color: 'var(--price-muted)' }}>{faq.answer}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-xs" style={{ color: 'var(--price-muted)' }}>
+      <section aria-labelledby="faq-heading" className="mt-20">
+        <h2 id="faq-heading" className="text-2xl font-bold sm:text-3xl">Questions about paying</h2>
+        <Faq items={FAQS} />
+        <p className="mt-6 text-sm text-on-surface-variant">
           Prices are in Indian rupees. Taxes are added where applicable. See our{' '}
-          <Link href="/terms" className="underline">Terms</Link> for refunds and cancellations.
+          <Link href="/terms" className="underline underline-offset-4">Terms</Link> for refunds and cancellations.
         </p>
       </section>
     </div>

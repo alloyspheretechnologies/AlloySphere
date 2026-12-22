@@ -125,9 +125,9 @@ export function CohortActions({ cohortId, cohortName, applicationsOpen }: Props)
     }
   };
 
-  const box = "rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4";
+  const box = "rounded-2xl glass-panel p-6 sm:p-8 space-y-4";
   const button =
-    "inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold bg-[#FFC83D] text-[#2B2D31] hover:opacity-90 disabled:opacity-60";
+    "inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold bg-primary text-on-primary min-h-12 hover:opacity-90 disabled:opacity-60";
 
   if (viewer.kind === "loading") return <div className={box}><p className="text-sm text-on-surface-variant">Loading…</p></div>;
 

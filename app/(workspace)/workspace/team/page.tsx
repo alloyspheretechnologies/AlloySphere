@@ -81,7 +81,7 @@ export default function TeamPage() {
 
       <div className="glass-panel rounded-2xl border border-white/10 overflow-x-auto">
         <div className="min-w-[520px]">
-          <div className="grid grid-cols-[1fr_auto_auto_auto] gap-4 px-4 sm:px-6 py-3 border-b border-white/5 text-xs text-on-surface-variant uppercase tracking-wider font-semibold">
+          <div className="grid grid-cols-[1fr_auto_auto_auto] gap-4 px-4 sm:px-6 py-3 border-b border-white/5 text-xs text-on-surface-variant font-semibold">
             <span>Member</span>
             <span>Role</span>
             <span>Status</span>
@@ -102,7 +102,7 @@ export default function TeamPage() {
                   <div className="text-xs text-on-surface-variant truncate">{m.profile?.headline || m.profile?.role || ""}</div>
                 </div>
               </div>
-              <span className={`text-xs font-bold uppercase px-2 py-1 rounded capitalize ${
+              <span className={`text-xs font-bold px-2 py-1 rounded capitalize ${
                 m.role === "owner" ? "bg-white/10 text-white" :
                 m.role === "admin" ? "bg-amber-500/20 text-amber-400" :
                 "bg-white/5 text-on-surface-variant"

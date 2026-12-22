@@ -47,19 +47,19 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
         </h3>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3 mb-4">
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Applications</div>
+            <div className="text-xs text-on-surface-variant mb-1">Applications</div>
             <div className="text-xl font-bold text-white">{founderData.applicationsReceived}</div>
           </div>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Pending</div>
+            <div className="text-xs text-on-surface-variant mb-1">Pending</div>
             <div className="text-xl font-bold text-amber-400">{founderData.pendingApplications}</div>
           </div>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Open Roles</div>
+            <div className="text-xs text-on-surface-variant mb-1">Open Roles</div>
             <div className="text-xl font-bold text-white">{founderData.openRoles}</div>
           </div>
           <Link href="/workspace/fundraising" className="p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:border-white/20 transition-colors">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Investor Ready</div>
+            <div className="text-xs text-on-surface-variant mb-1">Investor Ready</div>
             <div className={`text-xl font-bold ${founderData.readinessScore >= 80 ? "text-emerald-400" : "text-amber-400"}`}>{founderData.readinessScore}%</div>
           </Link>
         </div>
@@ -101,25 +101,25 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
         </h3>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3 mb-4">
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Applications</div>
+            <div className="text-xs text-on-surface-variant mb-1">Applications</div>
             <div className="text-xl font-bold text-white">{talentData.totalApplications}</div>
           </div>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Accepted</div>
+            <div className="text-xs text-on-surface-variant mb-1">Accepted</div>
             <div className="text-xl font-bold text-emerald-400">{talentData.acceptedApplications}</div>
           </div>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">In progress</div>
+            <div className="text-xs text-on-surface-variant mb-1">In progress</div>
             <div className="text-xl font-bold text-amber-400">{talentData.pendingApplications}</div>
           </div>
           <Link href="/jobs" className="p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:bg-white/5 transition-colors">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Saved roles</div>
+            <div className="text-xs text-on-surface-variant mb-1">Saved roles</div>
             <div className="text-xl font-bold text-white">{talentData.savedCount}</div>
           </Link>
         </div>
         <div className="mt-4 pt-4 border-t border-white/5">
           <div className="flex items-baseline justify-between gap-2 mb-3">
-            <div className="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">
+            <div className="text-xs text-on-surface-variant font-semibold">
               {talentData.personalised ? "Recommended for you" : "Newest roles"}
             </div>
             {!talentData.hasSkills && (
@@ -183,15 +183,15 @@ export default function HomeRoleWidgets({ role, founderData, talentData, investo
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 mb-4">
           <Link href="/shortlist" className="p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:border-white/20 transition-colors">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Shortlist</div>
+            <div className="text-xs text-on-surface-variant mb-1">Shortlist</div>
             <div className="text-xl font-bold text-white">{investorData.watchlistCount}</div>
           </Link>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Portfolio</div>
+            <div className="text-xs text-on-surface-variant mb-1">Portfolio</div>
             <div className="text-xl font-bold text-white">{investorData.portfolioCount}</div>
           </div>
           <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
-            <div className="text-xs text-on-surface-variant uppercase mb-1">Raising Now</div>
+            <div className="text-xs text-on-surface-variant mb-1">Raising Now</div>
             <div className="text-xl font-bold text-emerald-400">{investorData.raisingCount}</div>
           </div>
         </div>

@@ -36,7 +36,7 @@ export default async function DashboardLayout({
     return (
       <div className="flex flex-col min-h-screen bg-graphite">
         <PublicNavbar />
-        <main className="theme-cloud flex-1 min-w-0 w-full pt-24 pb-20 px-4 sm:px-6 lg:px-8">
+        <main className="theme-cloud flex-1 min-w-0 w-full pt-24 pb-20 px-5 sm:px-8 lg:px-12">
           {children}
         </main>
         <PublicFooter />
@@ -47,7 +47,7 @@ export default async function DashboardLayout({
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <TopNav />
-      <div className="flex flex-1 pt-12 md:pt-20 pb-[72px] md:pb-0">
+      <div className="flex flex-1 pt-16 md:pt-20 pb-[72px] md:pb-0">
         <SideNav />
         <main className="flex-1 min-w-0 w-full md:ml-64 p-3 sm:p-4 lg:p-8">
           {children}

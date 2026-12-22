@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo/config";
 import { buildWebPageSchema } from "@/lib/seo/jsonld";
@@ -19,7 +20,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function ContactPage() {
   return (
-    <div className="w-full max-w-[960px] mx-auto animate-in fade-in space-y-8">
+    <div className="w-full max-w-[74rem] mx-auto">
       <JsonLd
         data={buildWebPageSchema({
           title: "Contact & Support | AlloySphere",
@@ -37,85 +38,42 @@ export default function ContactPage() {
         ]}
       />
 
-      <header className="glass-panel p-8 sm:p-10 rounded-3xl border border-white/10">
-        <span className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
-          Contact &amp; Support
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">
-          Get in Touch with AlloySphere
-        </h1>
-        <p className="text-base text-on-surface-variant leading-relaxed max-w-2xl">
-          Have questions about listing your startup, finding builder
-          opportunities, managing workspace access, or reporting a technical
-          issue? Reach out directly using the channels below.
-        </p>
-      </header>
+      <PageHeader
+        title="Talk to us"
+        lead="Questions about your account, your startup page or a role you applied for? Email us and a person will answer."
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section className="glass-panel p-6 rounded-2xl border border-white/10 space-y-3">
-          <h2 className="text-lg font-bold text-white">General &amp; Account Support</h2>
-          <p className="text-sm text-on-surface-variant leading-relaxed">
-            For onboarding assistance, profile visibility questions, or startup
-            listing inquiries:
-          </p>
-          <a
-            href="mailto:support@alloysphere.online"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline"
-          >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-              mail
-            </span>
+      <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
+        <a
+          href="mailto:support@alloysphere.online"
+          className="group flex min-h-64 flex-col justify-between rounded-3xl bg-sunshine p-7 text-graphite sm:p-10"
+        >
+          <span className="max-w-[28rem] text-lg leading-relaxed">
+            For help with sign-in, profiles, listings, partnerships and anything else.
+          </span>
+          <span className="break-words text-[clamp(1.25rem,3.1vw,2.1rem)] font-bold tracking-tight underline-offset-8 group-hover:underline">
             support@alloysphere.online
-          </a>
-        </section>
-
-        <section className="glass-panel p-6 rounded-2xl border border-white/10 space-y-3">
-          <h2 className="text-lg font-bold text-white">Security &amp; Privacy</h2>
-          <p className="text-sm text-on-surface-variant leading-relaxed">
-            To report a vulnerability, privacy concern, or unauthorized listing,
-            contact our security desk with reproduction details:
-          </p>
-          <a
-            href="mailto:security@alloysphere.online"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline"
-          >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-              shield
-            </span>
+          </span>
+        </a>
+        <a
+          href="mailto:security@alloysphere.online"
+          className="group flex min-h-64 flex-col justify-between rounded-3xl bg-graphite p-7 text-cloud sm:p-10"
+        >
+          <span className="text-lg leading-relaxed text-[#b9bdc5]">
+            To report a security problem, a privacy concern or a listing that shouldn&apos;t be here. Tell us how to reproduce it.
+          </span>
+          <span className="break-words text-xl font-bold tracking-tight underline-offset-8 group-hover:underline">
             security@alloysphere.online
-          </a>
-        </section>
+          </span>
+        </a>
       </div>
 
-      <section className="glass-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4">
-        <h2 className="text-lg font-bold text-white">Helpful Resources</h2>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/about"
-            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10 transition-colors"
-          >
-            About AlloySphere
-          </Link>
-          <Link
-            href="/discover"
-            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10 transition-colors"
-          >
-            Discover Startups
-          </Link>
-          <Link
-            href="/opportunities"
-            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10 transition-colors"
-          >
-            Open Opportunities
-          </Link>
-          <Link
-            href="/insights"
-            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10 transition-colors"
-          >
-            Read Insights
-          </Link>
-        </div>
-      </section>
+      <p className="mt-12 text-on-surface-variant">
+        Looking for something else? See{" "}
+        <Link href="/pricing" className="font-semibold text-white underline underline-offset-4">pricing</Link>,{" "}
+        <Link href="/insights" className="font-semibold text-white underline underline-offset-4">founder guides</Link> or{" "}
+        <Link href="/about" className="font-semibold text-white underline underline-offset-4">who we are</Link>.
+      </p>
     </div>
   );
 }

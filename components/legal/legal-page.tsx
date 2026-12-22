@@ -25,7 +25,7 @@ interface LegalPageProps {
  */
 export function LegalPage({ title, description, path, intro, sections }: LegalPageProps) {
   return (
-    <div className="w-full max-w-[900px] mx-auto animate-in fade-in space-y-8">
+    <div className="w-full max-w-[74rem] mx-auto">
       <JsonLd
         data={buildWebPageSchema({
           title: `${title} | ${COMPANY.brandName}`,
@@ -41,66 +41,50 @@ export function LegalPage({ title, description, path, intro, sections }: LegalPa
         ]}
       />
 
-      <header className="glass-panel p-8 sm:p-10 rounded-3xl border border-white/10">
-        <span className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
-          Legal
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">{title}</h1>
-        <p className="text-sm text-on-surface-variant">Last updated: {LEGAL_LAST_UPDATED}</p>
-        <div className="mt-6 space-y-3 text-sm sm:text-base text-on-surface-variant leading-relaxed">
-          {intro}
-        </div>
+      <header className="max-w-[46rem] pb-12 pt-4 sm:pt-8">
+        <h1 className="display text-[clamp(2.2rem,5.4vw,4.25rem)]">{title}</h1>
+        <p className="mt-4 text-on-surface-variant">Last updated {LEGAL_LAST_UPDATED}</p>
+        <div className="mt-6 space-y-3 text-lg leading-relaxed">{intro}</div>
       </header>
 
-      <nav
-        aria-label="Contents"
-        className="glass-panel p-6 rounded-2xl border border-white/10"
-      >
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-white mb-3">
-          Contents
-        </h2>
-        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm list-decimal list-inside text-on-surface-variant">
-          {sections.map((s) => (
-            <li key={s.id}>
-              <a href={`#${s.id}`} className="hover:text-white transition-colors">
-                {s.title}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <div className="grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-16">
+        <nav aria-label="Contents" className="self-start border-t border-white/20 pt-5 lg:sticky lg:top-24">
+          <h2 className="font-semibold">On this page</h2>
+          <ol className="mt-3 list-inside list-decimal gap-x-6 text-[15px] text-on-surface-variant sm:columns-2 lg:columns-1">
+            {sections.map((s) => (
+              <li key={s.id} className="break-inside-avoid py-1.5">
+                <a href={`#${s.id}`} className="underline-offset-4 hover:text-white hover:underline">
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
 
-      <div className="space-y-6">
-        {sections.map((s, i) => (
-          <section
-            key={s.id}
-            id={s.id}
-            aria-labelledby={`${s.id}-heading`}
-            className="glass-panel p-6 sm:p-8 rounded-2xl border border-white/10 scroll-mt-28"
-          >
-            <h2 id={`${s.id}-heading`} className="text-xl font-bold text-white mb-3">
-              {i + 1}. {s.title}
-            </h2>
-            <div className="space-y-3 text-sm sm:text-base text-on-surface-variant leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_a]:text-white [&_a]:underline [&_strong]:text-white">
-              {s.body}
-            </div>
-          </section>
-        ))}
+        <div className="max-w-[46rem]">
+          {sections.map((s, i) => (
+            <section
+              key={s.id}
+              id={s.id}
+              aria-labelledby={`${s.id}-heading`}
+              className="scroll-mt-24 border-t border-white/20 py-8 first:pt-5"
+            >
+              <h2 id={`${s.id}-heading`} className="text-xl font-bold sm:text-2xl">
+                {i + 1}. {s.title}
+              </h2>
+              <div className="mt-4 space-y-3 leading-relaxed text-on-surface-variant [&_a]:text-white [&_a]:underline [&_strong]:text-white [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+                {s.body}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
 
-      <p className="text-xs text-on-surface-variant text-center">
+      <p className="mt-6 border-t border-white/20 pt-6 text-on-surface-variant">
         See also{" "}
-        <Link href="/terms" className="text-white hover:underline">
-          Terms of Service
-        </Link>{" "}
-        ·{" "}
-        <Link href="/privacy" className="text-white hover:underline">
-          Privacy Policy
-        </Link>{" "}
-        ·{" "}
-        <Link href="/contact" className="text-white hover:underline">
-          Contact
-        </Link>
+        <Link href="/terms" className="text-white underline underline-offset-4">Terms of Service</Link>,{" "}
+        <Link href="/privacy" className="text-white underline underline-offset-4">Privacy Policy</Link> and{" "}
+        <Link href="/contact" className="text-white underline underline-offset-4">Contact</Link>.
       </p>
     </div>
   );

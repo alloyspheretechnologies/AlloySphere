@@ -277,10 +277,9 @@ export default function HomePage() {
       <header className="mb-5 md:mb-8">
         <h1 className="text-2xl md:text-3xl font-bold text-on-surface">
           {getGreeting()}, {profile?.name?.split(" ")[0] || user?.user_metadata?.name?.split(" ")[0] || "User"}{" "}
-          <span className="inline-block animate-bounce">👋</span>
         </h1>
         <p className="text-sm md:text-base text-on-surface-variant mt-1 md:mt-2">
-          Here&apos;s what&apos;s happening across the AlloySphere ecosystem.
+          Here&apos;s what needs you, and what&apos;s new.
         </p>
       </header>
 

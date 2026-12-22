@@ -23,7 +23,7 @@ export default function HomeEcosystemStats({ stats }: { stats: EcosystemStats })
         <div key={item.label} className="glass-panel p-4 rounded-xl border border-white/10 hover:border-white/20 transition-all group">
           <div className="flex items-center gap-2 mb-2">
             <span className="material-symbols-outlined text-on-surface-variant text-[18px] group-hover:text-white transition-colors">{item.icon}</span>
-            <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">{item.label}</span>
+            <span className="text-[10px] text-on-surface-variant font-semibold">{item.label}</span>
           </div>
           <div className="text-2xl font-bold text-white">{item.value}</div>
         </div>

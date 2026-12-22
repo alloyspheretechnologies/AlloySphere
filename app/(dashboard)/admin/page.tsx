@@ -102,7 +102,7 @@ export default async function AdminDashboardPage() {
                   <p>Founder: {a.applicant?.name ?? 'Unknown'} · {new Date(a.created_at).toLocaleDateString('en-IN')}</p>
                   <p className="text-white/90">Why now: {a.why_now}</p>
                   {a.biggest_gap && <p>Biggest gap: {a.biggest_gap}</p>}
-                  <p className="text-xs uppercase tracking-wider">Status: {a.status}</p>
+                  <p className="text-xs">Status: {a.status}</p>
                 </div>
                 <ReviewActions kind="cohort" id={a.id} />
               </div>
@@ -131,7 +131,7 @@ export default async function AdminDashboardPage() {
                   {v.founder_linkedin && <p>LinkedIn: <a className="underline" href={v.founder_linkedin} target="_blank" rel="noopener noreferrer nofollow">{v.founder_linkedin}</a></p>}
                   {v.dpiit_number && <p>DPIIT: {v.dpiit_number}</p>}
                   {v.note && <p>Note: {v.note}</p>}
-                  <p className="text-xs uppercase tracking-wider">Status: {v.status}</p>
+                  <p className="text-xs">Status: {v.status}</p>
                 </div>
                 <ReviewActions kind="verification" id={v.startup_id} hasDpiit={!!v.dpiit_number} />
               </div>
@@ -147,7 +147,7 @@ export default async function AdminDashboardPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-sm text-on-surface-variant">
-            <thead className="bg-white/5 text-xs uppercase font-semibold">
+            <thead className="bg-white/5 text-xs font-semibold">
               <tr>
                 <th className="px-6 py-4">Email</th>
                 <th className="px-6 py-4">Role</th>
@@ -168,7 +168,7 @@ export default async function AdminDashboardPage() {
                     </td>
                     <td className="px-6 py-4 capitalize">{req.role}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
+                      <span className={`px-2 py-1 rounded-full text-[10px] font-bold  ${req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
                         {req.status}
                       </span>
                     </td>
@@ -192,7 +192,7 @@ export default async function AdminDashboardPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-sm text-on-surface-variant">
-            <thead className="bg-white/5 text-xs uppercase font-semibold">
+            <thead className="bg-white/5 text-xs font-semibold">
               <tr>
                 <th className="px-6 py-4">Type</th>
                 <th className="px-6 py-4">Message</th>
@@ -208,7 +208,7 @@ export default async function AdminDashboardPage() {
                     <td className="px-6 py-4 capitalize font-medium text-white">{fb.type.replace('_', ' ')}</td>
                     <td className="px-6 py-4 max-w-md truncate">{fb.message}</td>
                     <td className="px-6 py-4">
-                      <span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/10 text-white/70">
+                      <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/10 text-white/70">
                         {fb.status}
                       </span>
                     </td>

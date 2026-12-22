@@ -60,7 +60,7 @@ export function TalentProfileClient({
   return (
     <>
       <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-primary/10 to-transparent" />
+        <div className="absolute top-0 left-0 w-full h-32 bg-surface-container-high" />
 
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
           {profile.avatar_url ? (
@@ -80,7 +80,7 @@ export function TalentProfileClient({
 
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
-            <p className="text-sm text-primary uppercase font-bold tracking-wider">
+            <p className="text-sm text-primary font-semibold">
               {profile.headline || "Talent"}
             </p>
             <p className="text-on-surface-variant mt-1 text-sm">
@@ -125,7 +125,7 @@ export function TalentProfileClient({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-1 space-y-6">
           <section className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h2 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">
+            <h2 className="font-bold text-white mb-4 text-sm">
               Links
             </h2>
             <div className="space-y-3 text-sm">
@@ -190,7 +190,7 @@ export function TalentProfileClient({
 
         <div className="md:col-span-2 space-y-6">
           <section className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h2 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">
+            <h2 className="font-bold text-white mb-4 text-sm">
               About
             </h2>
             <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
@@ -200,7 +200,7 @@ export function TalentProfileClient({
 
           {profile.skills && profile.skills.length > 0 && (
             <section className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h2 className="font-bold text-white mb-4 text-sm uppercase tracking-wider">
+              <h2 className="font-bold text-white mb-4 text-sm">
                 Skills &amp; Technologies
               </h2>
               <div className="flex flex-wrap gap-2">

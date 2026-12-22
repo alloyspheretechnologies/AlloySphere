@@ -8,7 +8,7 @@ export default function PublicLayout({
   return (
     <div className="min-h-screen bg-graphite flex flex-col">
       <PublicNavbar />
-      <main className="theme-cloud flex-1 w-full pt-24 pb-20 px-4 sm:px-6 lg:px-8">
+      <main className="theme-cloud flex-1 w-full pt-24 pb-20 px-5 sm:px-8 lg:px-12">
         {children}
       </main>
       <PublicFooter />

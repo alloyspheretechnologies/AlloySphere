@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { NotificationCenter } from "./notification-center";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 
 interface TopNavProps {
@@ -58,7 +59,7 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
   };
 
   return (
-    <header className="bg-background/85 backdrop-blur-xl w-full z-50 fixed top-0 border-b border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.25)]">
+    <header className="bg-background w-full z-50 fixed top-0 border-b border-white/10">
       <nav
         aria-label="Workspace top navigation"
         className="flex justify-between items-center w-full px-3 sm:px-6 md:px-8 py-1.5 md:py-2 max-w-[1920px] mx-auto gap-2"
@@ -80,14 +81,8 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
             aria-label="AlloySphere Home"
             className="flex items-center gap-2 md:gap-3 min-h-[40px]"
           >
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-primary text-xl md:text-3xl"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              change_history
-            </span>
-            <span className="hidden sm:inline text-xl md:text-2xl font-bold text-primary">
+            <BrandMark className="h-6 w-6 text-primary" />
+            <span className="hidden sm:inline text-lg md:text-xl font-bold tracking-tight [font-stretch:112%] text-white">
               AlloySphere
             </span>
           </Link>
@@ -108,8 +103,8 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
               ref={searchInputRef}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search startups and ecosystem"
-              className="w-full bg-surface-container-high/50 border border-white/10 rounded-full py-2 pl-12 pr-16 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-on-surface-variant/50 hover:border-white/20"
+              aria-label="Search startups"
+              className="w-full bg-surface-container border border-white/10 rounded-lg py-2 pl-12 pr-16 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-on-surface-variant hover:border-white/20"
               placeholder="Search startups, industries..."
               type="search"
             />
@@ -167,7 +162,7 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
               <div className="text-xs font-semibold text-on-surface">
                 {profile?.name || "Account"}
               </div>
-              <div className="text-[10px] text-on-surface-variant capitalize">
+              <div className="text-xs text-on-surface-variant capitalize">
                 {profile?.role?.replace("_", " ") || ""}
               </div>
             </div>

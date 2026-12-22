@@ -113,7 +113,7 @@ export function CheckoutButton({ planCode, referenceId, label, billingEnabled, c
         {busy ? 'Opening…' : label}
       </button>
       {message && (
-        <p role="status" className="text-xs" style={{ color: 'var(--price-muted)' }}>
+        <p role="status" className="mt-2 text-sm">
           {message}
         </p>
       )}

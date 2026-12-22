@@ -45,7 +45,7 @@ export function AiText({ text }: { text: string }) {
     if (heading) {
       flush();
       blocks.push(
-        <h4 key={`h-${blocks.length}`} className="text-xs font-bold uppercase tracking-wider text-white/80 pt-2">
+        <h4 key={`h-${blocks.length}`} className="text-xs font-bold text-white/80 pt-2">
           {heading[1].replace(/\*\*/g, "")}
         </h4>
       );

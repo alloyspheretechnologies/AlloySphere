@@ -272,7 +272,7 @@ export default function SettingsPage() {
 
               {/* Avatar */}
               <div className="pb-6 border-b border-white/5">
-                <h3 className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider mb-4">Profile Photo</h3>
+                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Profile Photo</h3>
                 <AvatarUpload
                   currentAvatarUrl={profile?.avatar_url || null}
                   onUploadSuccess={async (url) => {
@@ -284,7 +284,7 @@ export default function SettingsPage() {
 
               {/* Personal Info */}
               <div>
-                <h3 className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider mb-4">Personal Information</h3>
+                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Personal Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-sm text-on-surface-variant font-medium">Full Name</label>
@@ -324,7 +324,7 @@ export default function SettingsPage() {
 
               {/* Social Links */}
               <div className="pt-6 border-t border-white/5">
-                <h3 className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider mb-4">Social Links</h3>
+                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Social Links</h3>
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <label className="text-sm text-on-surface-variant font-medium">Portfolio / Website</label>
@@ -383,7 +383,7 @@ export default function SettingsPage() {
                         <div className="text-xs text-on-surface-variant">{user?.email || "Not set"}</div>
                       </div>
                     </div>
-                    <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
                   </div>
                 </div>
 
@@ -400,7 +400,7 @@ export default function SettingsPage() {
 
                 {/* Connected Accounts */}
                 <div>
-                  <h3 className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider mb-3">Connected Accounts</h3>
+                  <h3 className="text-sm font-semibold text-on-surface-variant mb-3">Connected Accounts</h3>
                   <div className="p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -412,14 +412,14 @@ export default function SettingsPage() {
                           <div className="text-xs text-on-surface-variant">{user?.email}</div>
                         </div>
                       </div>
-                      <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Connected</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Connected</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Sign Out */}
                 <div className="pt-6 border-t border-white/5">
-                  <h3 className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider mb-3">Session</h3>
+                  <h3 className="text-sm font-semibold text-on-surface-variant mb-3">Session</h3>
                   <button
                     onClick={handleSignOut}
                     disabled={signingOut}
