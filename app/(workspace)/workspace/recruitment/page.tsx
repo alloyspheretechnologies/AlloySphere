@@ -10,7 +10,6 @@ import { applicationService } from "@/lib/services/application.service";
 import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { toast } from "@/components/shared/toast";
-import { AiDraftButton } from "@/components/ai/ai-draft-button";
 import { validateRoleTitle, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
 import { compensationSummary } from "@/lib/talent/compensation";
 import { STATUS_COPY, daysSince, needsNudge, waitingLabel, type AppStatus } from "@/lib/talent/application-status";
@@ -633,17 +632,6 @@ export default function RecruitmentPage() {
           </div>
           <div className="space-y-2">
             <label className="text-sm text-on-surface-variant font-medium">Description</label>
-            <AiDraftButton
-              label="Write with AI"
-              useLabel="Use as description"
-              missingHint="Add a role title first."
-              getRequest={() =>
-                title.trim().length >= 2
-                  ? { task: "job_description", title, skills: skillsInput, commitment, location, equity: equityRange, notes: description }
-                  : null
-              }
-              onUse={setDescription}
-            />
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}

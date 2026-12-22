@@ -4,7 +4,7 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 import { DEFAULT_MODEL } from '@/lib/ai/config';
 import { isGeminiEnabled, providerOptions, resolveModel } from '@/lib/ai/provider';
-import { compactRow, dataBlock } from '@/lib/ai/assist';
+import { compactRow, dataBlock } from '@/lib/ai/prompts';
 import { formatMoney, labelFor, ROUND_TYPES, type FundraisingCurrency } from '@/lib/fundraising';
 import type { ProfileContext } from '@/lib/security/auth';
 import { HttpError } from '@/lib/security/http';

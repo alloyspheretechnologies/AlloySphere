@@ -23,7 +23,6 @@ const PROTECTED_PREFIXES = [
   '/investor',
   '/messages',
   '/startup/create',
-  '/assistant',
   '/automation',
 ];
 

@@ -5,7 +5,7 @@ import { emailLinks, sendEmail, siteUrl } from '@/lib/services/email.service';
 import { renderEmail } from '@/lib/email/templates';
 import { singleLine } from '@/lib/security/sanitize';
 import { logSecurityEvent } from '@/lib/security/audit';
-import { FREE_FOUNDER_LIMITS, PLANS, formatInr, isPlanCode, type PlanCode } from './plans';
+import { PLANS, formatInr, isPlanCode, type PlanCode } from './plans';
 
 /**
  * Service-role client without user cookies, so it always bypasses RLS.
@@ -58,30 +58,6 @@ export async function earlyFounderSeatsTaken(admin = billingAdminClient()): Prom
     .eq('plan_code', 'founder_pro_early_monthly')
     .in('status', ['active', 'authenticated', 'pending', 'halted']);
   return count ?? 0;
-}
-
-/**
- * Counts one AI assist for a profile and says whether it is allowed.
- * Always allowed while limits are off or for Founder Pro members.
- * Fails open if the billing tables are missing, so AI never breaks on deploy
- * before the migration runs.
- */
-export async function consumeAiAssist(profileId: string): Promise<boolean> {
-  try {
-    const { data, error } = await billingAdminClient().rpc('consume_usage', {
-      p_profile_id: profileId,
-      p_metric: 'ai_assist',
-      p_limit: FREE_FOUNDER_LIMITS.aiAssistsPerMonth,
-    });
-    if (error) {
-      console.error('[billing] consume_usage failed', error.message);
-      return true;
-    }
-    return data !== false;
-  } catch (err) {
-    console.error('[billing] consume_usage threw', err);
-    return true;
-  }
 }
 
 async function sendReceipt(admin: SupabaseClient, profileId: string, planCode: PlanCode, amountPaise: number) {

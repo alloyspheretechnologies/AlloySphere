@@ -52,8 +52,6 @@ export const EARLY_FOUNDER_SEATS = 100;
 
 /** Free-plan limits for founders, enforced only when limits are switched on. */
 export const FREE_FOUNDER_LIMITS = {
-  /** AI assists (chat or generate calls) per calendar month. */
-  aiAssistsPerMonth: 10,
   /** Startups (each with its own data room) a free founder can own. */
   startups: 1,
 } as const;

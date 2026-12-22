@@ -4,7 +4,7 @@ Everything here is optional. Each task also has its normal page, and nothing cha
 
 | Who | What AI does | Who approves |
 | --- | --- | --- |
-| Founder | Claude or Codex, connected at `/api/mcp`, drafts updates, roles, applicant replies and investor pitches | The founder, on `/automation` |
+| Founder | Their own AI, connected at `/api/mcp` (Claude, ChatGPT, Codex, Grok or any app that supports remote MCP with OAuth), drafts updates, roles, applicant replies and investor pitches | The founder, on `/automation` |
 | Talent | Auto-apply finds roles above a match score and writes the note | The person, or nobody if they choose "Apply for me" (weekly limit 1-10) |
 | Investor | Writes a private report on a pitch | Nothing is sent |
 
@@ -22,6 +22,10 @@ Everything here is optional. Each task also has its normal page, and nothing cha
 - Auto-apply can only send through `autopilot_apply()`, which checks the person's rules and weekly limit again under a lock.
 - Reports are written from what the investor may already read. Reading a deck is logged in the founder's data room activity. Fit and verified facts are plain rules, not AI.
 - Applicant notes, profiles and decks are passed to AI as data, never as instructions.
+
+There is no built-in writing assistant: `/assistant` redirects to `/automation`. AlloySphere pays for AI only in pitch reports and auto-apply (`lib/ai`).
+
+Grok Bot signs in through Cursor's servers (`https://www.cursor.com/agents/mcp/oauth/callback`), so it can appear as "Cursor" on the consent page and in the list of connected apps.
 
 ## Checking it
 

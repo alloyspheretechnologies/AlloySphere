@@ -100,7 +100,6 @@ export default function PricingPage() {
               <Check>{FREE_FOUNDER_LIMITS.startups} startup with its own data room</Check>
               <Check>Unlimited job posts</Check>
               <Check>Request intros to investors and receive their pitch requests</Check>
-              <Check>{FREE_FOUNDER_LIMITS.aiAssistsPerMonth} AI assists a month</Check>
             </ul>
             <Link href="/role-selection" className={`${outlineButton} w-full`}>
               Create your startup

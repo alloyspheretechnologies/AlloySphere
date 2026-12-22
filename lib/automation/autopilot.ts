@@ -1,8 +1,8 @@
 import 'server-only';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { generate } from '@/lib/ai';
-import { buildAssistPrompt } from '@/lib/ai/assist';
+import { generate } from '@/lib/ai/generate';
+import { buildApplicationNotePrompt } from '@/lib/ai/prompts';
 import type { ProfileContext } from '@/lib/security/auth';
 import { scoreRole } from '@/lib/talent/matching';
 import type { AiSettings } from './types';
@@ -62,13 +62,10 @@ export function usableNote(text: string | null | undefined): string | null {
 
 async function writeNote(db: SupabaseClient, profileId: string, roleId: string, about: string | null): Promise<string | null> {
   try {
-    const prompt = await buildAssistPrompt(
+    const prompt = await buildApplicationNotePrompt(
       { profile: { id: profileId, role: 'talent', onboarding_complete: true }, supabase: db } as unknown as ProfileContext,
-      {
-        task: 'application_note',
-        opportunityId: roleId,
-        notes: `${(about ?? '').slice(0, 1300)}\nLeave out anything you do not know. Never use [placeholders].`,
-      },
+      roleId,
+      `${(about ?? '').slice(0, 1300)}\nLeave out anything you do not know. Never use [placeholders].`,
     );
     const { text } = await generate({ ...prompt, temperature: 0.5 });
     const note = usableNote(text);

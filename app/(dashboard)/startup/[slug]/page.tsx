@@ -17,7 +17,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { StartupProfileClient } from "./startup-profile-client";
-import { StartupAiPanel } from "@/components/ai/startup-ai-panel";
 
 export const revalidate = 300;
 
@@ -98,7 +97,6 @@ export default async function StartupProfilePage({ params }: PageProps) {
           initialFollowersCount={0}
           initialRankScore={0}
         />
-        <StartupAiPanel slug={slug} />
       </div>
     );
   }
@@ -136,7 +134,6 @@ export default async function StartupProfilePage({ params }: PageProps) {
         initialFollowersCount={details.followersCount}
         initialRankScore={details.rankScore}
       />
-      <StartupAiPanel slug={slug} />
     </div>
   );
 }
