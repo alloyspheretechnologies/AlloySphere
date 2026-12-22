@@ -3,6 +3,11 @@ import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
 import { sanitizeSearchInput } from '@/lib/utils';
 import type { Profile, ProfileUpdate } from '@/lib/types';
 
+/** Only paths written by uploadResume are opened, never a link someone typed in. */
+export function isResumePath(value: string | null | undefined): value is string {
+  return /^[0-9a-f-]{36}\/resume\.pdf$/.test(value ?? '');
+}
+
 export const profileService = {
   /**
    * Get the current user's profile
@@ -192,5 +197,37 @@ export const profileService = {
     if (!updated?.length) return { url: null, error: new Error('Could not save your new photo to your profile.') };
 
     return { url: publicUrl, error: null };
+  },
+
+  /**
+   * Save the talent's resume. It sits in a private bucket at one fixed path, so
+   * a new upload replaces the old one everywhere. Storage only lets the owner,
+   * and the hiring team of a startup they applied to, open it.
+   */
+  async uploadResume(userId: string, file: File) {
+    const supabase = getSupabaseBrowserClient();
+    const problem = checkUpload(file, UPLOAD_RULES.resume);
+    if (problem) return { data: null, error: new Error(problem) };
+    const path = `${userId}/resume.pdf`;
+    const { error } = await supabase.storage
+      .from('profile_documents')
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (error) return { data: null, error };
+    return this.updateProfile(userId, { resume_url: path });
+  },
+
+  async removeResume(userId: string) {
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.storage.from('profile_documents').remove([`${userId}/resume.pdf`]);
+    if (error) return { data: null, error };
+    return this.updateProfile(userId, { resume_url: null });
+  },
+
+  /** A link to a resume that works for five minutes. */
+  async resumeLink(path: string) {
+    if (!isResumePath(path)) return { url: null, error: new Error('This resume is not available.') };
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase.storage.from('profile_documents').createSignedUrl(path, 60 * 5);
+    return { url: data?.signedUrl ?? null, error };
   },
 };

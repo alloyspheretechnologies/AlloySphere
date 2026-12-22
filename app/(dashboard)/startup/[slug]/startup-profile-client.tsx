@@ -19,6 +19,7 @@ import { pitchRequestService } from "@/lib/services/pitch-request.service";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { InvestorView } from "@/components/fundraising/investor-view";
 import { fundraisingService } from "@/lib/services/fundraising.service";
 import { formatMoney, labelFor, ROUND_TYPES, type StartupFundraising } from "@/lib/fundraising";
@@ -63,6 +64,8 @@ export function StartupProfileClient({
   const [activeTab, setActiveTab] = useState("overview");
   const [pitchRequested, setPitchRequested] = useState(false);
   const [pitchStatus, setPitchStatus] = useState<string | null>(null);
+  // The founder asked this investor for an intro, rather than the other way round.
+  const [founderAsked, setFounderAsked] = useState(false);
   const [showPitchModal, setShowPitchModal] = useState(false);
   const [pitchMessage, setPitchMessage] = useState("");
   const [sendingPitch, setSendingPitch] = useState(false);
@@ -80,6 +83,18 @@ export function StartupProfileClient({
       setActiveTab(t);
     }
   }, []);
+
+  const loadPitch = async (investorId: string, startupId: string) => {
+    const { data, error } = await pitchRequestService.hasPitchRequest(investorId, startupId);
+    if (error) return;
+    setPitchRequested(!!data);
+    setPitchStatus(data?.status ?? null);
+    setFounderAsked(data?.initiated_by === "founder");
+  };
+
+  useLiveRefresh(() => {
+    if (profile?.role === "investor" && startup) return loadPitch(profile.id, startup.id);
+  });
 
   const loadData = async () => {
     try {
@@ -109,7 +124,7 @@ export function StartupProfileClient({
           opportunityService.listOpportunities({ startupId: s.id }),
         ]);
         setMembers(membersRes.data || []);
-        if (oppsRes.data?.length) setOpportunities(oppsRes.data);
+        if (!oppsRes.error) setOpportunities(oppsRes.data);
 
         const supabase = getSupabaseBrowserClient();
         const { data: postData } = await supabase
@@ -139,14 +154,7 @@ export function StartupProfileClient({
         setFundraising(fr);
 
         if (prof.role === "investor") {
-          const { data: pitchData } = await pitchRequestService.hasPitchRequest(
-            prof.id,
-            s.id
-          );
-          if (pitchData) {
-            setPitchRequested(true);
-            setPitchStatus(pitchData.status);
-          }
+          await loadPitch(prof.id, s.id);
         }
 
         const [{ count: likes }, { count: followers }, { data: ranking }] =
@@ -184,28 +192,23 @@ export function StartupProfileClient({
   useEffect(() => {
     if (!startup?.id || !profile) return;
 
-    const unsubscribe = realtimeService.subscribeToStartupEngagement(
-      startup.id,
-      {
-        onLike: (payload) => {
-          if (payload.eventType === "INSERT") setLikesCount((c) => c + 1);
-          if (payload.eventType === "DELETE")
-            setLikesCount((c) => Math.max(0, c - 1));
-        },
-        onFollow: (payload) => {
-          if (payload.eventType === "INSERT") setFollowersCount((c) => c + 1);
-          if (payload.eventType === "DELETE")
-            setFollowersCount((c) => Math.max(0, c - 1));
-        },
-        onRankingUpdate: (payload) => {
-          if (payload.new && payload.new.score !== undefined) {
-            setRankScore(payload.new.score);
-          }
-        },
-      }
-    );
+    // Count again instead of adding one: this person's own like comes back here
+    // too, and a removed like doesn't say which startup it was for.
+    const recount = async (table: "startup_likes" | "startup_followers", set: (n: number) => void) => {
+      const { count } = await getSupabaseBrowserClient()
+        .from(table)
+        .select("id", { count: "exact", head: true })
+        .eq("startup_id", startup.id);
+      if (count !== null) set(count);
+    };
 
-    return () => unsubscribe();
+    return realtimeService.subscribeToStartupEngagement(startup.id, {
+      onLike: () => recount("startup_likes", setLikesCount),
+      onFollow: () => recount("startup_followers", setFollowersCount),
+      onRankingUpdate: (payload) => {
+        if (payload.new && payload.new.score !== undefined) setRankScore(payload.new.score);
+      },
+    });
   }, [startup?.id, profile]);
 
   const handleFollow = async () => {
@@ -404,10 +407,10 @@ export function StartupProfileClient({
                   >
                     <Icon name="handshake" className="text-[18px]" />
                     {pitchStatus === "accepted"
-                      ? "Pitch accepted"
+                      ? founderAsked ? "Intro accepted" : "Pitch accepted"
                       : pitchStatus === "declined"
                       ? "Declined"
-                      : "Pitch requested"}
+                      : founderAsked ? "Wants an intro with you" : "Pitch requested"}
                   </span>
                 ) : null)}
               {profile?.role === "investor" && pitchRequested && (
@@ -415,7 +418,7 @@ export function StartupProfileClient({
                   href={pitchStatus === "accepted" ? `/messages?to=${startup?.owner_id}` : "/pitch-requests"}
                   className="px-4 py-2 rounded-xl text-sm font-semibold border border-white/30 text-white hover:border-white transition-all"
                 >
-                  {pitchStatus === "accepted" ? "Message founder" : "View request"}
+                  {pitchStatus === "accepted" ? "Message founder" : founderAsked && pitchStatus === "pending" ? "Answer" : "View request"}
                 </Link>
               )}
               {profile?.role === "investor" &&

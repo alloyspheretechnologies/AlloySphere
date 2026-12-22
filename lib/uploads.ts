@@ -20,6 +20,7 @@ export const UPLOAD_RULES = {
   postMedia: { maxBytes: 10 * MB, types: POST_MEDIA_TYPES as readonly string[], label: 'Images (JPG, PNG, WebP, GIF)' },
   postAttachment: { maxBytes: 20 * MB, types: POST_ATTACHMENT_TYPES as readonly string[], label: 'PDF, Word, PowerPoint, Excel, TXT or CSV' },
   avatar: { maxBytes: 5 * MB, types: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as readonly string[], label: 'JPG, PNG, WebP or GIF' },
+  resume: { maxBytes: 10 * MB, types: ['application/pdf'] as readonly string[], label: 'PDF' },
 } as const;
 
 export type UploadRule = (typeof UPLOAD_RULES)[keyof typeof UPLOAD_RULES];

@@ -3,6 +3,7 @@
 import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
+import { ResumeButton } from "@/components/profile/resume";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { workflowService } from "@/lib/services/workflow.service";
@@ -11,6 +12,7 @@ import { applicationService } from "@/lib/services/application.service";
 import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { toast } from "@/components/shared/toast";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { validateRoleTitle, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
 import { compensationSummary } from "@/lib/talent/compensation";
 import { STATUS_COPY, daysSince, needsNudge, waitingLabel, type AppStatus } from "@/lib/talent/application-status";
@@ -93,8 +95,9 @@ export default function RecruitmentPage() {
         workflowService.listStartupRoles(myStartup.id),
         applicationService.getStartupApplications(myStartup.id, { pageSize: 100 }),
       ]);
-      setOpportunities(oppsRes.data || []);
-      setApplications(appsRes.data || []);
+      if (oppsRes.error || appsRes.error) throw oppsRes.error ?? appsRes.error;
+      setOpportunities(oppsRes.data);
+      setApplications(appsRes.data);
     } catch (e) {
       console.error(e);
       toast.error("Unable to load recruitment data.");
@@ -106,6 +109,7 @@ export default function RecruitmentPage() {
   useEffect(() => {
     loadData();
   }, []);
+  useLiveRefresh(loadData);
 
   const titleCheck = validateRoleTitle(title);
   const payCheck = parsePayRange({ min: payMin, max: payMax });
@@ -344,6 +348,7 @@ export default function RecruitmentPage() {
                       } else {
                         toast.success(`Deleted role "${opp.title}".`);
                         setOpportunities((prev) => prev.filter((o) => o.id !== opp.id));
+                        setApplications((prev) => prev.filter((a) => a.opportunity_id !== opp.id));
                       }
                     }}
                     className="text-red-400 hover:text-red-300 font-medium"
@@ -452,10 +457,10 @@ export default function RecruitmentPage() {
                       <span className="text-primary font-semibold">Your note:</span> {app.founder_note}
                     </p>
                   )}
-                  {app.resume_url && (
-                    <a href={app.resume_url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-2 inline-block">
+                  {applicant.resume_url && (
+                    <ResumeButton path={applicant.resume_url} className="mt-2 inline-flex min-h-10 items-center text-[15px] font-semibold text-white underline underline-offset-4">
                       View resume
-                    </a>
+                    </ResumeButton>
                   )}
                 </div>
 

@@ -40,7 +40,7 @@ jest.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import { profileService } from '@/lib/services/profile.service';
+import { isResumePath, profileService } from '@/lib/services/profile.service';
 
 describe('profileService', () => {
   beforeEach(() => {
@@ -91,5 +91,14 @@ describe('profileService', () => {
       expect(mockUpdate).toHaveBeenCalledWith({ onboarding_complete: true });
       expect(mockEq).toHaveBeenCalledWith('user_id', 'auth-123');
     });
+  });
+});
+
+describe('isResumePath', () => {
+  it('accepts only paths our upload writes', () => {
+    expect(isResumePath('22222222-2222-4222-8222-222222222222/resume.pdf')).toBe(true);
+    for (const bad of [null, '', 'javascript:alert(1)', 'https://evil.test/resume.pdf', '../x/resume.pdf', '22222222-2222-4222-8222-222222222222/other.pdf']) {
+      expect(isResumePath(bad)).toBe(false);
+    }
   });
 });

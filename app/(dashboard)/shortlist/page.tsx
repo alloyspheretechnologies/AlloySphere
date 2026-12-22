@@ -112,7 +112,7 @@ export default function ShortlistPage() {
     <div className="w-full animate-in fade-in pb-12">
       <AppHeader
         title="Shortlist"
-        lead="Startups you saved, with your own pipeline stage and private notes. Founders never see this page."
+        lead="Startups you saved, with your own pipeline stage and private notes. Founders never see this page, but they are told when you save their startup."
         art="shortlist"
       >
         <Link href="/discover" className="px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 text-center">

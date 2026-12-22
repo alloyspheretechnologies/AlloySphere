@@ -31,7 +31,6 @@ export default function CreateStartupPage() {
   const [startupName, setStartupName] = useState("");
   const [industry, setIndustry] = useState(INDUSTRIES[0]);
   const [stage, setStage] = useState<string>("idea");
-  const [vision, setVision] = useState("");
   const [description, setDescription] = useState("");
 
   const handleCreate = async () => {
@@ -130,17 +129,6 @@ export default function CreateStartupPage() {
                 ))}
               </select>
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Vision</label>
-            <input
-              type="text"
-              value={vision}
-              onChange={(e) => setVision(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-4 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
-              placeholder="What's the big picture you're building towards?"
-            />
           </div>
 
           <div className="space-y-2">

@@ -11,6 +11,7 @@ import { applicationService } from "@/lib/services/application.service";
 import { profileService } from "@/lib/services/profile.service";
 import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
+import { savePendingRole } from "@/lib/talent/pending-role";
 import type { PublicOpportunity } from "@/lib/seo/public-data";
 import { compensationSummary } from "@/lib/talent/compensation";
 import { scoreRole, type RoleMatch, type MatchableRole } from "@/lib/talent/matching";
@@ -41,6 +42,8 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
   const [appliedStatuses, setAppliedStatuses] = useState<Map<string, string>>(
     new Map()
   );
+
+  const [ownStartups, setOwnStartups] = useState<Set<string>>(new Set());
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -75,12 +78,21 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
       ]);
       if (oppsRes.error) {
         toast.error("Couldn't refresh opportunities. Showing the last saved list.");
-      } else if (oppsRes.data && oppsRes.data.length > 0) {
+      } else {
         setOpportunities(oppsRes.data);
         setPage(1);
         setTotalPages(oppsRes.totalPages);
       }
       setProfile(profileRes.data);
+
+      // Deep link from a public role page: /jobs?apply=<opportunity id>
+      const applyId = new URLSearchParams(window.location.search).get("apply");
+      if (applyId && !profileRes.data) {
+        // Keep it for after they sign in (app/(dashboard)/home reads it).
+        savePendingRole(applyId);
+        router.push("/login");
+        return;
+      }
 
       if (profileRes.data) {
         const supabase = (
@@ -98,14 +110,24 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
         setSavedIds(saved);
         if ((profileRes.data.skills || []).length > 0) setSortBy("match");
 
-        // Deep link from a public role page: /jobs?apply=<opportunity id>
-        const applyId = new URLSearchParams(window.location.search).get("apply");
-        const target = applyId
-          ? (oppsRes.data || initialOpportunities).find((o: any) => o.id === applyId)
-          : null;
-        if (target && !statusMap.has(target.id)) {
-          setApplyOpp(target);
-          setShowApply(true);
+        const { data: mine } = await supabase.from("startups").select("id").eq("owner_id", profileRes.data.id);
+        const own = new Set<string>((mine || []).map((s: { id: string }) => s.id));
+        setOwnStartups(own);
+
+        if (applyId) {
+          // The role may be past the first page of the list.
+          const target =
+            oppsRes.data.find((o: any) => o.id === applyId) ?? (await opportunityService.getOpportunity(applyId)).data;
+          if (!target || target.status !== "open") {
+            toast.info("This role is no longer open. Here are the ones that are.");
+          } else if (statusMap.has(applyId)) {
+            toast.info("You have already applied to this role.");
+          } else if (own.has(target.startup_id)) {
+            toast.info("This is your own role.");
+          } else {
+            setApplyOpp(target);
+            setShowApply(true);
+          }
         }
       }
     } catch (e) {
@@ -409,10 +431,13 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       ? "Applied"
                       : appliedStatuses.get(opp.id)?.replace("_", " ")}
                   </span>
+                ) : ownStartups.has(opp.startup_id) ? (
+                  <span className="px-4 py-2 text-sm font-semibold text-on-surface-variant">Your role</span>
                 ) : (
                   <button
                     onClick={() => {
                       if (!profile) {
+                        savePendingRole(opp.id);
                         window.location.href = "/login";
                         return;
                       }
@@ -485,6 +510,16 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
               placeholder="Tell the team why you're a great fit for this role..."
             />
           </div>
+          <p className="text-sm text-on-surface-variant">
+            {profile?.resume_url ? (
+              "The team can also open the resume on your profile."
+            ) : (
+              <>
+                You have no resume on your profile yet.{" "}
+                <Link href="/profile" className="text-white underline">Add one</Link> so the team can read it.
+              </>
+            )}
+          </p>
           <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
             <button
               onClick={() => setShowApply(false)}

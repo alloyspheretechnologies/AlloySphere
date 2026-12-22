@@ -2,6 +2,7 @@
 
 import { stageName } from "@/lib/stage";
 import { ProfileTop, quietButton } from "@/components/profile/profile-top";
+import { ResumeCard } from "@/components/profile/resume";
 import { Icon } from "@/components/ui/icon";
 import { Art } from "@/components/alloy/art";
 import { useEffect, useState } from "react";
@@ -186,6 +187,10 @@ export default function ProfilePage() {
 
         {/* Right Column */}
         <div className="flex flex-col gap-6">
+          {profile.role === "talent" && (
+            <ResumeCard profile={profile} onChange={(resume_url) => setProfile({ ...profile, resume_url })} />
+          )}
+
           {/* Social Links */}
           {(profile.linkedin_url || profile.github_url || profile.portfolio_url) && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">

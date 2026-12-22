@@ -86,7 +86,7 @@ export const applicationService = {
         *,
         opportunity:opportunities!inner(id, title, commitment, location),
         startup:startups!inner(id, name, logo_url, slug),
-        applicant:profiles!applications_applicant_id_fkey(id, name, avatar_url, headline, skills)
+        applicant:profiles!applications_applicant_id_fkey(id, name, avatar_url, headline, skills, resume_url)
       `, { count: 'exact' })
       .eq('startup_id', startupId);
 

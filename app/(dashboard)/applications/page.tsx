@@ -7,6 +7,7 @@ import Link from "next/link";
 import { applicationService } from "@/lib/services/application.service";
 import { profileService } from "@/lib/services/profile.service";
 import { toast } from "@/components/shared/toast";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import {
   STATUS_COPY,
   daysSince,
@@ -28,6 +29,7 @@ export default function ApplicationsPage() {
       const { data: apps, error } = await applicationService.getMyApplications(profile.id, { pageSize: 50 });
       if (error) {
         toast.error("Failed to load applications. Please refresh and try again.");
+        return;
       }
       setApplications(apps || []);
     } catch (e) {
@@ -37,10 +39,11 @@ export default function ApplicationsPage() {
   };
 
   useEffect(() => { loadData(); }, []);
+  useLiveRefresh(loadData);
 
   const handleWithdraw = async (appId: string) => {
     if (withdrawingId) return;
-    if (!confirm("Withdraw this application?")) return;
+    if (!confirm("Withdraw this application? You can't apply to this role again.")) return;
     setWithdrawingId(appId);
     try {
       const { error } = await applicationService.withdraw(appId);

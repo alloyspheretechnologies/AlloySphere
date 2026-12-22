@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
 import { workflowService } from "@/lib/services/workflow.service";
 import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { toast } from "@/components/shared/toast";
@@ -143,21 +144,34 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length, activeId]);
 
-  // Live updates for the open conversation.
+  // Live updates for every conversation this person is in (the database sends
+  // only those), so the list marks new messages while another one is open.
   useRealtimeSubscription({
     table: "messages",
     event: "INSERT",
-    filter: activeId ? `conversation_id=eq.${activeId}` : undefined,
-    enabled: !!activeId && !!me,
-    onData: (payload) => {
+    enabled: !!me,
+    onData: async (payload) => {
       const incoming = payload.new as MessageRow;
-      if (!incoming?.id) return;
-      setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
-      if (me) {
-        workflowService.markConversationRead(incoming.conversation_id, me.id);
-        loadConversations(me.id);
+      if (!incoming?.id || !me) return;
+      if (incoming.conversation_id === activeId) {
+        setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
+        await workflowService.markConversationRead(incoming.conversation_id, me.id);
       }
+      loadConversations(me.id);
     },
+  });
+
+  // Catch up on anything missed while the connection was down.
+  useLiveRefresh(async () => {
+    if (!me) return;
+    if (activeId) {
+      const { data, error } = await workflowService.listMessages(activeId);
+      if (!error && data.length) {
+        const fresh = data as MessageRow[];
+        setMessages((prev) => [...fresh, ...prev.filter((m) => m.conversation_id === activeId && m.created_at > fresh[fresh.length - 1].created_at)]);
+      }
+    }
+    loadConversations(me.id);
   });
 
   const otherParticipant = useCallback(

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { fundraisingService, friendlyDbError, type DataRoomRequest } from "@/lib/services/fundraising.service";
 import {
   DOCUMENT_TYPES,
@@ -69,6 +70,10 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
   const [sending, setSending] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
 
+  // Counts up when something changes on the founder's side, to load again.
+  const [version, setVersion] = useState(0);
+  useLiveRefresh(() => setVersion((v) => v + 1));
+
   const isOwner = !!viewer && viewer.id === startup.owner_id;
   const isMember = isOwner || members.some((m: any) => (m.profile?.id || m.user_id) === viewer?.id);
   const isInvestor = viewer?.role === "investor";
@@ -106,7 +111,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startup.id, viewer?.id]);
+  }, [startup.id, viewer?.id, version]);
 
   const openDoc = async (doc: StartupDocument) => {
     setOpening(doc.id);

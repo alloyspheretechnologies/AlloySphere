@@ -13,6 +13,7 @@ import {
   type DataRoomRequest,
 } from "@/lib/services/fundraising.service";
 import { toast } from "@/components/shared/toast";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { DATA_ROOM_UPLOAD, DOCUMENT_TYPES, labelFor, type StartupDocument } from "@/lib/fundraising";
@@ -92,6 +93,8 @@ export default function DataRoomPage() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useLiveRefresh(() => load());
 
   const resetUpload = () => {
     setFile(null);

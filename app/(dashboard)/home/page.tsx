@@ -13,6 +13,8 @@ import { workflowService } from "@/lib/services/workflow.service";
 import { fundraisingService } from "@/lib/services/fundraising.service";
 import { investorReadiness } from "@/lib/fundraising";
 import { takePendingInvite } from "@/lib/trust/pending-invite";
+import { takePendingRole } from "@/lib/talent/pending-role";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 
 import { NextStep } from "@/components/home/next-step";
 import { useSetupSteps } from "@/components/home/use-setup-steps";
@@ -180,9 +182,19 @@ export default function HomePage() {
         router.push(`/join/${invite}`);
         return;
       }
+      // Someone who signed in to apply for a role goes back to it.
+      const wanted = takePendingRole();
+      if (wanted) {
+        router.push(`/jobs?apply=${wanted}`);
+        return;
+      }
       loadAllData();
     }
   }, [isAuthenticated, role, onboardingComplete]);
+
+  useLiveRefresh(() => {
+    if (profile) return loadAllData();
+  });
 
   if (!onboardingComplete || !role) return null;
 

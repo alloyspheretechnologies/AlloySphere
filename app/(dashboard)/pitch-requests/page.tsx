@@ -11,6 +11,7 @@ import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { PitchReportPanel } from "@/components/automation/pitch-report-panel";
 import { automationService } from "@/lib/services/automation.service";
 import type { PitchReport } from "@/lib/automation/pitch-report-types";
@@ -67,20 +68,23 @@ export default function PitchRequestsPage() {
   const [shareDataRoom, setShareDataRoom] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  const loadData = async () => {
+  const loadData = async (first = false) => {
     try {
       const { data: profile } = await profileService.getCurrentProfile();
       if (!profile) return;
       setRole(profile.role);
       const { data: reqs, error } = await pitchRequestService.getAllForProfile(profile.id, profile.role);
-      if (error) console.error("Error fetching pitch requests:", error);
+      if (error) {
+        console.error("Error fetching pitch requests:", error);
+        return;
+      }
       if (profile.role === "investor") {
         setReports(await automationService.getReports((reqs || []).map((r: any) => r.id)));
       }
       setRequests(reqs || []);
       // With nothing incoming, open the requests the user sent.
       const list = reqs || [];
-      if (!list.some((r: any) => directionOf(r, profile.role) === "incoming") && list.length > 0) {
+      if (first && !list.some((r: any) => directionOf(r, profile.role) === "incoming") && list.length > 0) {
         setTab("sent");
       }
     } catch (e) {
@@ -91,8 +95,9 @@ export default function PitchRequestsPage() {
   };
 
   useEffect(() => {
-    loadData();
+    loadData(true);
   }, []);
+  useLiveRefresh(() => loadData());
 
   const handleOpenModal = (req: any, type: "accepted" | "declined") => {
     setSelectedRequest(req);

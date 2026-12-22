@@ -150,7 +150,7 @@ export const pitchRequestService = {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
       .from('pitch_requests')
-      .select('id, status')
+      .select('id, status, initiated_by')
       .eq('investor_id', investorId)
       .eq('startup_id', startupId)
       .order('created_at', { ascending: false })

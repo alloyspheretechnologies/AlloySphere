@@ -160,12 +160,11 @@ export function DiscoverClient({
       window.location.assign("/login");
       return;
     }
-    const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase
-      .from("startup_followers")
-      .upsert({ startup_id: startupId, user_id: profile.id });
-    if (error) {
-      toast.error("Unable to follow startup right now.");
+    const { error } = await startupService.followStartup(startupId, profile.id);
+    if (error && "code" in error && error.code === "23505") {
+      toast.info("You already follow this startup.");
+    } else if (error) {
+      toast.error("code" in error ? "Unable to follow startup right now." : error.message);
     } else {
       toast.success("Following startup.");
     }

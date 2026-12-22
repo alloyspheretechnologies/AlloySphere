@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notificationService } from "@/lib/services/notification.service";
 import { profileService } from "@/lib/services/profile.service";
 import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
+import { announceActivity, useLiveRefresh } from "@/hooks/use-live-refresh";
 
 export function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,11 +19,13 @@ export function NotificationCenter() {
     table: "notifications",
     filter: profile ? `user_id=eq.${profile.id}` : undefined,
     enabled: !!profile,
+    // Reading a notification changes it too, so only a new one counts.
+    event: "INSERT",
     onData: (payload) => {
-      if (profile && payload.new) {
-        setNotifications((prev) => [payload.new, ...prev]);
-        setUnreadCount((prev) => prev + 1);
-      }
+      if (!payload.new?.id) return;
+      setNotifications((prev) => (prev.some((n) => n.id === payload.new.id) ? prev : [payload.new, ...prev]));
+      setUnreadCount((prev) => prev + 1);
+      announceActivity();
     },
   });
 
@@ -37,6 +40,8 @@ export function NotificationCenter() {
     const { count } = await notificationService.getUnreadCount(prof.id);
     setUnreadCount(count);
   };
+
+  useLiveRefresh(loadNotifications);
 
   useEffect(() => {
     loadNotifications();

@@ -11,6 +11,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { Ledger, Standing } from "@/components/home/ledger";
 import { NoWorkspace } from "@/components/workspace/no-workspace";
+import { useLiveRefresh } from "@/hooks/use-live-refresh";
 
 interface Pipeline {
   openRoles: number;
@@ -27,41 +28,43 @@ export default function WorkspacePage() {
   const [pipeline, setPipeline] = useState<Pipeline | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const loadWorkspace = async () => {
-      try {
-        const { data: profile } = await profileService.getCurrentProfile();
-        if (!profile) return;
-        setMyProfileId(profile.id);
+  const loadWorkspace = async () => {
+    try {
+      const { data: profile } = await profileService.getCurrentProfile();
+      if (!profile) return;
+      setMyProfileId(profile.id);
 
-        const { startup: myStartup, memberRole } = await workflowService.getWorkspaceContext(profile.id);
-        if (!myStartup) return;
-        const manager = memberRole === "owner" || memberRole === "admin";
-        setStartup(myStartup);
-        setCanManage(manager);
+      const { startup: myStartup, memberRole } = await workflowService.getWorkspaceContext(profile.id);
+      if (!myStartup) return;
+      const manager = memberRole === "owner" || memberRole === "admin";
+      setStartup(myStartup);
+      setCanManage(manager);
 
-        const { data: mems } = await startupService.getMembers(myStartup.id);
-        setMembers(mems || []);
+      const { data: mems } = await startupService.getMembers(myStartup.id);
+      setMembers(mems || []);
 
-        if (manager) {
-          const supabase = getSupabaseBrowserClient();
-          const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
-          const [openRoles, newApplications, inInterview, pendingPitches] = await Promise.all([
-            count(supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "open")),
-            count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).in("status", ["applied", "reviewing"])),
-            count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "interview")),
-            count(supabase.from("pitch_requests").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "pending")),
-          ]);
-          setPipeline({ openRoles, newApplications, inInterview, pendingPitches });
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
+      if (manager) {
+        const supabase = getSupabaseBrowserClient();
+        const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+        const [openRoles, newApplications, inInterview, pendingPitches] = await Promise.all([
+          count(supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "open")),
+          count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).in("status", ["applied", "reviewing"])),
+          count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("status", "interview")),
+          count(supabase.from("pitch_requests").select("id", { count: "exact", head: true }).eq("startup_id", myStartup.id).eq("initiated_by", "investor").eq("status", "pending")),
+        ]);
+        setPipeline({ openRoles, newApplications, inInterview, pendingPitches });
       }
-    };
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     loadWorkspace();
   }, []);
+  useLiveRefresh(loadWorkspace);
 
   if (loading) {
     return (

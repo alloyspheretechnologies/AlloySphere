@@ -92,3 +92,9 @@ echo "== Growth features (00042) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261222000044_ai_automation.sql" >/dev/null
 echo "== AI automation (00044) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/70_ai_automation_tests.sql" | tail -n 1
+
+# Investor saved notifications (00045): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261222000045_investor_saved_only.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261222000045_investor_saved_only.sql" >/dev/null
+echo "== Workflow sync (00045) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/80_workflow_sync_tests.sql" | tail -n 1

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { RealtimeChannel } from "@supabase/supabase-js";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 
 interface SubscriptionOptions {
   table: string;
@@ -10,25 +10,21 @@ interface SubscriptionOptions {
   event?: "INSERT" | "UPDATE" | "DELETE" | "*";
   filter?: string;
   onData: (payload: any) => void;
-  channelName?: string;
+  /** Nothing is subscribed until this is true. */
   enabled?: boolean;
 }
 
-// Global registry to prevent duplicate subscriptions across components
-const activeChannels = new Map<string, { channel: RealtimeChannel; listeners: number }>();
+type Listener = (payload: any) => void;
 
-export function useRealtimeSubscription({
-  table,
-  schema = "public",
-  event = "*",
-  filter,
-  onData,
-  channelName,
-  enabled = true,
-}: SubscriptionOptions) {
+// One channel per question asked of the database, shared by every component
+// that asks it. Supabase refuses new handlers on a joined channel, so the
+// channel has one handler that passes each change to the current listeners.
+const active = new Map<string, { channel: RealtimeChannel; listeners: Set<Listener> }>();
+let opened = 0;
+
+/** Calls `onData` for each database change the signed-in person may see. */
+export function useRealtimeSubscription({ table, schema = "public", event = "*", filter, onData, enabled = true }: SubscriptionOptions) {
   const onDataRef = useRef(onData);
-
-  // Keep callback ref fresh to avoid stale closures without triggering resubscription
   useEffect(() => {
     onDataRef.current = onData;
   }, [onData]);
@@ -37,83 +33,32 @@ export function useRealtimeSubscription({
     if (!enabled) return;
 
     const supabase = getSupabaseBrowserClient();
-    const topic = channelName || `realtime:${schema}:${table}${filter ? `:${filter}` : ""}`;
-    
-    let activeData = activeChannels.get(topic);
-    
-    // Create a unique binding reference for this hook instance
-    let bindingRef: any = null;
+    const key = [schema, table, event, filter ?? ""].join(":");
+    const listener: Listener = (payload) => onDataRef.current(payload);
 
-    if (!activeData) {
-      const channel = supabase.channel(topic);
-      
-      bindingRef = channel.on(
-        "postgres_changes",
-        {
-          event,
-          schema,
-          table,
-          filter,
-        },
-        (payload) => {
-          if (onDataRef.current) {
-            onDataRef.current(payload);
-          }
-        }
-      );
-
-      // Handle reconnects and errors with backoff logic (handled implicitly by Supabase client, but we log it)
-      channel.subscribe((status, err) => {
-        if (status === "SUBSCRIBED") {
-          console.log(`[Realtime] Subscribed to ${topic}`);
-        } else if (status === "CLOSED") {
-          console.log(`[Realtime] Closed ${topic}`);
-        } else if (status === "CHANNEL_ERROR") {
-          console.error(`[Realtime] Error in ${topic}:`, err);
-          // Optional: implement manual reconnect logic here if needed, 
-          // but Supabase realtime handles automatic reconnects.
-        }
-      });
-
-      activeChannels.set(topic, { channel, listeners: 1 });
-      activeData = activeChannels.get(topic);
+    let entry = active.get(key);
+    if (entry) {
+      entry.listeners.add(listener);
     } else {
-      // If channel already exists, increment listener count
-      activeData.listeners += 1;
-      
-      bindingRef = activeData.channel.on(
-        "postgres_changes",
-        {
-          event,
-          schema,
-          table,
-          filter,
-        },
-        (payload) => {
-          if (onDataRef.current) {
-            onDataRef.current(payload);
-          }
-        }
-      );
+      const listeners = new Set<Listener>([listener]);
+      // A new name each time: the last channel for this key may still be closing.
+      const channel = supabase
+        .channel(`${key}#${++opened}`)
+        .on("postgres_changes", { event: event as "*", schema, table, filter }, (payload) => listeners.forEach((l) => l(payload)))
+        .subscribe((status, err) => {
+          if (status === "CHANNEL_ERROR") console.error(`[Realtime] Error in ${key}:`, err);
+        });
+      entry = { channel, listeners };
+      active.set(key, entry);
     }
 
+    const joined = entry;
     return () => {
-      const currentData = activeChannels.get(topic);
-      if (currentData) {
-        currentData.listeners -= 1;
-        
-        // Remove this specific listener
-        if (bindingRef) {
-           // We'd ideally call remove binding, but Supabase SDK doesn't expose it easily for postgres_changes
-           // Instead we just let the channel be destroyed if listeners = 0
-        }
-
-        if (currentData.listeners <= 0) {
-          // If no one is listening to this topic anymore, destroy it cleanly
-          supabase.removeChannel(currentData.channel);
-          activeChannels.delete(topic);
-        }
+      joined.listeners.delete(listener);
+      if (joined.listeners.size === 0) {
+        active.delete(key);
+        supabase.removeChannel(joined.channel);
       }
     };
-  }, [table, schema, event, filter, channelName]);
+  }, [table, schema, event, filter, enabled]);
 }
