@@ -190,6 +190,8 @@ export class AlloyEngine {
   private intro = 0;
   private time = 0;
   private pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  /** Seconds since the mouse last moved. Touch screens never move it. */
+  private still = Infinity;
   private viewW = 1;
   private viewH = 1;
   private disposables: { dispose(): void }[] = [];
@@ -286,6 +288,7 @@ export class AlloyEngine {
   setPointer(x: number, y: number) {
     this.pointer.tx = x;
     this.pointer.ty = y;
+    this.still = 0;
   }
 
   resize(width: number, height: number, dpr: number) {
@@ -297,7 +300,7 @@ export class AlloyEngine {
     this.viewW = this.viewH * this.camera.aspect;
   }
 
-  /** Jump straight to the target pose (used for still images and paused motion). */
+  /** Jump straight to the target pose (used to render the still images). */
   settle() {
     this.pose = clonePose(this.target);
     this.intro = 1;
@@ -317,8 +320,14 @@ export class AlloyEngine {
     p.filings = damp(p.filings, t.filings, 3, step);
     p.shadow = damp(p.shadow, t.shadow, rate, step);
     for (let i = 0; i < 3; i++) p.open[i] = damp(p.open[i], t.open[i], rate, step);
-    this.pointer.x = damp(this.pointer.x, this.pointer.tx, 3, step);
-    this.pointer.y = damp(this.pointer.y, this.pointer.ty, 3, step);
+    // With no mouse to follow, the sphere turns on its own, so it is alive on phones and tablets too.
+    this.still += step;
+    const idle = this.still > 2.5;
+    const goalX = idle ? Math.sin(this.time * 0.55) * 1.15 : this.pointer.tx;
+    const goalY = idle ? Math.sin(this.time * 0.41 + 0.8) * 0.8 : this.pointer.ty;
+    const follow = idle ? 1.6 : 3;
+    this.pointer.x = damp(this.pointer.x, goalX, follow, step);
+    this.pointer.y = damp(this.pointer.y, goalY, follow, step);
     if (this.intro < 1) this.intro = Math.min(1, this.intro + step / 1.9);
 
     const arrive = 1 - Math.pow(1 - this.intro, 4);
@@ -338,7 +347,7 @@ export class AlloyEngine {
     );
 
     for (let i = 0; i < 3; i++) {
-      const breathe = p.open[i] > 0.04 ? Math.sin(this.time * 0.9 + i * 2.1) * 0.018 : 0;
+      const breathe = p.open[i] > 0.04 ? Math.sin(this.time * 0.9 + i * 2.1) * 0.035 : 0;
       const d = p.open[i] + breathe + apart * (0.7 + i * 0.25);
       const yaw = PIECE_YAW[i];
       this.pieces[i].position.set(Math.cos(yaw) * d, (i - 1) * apart * 0.35, Math.sin(yaw) * d);

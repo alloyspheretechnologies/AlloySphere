@@ -1,12 +1,11 @@
 "use client";
 
-import { Icon } from "@/components/ui/icon";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AlloyCanvas, type AlloyStatus } from "@/components/alloy/alloy-canvas";
 import type { AlloyPose } from "@/components/alloy/alloy-engine";
-import { fitHero, mixPose, poseFor, SCENES, type SceneName } from "@/components/alloy/poses";
+import { fitHero, fitTall, fitWide, mixPose, poseFor, SCENES, type SceneName } from "@/components/alloy/poses";
 import { ByHandOrAi } from "./by-hand-or-ai";
 import styles from "./story.module.css";
 
@@ -64,13 +63,15 @@ export function Story({ cohort }: { cohort: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const scenes = useRef<(HTMLElement | null)[]>([]);
   const headline = useRef<HTMLHeadingElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const nudge = useRef<number | null>(null);
   const nudged = useRef([0, 0, 0]);
   const [status, setStatus] = useState<AlloyStatus>("loading");
-  const [paused, setPaused] = useState(false);
 
   const getPose = useCallback((): AlloyPose => {
-    const height = window.innerHeight;
+    const view = window.innerHeight;
+    // The canvas keeps its full height while a phone's address bar comes and goes.
+    const height = stage.current?.clientHeight || view;
     const tall = !window.matchMedia(SIDE_BY_SIDE).matches;
     // Which scene is centred? 0 is the hero, 1.5 is halfway between 1 and 2.
     let position = 0;
@@ -83,13 +84,18 @@ export function Story({ cohort }: { cohort: ReactNode }) {
     // Side by side, the sphere must finish crossing before the next heading reaches it.
     const [from, length] = tall ? [0.12, 0.76] : [0.06, 0.5];
     const between = Math.min(1, Math.max(0, (position - index - from) / length));
-    let start = poseFor(SCENES[index], tall);
-    if (index === 0 && !tall && headline.current) {
-      // Short screens put the sphere beside the headline, all others under it.
-      const top = height <= 520 ? 72 : headline.current.getBoundingClientRect().bottom - tops[0] + height * 0.015;
-      start = fitHero(top, height - Math.max(16, height * 0.035), window.innerWidth, height);
-    }
-    const pose = mixPose(start, poseFor(SCENES[index + 1], tall), smooth(between));
+    const poseOf = (i: number): AlloyPose => {
+      if (tall) {
+        // Between the top bar and the scene's own words, so nothing is ever cut off.
+        const words = scenes.current[i]?.querySelector("[data-words]")?.getBoundingClientRect().top;
+        return words === undefined ? poseFor(SCENES[i], true) : fitTall(SCENES[i], 72, words - tops[i] - 20, window.innerWidth, height);
+      }
+      if (i > 0 || !headline.current) return fitWide(SCENES[i], window.innerWidth, height);
+      // Short screens put the hero sphere beside the headline, all others under it.
+      const top = view <= 520 ? 72 : headline.current.getBoundingClientRect().bottom - tops[0] + view * 0.015;
+      return fitHero(top, view - Math.max(16, view * 0.035), window.innerWidth, height);
+    };
+    const pose = mixPose(poseOf(index), poseOf(index + 1), smooth(between));
     // Once the last scene reaches the top, the sphere scrolls away with it, clear of the words below.
     const last = tops[SCENES.length - 1];
     if (last < 0) pose.lift = (-2 * last) / height;
@@ -117,26 +123,13 @@ export function Story({ cohort }: { cohort: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("alloy-motion") === "paused";
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (saved) setPaused(true);
-  }, []);
-
-  const togglePaused = () => {
-    setPaused((was) => {
-      window.localStorage.setItem("alloy-motion", was ? "on" : "paused");
-      return !was;
-    });
-  };
-
-  useEffect(() => {
     scenes.current = SCENES.map((name) => root.current?.querySelector<HTMLElement>(`[data-scene="${name}"]`) ?? null);
   }, []);
 
   return (
     <div ref={root} className={`${styles.story} ${status === "live" ? styles.live : ""}`}>
-      <div className={styles.stage}>
-        <AlloyCanvas getPose={getPose} onStatus={setStatus} paused={paused} className={styles.canvas} />
+      <div ref={stage} className={styles.stage}>
+        <AlloyCanvas getPose={getPose} onStatus={setStatus} className={styles.canvas} />
       </div>
 
       <section data-scene="hero" className={`${styles.scene} ${styles.graphite} ${styles.hero}`}>
@@ -188,17 +181,6 @@ export function Story({ cohort }: { cohort: ReactNode }) {
             {cohort}
           </div>
         </div>
-        {status === "live" && (
-          <button
-            type="button"
-            onClick={togglePaused}
-            aria-pressed={paused}
-            className="absolute right-4 top-20 z-[2] inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm bg-graphite/70 text-white/80 hover:bg-graphite hover:text-white"
-          >
-            <Icon name={paused ? "play_arrow" : "pause"} className="text-[18px]" />
-            <span className="[@media(max-height:520px)]:sr-only">{paused ? "Play motion" : "Pause motion"}</span>
-          </button>
-        )}
       </section>
 
       {ROLES.map((role, i) => (
@@ -266,7 +248,7 @@ function Still({ scene, priority = false }: { scene: SceneName; priority?: boole
         fill
         priority={priority}
         sizes="(max-width: 900px) 88vw, 44vw"
-        className="object-contain"
+        className="alloy-float object-contain"
       />
     </div>
   );

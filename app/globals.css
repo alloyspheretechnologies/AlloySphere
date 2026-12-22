@@ -455,3 +455,20 @@ html, body {
     transition: none;
   }
 }
+
+/* Where the live 3D sphere can't run, its picture still moves. `rotate` and `scale` leave transforms alone. */
+@media (prefers-reduced-motion: no-preference) {
+  .alloy-float {
+    animation: alloy-float 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes alloy-float {
+  from {
+    rotate: -3.5deg;
+    scale: 0.985;
+  }
+  to {
+    rotate: 4.5deg;
+    scale: 1.015;
+  }
+}

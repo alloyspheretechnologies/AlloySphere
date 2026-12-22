@@ -17,7 +17,7 @@ function deviceTier(): "full" | "lite" | "static" {
   if (forced !== "on") {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "static";
     if (nav.connection?.saveData) return "static";
-    if ((nav.deviceMemory ?? 8) < 3 || (nav.hardwareConcurrency ?? 8) < 4) return "static";
+    if ((nav.deviceMemory ?? 8) < 2 || (nav.hardwareConcurrency ?? 8) < 4) return "static";
   }
   const probe = document.createElement("canvas").getContext("webgl2");
   if (!probe) return "static";
@@ -32,19 +32,11 @@ interface AlloyCanvasProps {
   /** Called every frame. Must be stable, or the scene restarts. */
   getPose: () => AlloyPose;
   onStatus?: (status: AlloyStatus) => void;
-  paused?: boolean;
   className?: string;
 }
 
-export function AlloyCanvas({ getPose, onStatus, paused = false, className }: AlloyCanvasProps) {
+export function AlloyCanvas({ getPose, onStatus, className }: AlloyCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pausedRef = useRef(paused);
-  const wakeRef = useRef<() => void>(() => {});
-
-  useEffect(() => {
-    pausedRef.current = paused;
-    wakeRef.current();
-  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -87,13 +79,13 @@ export function AlloyCanvas({ getPose, onStatus, paused = false, className }: Al
       const dt = last ? (now - last) / 1000 : 1 / 60;
       last = now;
       engine.setPose(getPose());
-      if (pausedRef.current) engine.settle();
-      engine.render(pausedRef.current ? 0 : dt);
+      engine.render(dt);
 
       // Struggling device: first drop resolution, then fall back to the stills.
       if (!forced && measured < 90 && dt < 0.5) {
         measured++;
-        if (dt > 0.034) slow++;
+        // Phones in battery saver run at 30 frames a second. That still looks smooth, so only count slower.
+        if (dt > 0.045) slow++;
         if (measured === 90 && slow > 45) {
           if (dpr > 1) {
             dpr = 1;
@@ -109,18 +101,13 @@ export function AlloyCanvas({ getPose, onStatus, paused = false, className }: Al
     };
 
     const schedule = () => {
-      if (!frame && visible && !document.hidden && !gone && !pausedRef.current) frame = requestAnimationFrame(tick);
+      if (!frame && visible && !document.hidden && !gone) frame = requestAnimationFrame(tick);
     };
     const wake = () => {
       last = 0;
       schedule();
     };
-    wakeRef.current = wake;
 
-    // While paused, scrolling still moves between scenes, without animation.
-    const onScroll = () => {
-      if (pausedRef.current && !frame && visible) frame = requestAnimationFrame(tick);
-    };
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType === "mouse") {
         engine?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
@@ -135,10 +122,7 @@ export function AlloyCanvas({ getPose, onStatus, paused = false, className }: Al
       visible = entry.isIntersecting;
       wake();
     });
-    const resizer = new ResizeObserver(() => {
-      size();
-      onScroll();
-    });
+    const resizer = new ResizeObserver(() => size());
 
     const start = () => {
       import("./alloy-engine")
@@ -160,7 +144,6 @@ export function AlloyCanvas({ getPose, onStatus, paused = false, className }: Al
       : window.setTimeout(start, 300);
 
     window.addEventListener("pointermove", onPointer, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", wake);
     canvas.addEventListener("webglcontextlost", onLost);
 
@@ -172,7 +155,6 @@ export function AlloyCanvas({ getPose, onStatus, paused = false, className }: Al
       observer.disconnect();
       resizer.disconnect();
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", wake);
       canvas.removeEventListener("webglcontextlost", onLost);
       engine?.dispose();

@@ -48,7 +48,7 @@ export function AlloyStage({
         alt=""
         fill
         sizes="(max-width: 768px) 80vw, 40vw"
-        className={`object-contain p-[6%] transition-opacity duration-500 ${status === "live" ? "opacity-0" : ""}`}
+        className={`alloy-float object-contain p-[6%] transition-opacity duration-500 ${status === "live" ? "opacity-0" : ""}`}
       />
       <AlloyCanvas getPose={getPose} onStatus={setStatus} className="absolute inset-0 h-full w-full" />
     </div>

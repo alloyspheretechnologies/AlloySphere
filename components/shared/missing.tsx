@@ -28,7 +28,7 @@ export function Missing() {
         width={900}
         height={900}
         priority
-        className="absolute left-1/2 top-20 h-auto w-[19rem] -translate-x-1/2 md:left-auto md:right-[-6%] md:top-1/2 md:w-[min(52vw,46rem)] md:-translate-y-1/2 md:translate-x-0"
+        className="alloy-float absolute left-1/2 top-20 h-auto w-[19rem] -translate-x-1/2 md:left-auto md:right-[-6%] md:top-1/2 md:w-[min(52vw,46rem)] md:-translate-y-1/2 md:translate-x-0"
       />
     </section>
   );
