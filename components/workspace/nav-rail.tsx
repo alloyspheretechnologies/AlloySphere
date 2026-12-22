@@ -1,22 +1,26 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { NavArt } from "@/components/alloy/art";
+import { NavAvatar, type NavProfile } from "./nav-avatar";
 import type { NavSection } from "@/lib/navigation";
-import styles from "./nav-3d.module.css";
+import styles from "./nav.module.css";
 
 /** Desktop and tablet navigation. Tablets get icons only, with the names as tooltips. */
 export function NavRail({
   label,
   sections,
   activeHref,
-  header,
+  profile,
+  settings = false,
 }: {
   label: string;
   sections: NavSection[];
   activeHref: string | undefined;
-  header?: ReactNode;
+  profile: NavProfile | null;
+  /** Show account settings under the profile. The workspace has its own settings page instead. */
+  settings?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [key, setKey] = useState<{ y: number; h: number; slide: boolean } | null>(null);
@@ -49,12 +53,11 @@ export function NavRail({
 
   return (
     <aside className={styles.rail}>
-      {header}
       <nav aria-label={label} ref={list} data-placed={key ? "" : undefined} className={styles.scroll}>
         {key && <span aria-hidden="true" data-slide={key.slide ? "" : undefined} className={styles.key} style={{ "--y": `${key.y}px`, "--h": `${key.h}px` } as CSSProperties} />}
-        {sections.map((section) => (
+        {sections.map((section, i) => (
           <div key={section.title}>
-            <div className={styles.gap} />
+            {i > 0 && <div className={styles.gap} />}
             {section.title && <p className={styles.title}>{section.title}</p>}
             {section.items.map((item) => (
               <Link
@@ -64,13 +67,25 @@ export function NavRail({
                 aria-current={item.href === activeHref ? "page" : undefined}
                 className={styles.item}
               >
-                <NavArt symbol={item.icon} size={30} className={styles.icon} />
+                <NavArt symbol={item.icon} size={28} className={styles.icon} />
                 <span className={styles.label}>{item.label}</span>
               </Link>
             ))}
           </div>
         ))}
       </nav>
+      <div className={styles.foot}>
+        <Link href="/profile" title="Profile" aria-current={activeHref === "/profile" ? "page" : undefined} className={styles.item}>
+          <NavAvatar profile={profile} />
+          <span className={styles.label}>Profile</span>
+        </Link>
+        {settings && (
+          <Link href="/settings" title="Settings" aria-current={activeHref === "/settings" ? "page" : undefined} className={styles.item}>
+            <NavArt symbol="settings" size={28} className={styles.icon} />
+            <span className={styles.label}>Settings</span>
+          </Link>
+        )}
+      </div>
     </aside>
   );
 }

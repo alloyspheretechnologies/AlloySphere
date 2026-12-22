@@ -1,0 +1,203 @@
+/*
+ * Navigation. Icons rest in grey and the current page is the one in colour, so a
+ * glance is enough to know where you are. Phones get a slim bar along the bottom
+ * edge, larger screens the same icons in a side bar.
+ */
+.icon {
+  flex: none;
+  filter: grayscale(1) brightness(0.86);
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), filter 0.2s;
+}
+:is(.item, .tab):hover .icon,
+:is(.item, .tab)[aria-current="page"] .icon {
+  filter: none;
+}
+
+/* Side bar */
+.rail {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  top: 64px;
+  bottom: 0;
+  width: 76px;
+  display: none;
+  flex-direction: column;
+  border-right: 1px solid rgba(244, 244, 241, 0.1);
+}
+@media (min-width: 768px) {
+  .rail {
+    display: flex;
+  }
+}
+@media (min-width: 68.75rem) {
+  .rail {
+    width: 244px;
+  }
+}
+.scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 12px 12px;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.title {
+  display: none;
+  padding: 12px 12px 4px;
+  font-size: 13px;
+  color: #a5a9b1;
+}
+.gap {
+  height: 1px;
+  margin: 8px;
+  background: rgba(244, 244, 241, 0.1);
+}
+@media (min-width: 68.75rem) {
+  .title {
+    display: block;
+  }
+  .gap {
+    display: none;
+  }
+}
+.foot {
+  padding: 8px 12px 12px;
+  border-top: 1px solid rgba(244, 244, 241, 0.1);
+}
+.item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: #c6c9cf;
+  transition: color 0.2s;
+}
+.item:hover {
+  color: #f4f4f1;
+}
+.item:hover .icon {
+  transform: scale(1.12) rotate(-4deg);
+}
+.item[aria-current="page"] {
+  color: #f4f4f1;
+  font-weight: 700;
+}
+/* The raised key behind the current page. One element that slides between items. */
+.key,
+.foot .item[aria-current="page"],
+.scroll:not([data-placed]) .item[aria-current="page"] {
+  background: #30343b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 2px 0 #121417;
+}
+.key {
+  position: absolute;
+  z-index: 0;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: var(--h, 42px);
+  transform: translateY(var(--y, 0));
+  border-radius: 12px;
+}
+.key[data-slide] {
+  transition: transform 0.36s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 68.75rem) {
+  .item {
+    justify-content: flex-start;
+  }
+  .label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-height: 800px) {
+  .item {
+    height: 37px;
+  }
+  .title {
+    padding-top: 8px;
+    padding-bottom: 2px;
+  }
+}
+
+/* Your picture stands in for a profile icon, with a yellow ring on your own page. */
+.me {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #3a3f47;
+  color: #f4f4f1;
+  font-size: 11px;
+  font-weight: 700;
+}
+[aria-current="page"] > .me {
+  box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #ffd23f;
+}
+
+/* Phone bar */
+.bar {
+  position: fixed;
+  z-index: 50;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+  background: #1c1e22;
+  border-top: 1px solid rgba(244, 244, 241, 0.13);
+}
+@media (min-width: 768px) {
+  .bar {
+    display: none;
+  }
+}
+.tab {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab:active > * {
+  transform: scale(0.88);
+}
+.tab[aria-current="page"] .icon {
+  transform: scale(1.16);
+}
+.tab:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key[data-slide],
+  .item,
+  .icon {
+    transition: none;
+  }
+}

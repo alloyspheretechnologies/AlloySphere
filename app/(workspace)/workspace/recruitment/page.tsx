@@ -323,7 +323,7 @@ export default function RecruitmentPage() {
                     href={`/opportunities/${opp.id}`}
                     className="text-white hover:underline"
                   >
-                    View listing &rarr;
+                    View listing
                   </Link>
                   <div className="flex items-center gap-3">
                   {opp.status === "open" ? (

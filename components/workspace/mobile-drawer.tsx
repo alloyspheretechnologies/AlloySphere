@@ -79,7 +79,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
                       aria-current={isActive ? "page" : undefined}
                       className={`flex items-center gap-4 px-3 py-2 min-h-12 rounded-xl transition-colors ${
                         isActive
-                          ? "bg-white text-black font-semibold shadow-[0_3px_0_#ffd23f]"
+                          ? "bg-[#30343b] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,.13),0_2px_0_#121417]"
                           : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                       }`}
                     >
@@ -103,7 +103,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-4 px-3 py-2 min-h-12 rounded-xl transition-colors ${
                   pathname === "/profile"
-                    ? "bg-white text-black font-semibold shadow-[0_3px_0_#ffd23f]"
+                    ? "bg-[#30343b] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,.13),0_2px_0_#121417]"
                     : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -115,7 +115,7 @@ export function MobileDrawer({ profile }: { profile: any }) {
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-4 px-3 py-2 min-h-12 rounded-xl transition-colors ${
                   pathname.startsWith("/settings")
-                    ? "bg-white text-black font-semibold shadow-[0_3px_0_#ffd23f]"
+                    ? "bg-[#30343b] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,.13),0_2px_0_#121417]"
                     : "text-on-surface-variant hover:bg-white/5 hover:text-white"
                 }`}
               >

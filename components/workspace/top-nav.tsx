@@ -143,7 +143,7 @@ export function TopNav({ onMenuToggle }: TopNavProps) {
           <Link
             href="/profile"
             aria-label="View your profile"
-            className="flex items-center gap-2 md:gap-3 p-1 md:pr-4 rounded-full md:rounded-2xl md:glass-panel transition-transform active:translate-y-0.5"
+            className="hidden md:flex items-center gap-3 p-1 pr-4 rounded-2xl glass-panel transition-transform active:translate-y-0.5"
           >
             {profile?.avatar_url ? (
               <OptimizedImage

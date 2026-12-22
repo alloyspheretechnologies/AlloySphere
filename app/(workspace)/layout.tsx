@@ -34,7 +34,7 @@ export default function WorkspaceGroupLayout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { setStartup } = useWorkspaceStore();
   const [localStartup, setLocalStartup] = useState<any>(null);
-  const [role, setRole] = useState<string | null>(null);
+  const [profile, setProfile] = useState<any>(null);
   const [memberRole, setMemberRole] = useState<WorkspaceMemberRole | null>(null);
 
   useEffect(() => {
@@ -43,12 +43,12 @@ export default function WorkspaceGroupLayout({
 
   const initWorkspace = async () => {
     try {
-      const { data: profile } = await profileService.getCurrentProfile();
-      if (!profile) return;
-      setRole(profile.role || null);
+      const { data: me } = await profileService.getCurrentProfile();
+      if (!me) return;
+      setProfile(me);
 
       const { startup: myStartup, memberRole: myRole } =
-        await workflowService.getWorkspaceContext(profile.id);
+        await workflowService.getWorkspaceContext(me.id);
 
       setStartup(myStartup);
       setLocalStartup(myStartup);
@@ -86,8 +86,9 @@ export default function WorkspaceGroupLayout({
           { title: localStartup?.name || "Workspace", items },
         ]}
         activeHref={active}
+        profile={profile}
       />
-      <MobileBottomNav role={role} onMore={() => setMobileMenuOpen(true)} />
+      <MobileBottomNav role={profile?.role || null} profile={profile} />
 
       {/* Phone menu */}
         <SlideOver
@@ -104,7 +105,7 @@ export default function WorkspaceGroupLayout({
                 onClick={() => setMobileMenuOpen(false)}
                 aria-current={active === item.href ? "page" : undefined}
                 className={`flex min-h-12 items-center gap-4 rounded-xl px-3 ${
-                  active === item.href ? "bg-white font-semibold text-black shadow-[0_3px_0_#ffd23f]" : "text-on-surface-variant hover:text-white"
+                  active === item.href ? "bg-[#30343b] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,.13),0_2px_0_#121417]" : "text-on-surface-variant hover:text-white"
                 }`}
               >
                 <NavArt symbol={item.icon} size={30} />
@@ -114,7 +115,7 @@ export default function WorkspaceGroupLayout({
           </nav>
         </SlideOver>
 
-      <main className="min-w-0 p-3 pb-28 pt-[72px] sm:px-4 md:ml-[96px] md:pb-12 md:pr-5 md:pt-[84px] min-[68.75rem]:ml-[272px]">{children}</main>
+      <main className="min-w-0 p-3 pb-24 pt-[72px] sm:px-4 md:ml-[96px] md:pb-12 md:pr-5 md:pt-[84px] min-[68.75rem]:ml-[264px]">{children}</main>
     </div>
   );
 }
