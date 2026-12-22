@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -45,9 +46,9 @@ const APP_FILTERS: { id: string; label: string; statuses: string[] }[] = [
 
 const STATUS_STYLE: Record<string, string> = {
   applied: "bg-white/10 text-white",
-  reviewing: "bg-blue-500/20 text-blue-300",
-  interview: "bg-amber-500/20 text-amber-300",
-  accepted: "bg-emerald-500/20 text-emerald-300",
+  reviewing: "bg-white/15 text-white",
+  interview: "bg-sunshine text-graphite",
+  accepted: "bg-graphite text-cloud",
   rejected: "bg-red-500/20 text-red-300",
   withdrawn: "bg-white/5 text-on-surface-variant",
 };
@@ -247,7 +248,7 @@ export default function RecruitmentPage() {
           href="/startup/create"
           className="px-6 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 inline-block"
         >
-          Launch Startup
+          Launch startup
         </Link>
       </div>
     );
@@ -261,10 +262,8 @@ export default function RecruitmentPage() {
           onClick={() => setShowCreate(true)}
           className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shrink-0"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-            add
-          </span>
-          Post Role
+          <Icon name="add" className="text-[18px]" />
+          Post a role
         </button>
       </AppHeader>
 
@@ -301,13 +300,13 @@ export default function RecruitmentPage() {
                 <div>
                   <div className="flex items-center gap-3 mb-1">
                     <h3 className="text-[17px] font-semibold text-white">{opp.title}</h3>
-                    <span className={`px-2 py-0.5 rounded text-xs font-semibold capitalize shrink-0 ${
-                      opp.status === "open" ? "bg-emerald-500/20 text-emerald-400" : "bg-white/10 text-on-surface-variant"
-                    }`}>
-                      {opp.status}
-                    </span>
+                    {opp.status !== "open" && (
+                      <span className="shrink-0 rounded bg-white/10 px-2 py-0.5 text-xs font-semibold text-on-surface-variant first-letter:uppercase">
+                        {opp.status}
+                      </span>
+                    )}
                   </div>
-                  <p className="text-[15px] text-on-surface-variant first-letter:capitalize">
+                  <p className="text-[15px] text-on-surface-variant first-letter:uppercase">
                     {opp.commitment?.replace("_", " ")}, {opp.location}
                     {`, ${compensationSummary(opp).label}`}
                     {((n) => `, ${n || "no"} ${n === 1 ? "applicant" : "applicants"}`)(applications.filter((a) => a.opportunity_id === opp.id).length)}
@@ -321,7 +320,7 @@ export default function RecruitmentPage() {
                 <div className="flex shrink-0 items-center gap-5 text-[15px]">
                   <Link
                     href={`/opportunities/${opp.id}`}
-                    className="text-white hover:underline"
+                    className="inline-flex min-h-10 items-center text-white hover:underline"
                   >
                     View listing
                   </Link>
@@ -331,7 +330,7 @@ export default function RecruitmentPage() {
                       Close
                     </button>
                   ) : (
-                    <button type="button" onClick={() => handleRoleStatus(opp, "open")} className="text-emerald-400 hover:text-emerald-300 font-medium">
+                    <button type="button" onClick={() => handleRoleStatus(opp, "open")} className="font-semibold text-white underline underline-offset-4 font-medium">
                       Reopen
                     </button>
                   )}
@@ -359,7 +358,7 @@ export default function RecruitmentPage() {
         ) : (
           <div className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
             <p className="text-sm text-on-surface-variant">
-              No roles posted yet. Click &ldquo;Post Role&rdquo; to recruit builders.
+              No roles posted yet. Post one and talent with matching skills will see it.
             </p>
           </div>
         )}
@@ -382,7 +381,7 @@ export default function RecruitmentPage() {
                   aria-pressed={appFilter === f.id}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                     appFilter === f.id
-                      ? "bg-primary text-on-primary border-primary"
+                      ? "bg-graphite text-cloud border-graphite"
                       : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
                   }`}
                 >
@@ -505,10 +504,10 @@ export default function RecruitmentPage() {
         )}
       </section>
 
-      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Post Open Role" size="lg">
+      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Post a role" size="lg">
         <div className="space-y-4">
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Role Title *</label>
+            <label className="text-sm text-on-surface-variant font-medium">Role title *</label>
             <input
               type="text"
               value={title}
@@ -538,11 +537,11 @@ export default function RecruitmentPage() {
                 onChange={(e) => setCommitment(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
               >
-                <option value="full_time">Full Time</option>
-                <option value="part_time">Part Time</option>
+                <option value="full_time">Full time</option>
+                <option value="part_time">Part time</option>
                 <option value="contract">Contract</option>
                 <option value="internship">Internship</option>
-                <option value="equity_only">Equity Only</option>
+                <option value="equity_only">Equity only</option>
               </select>
             </div>
             <div className="space-y-2">
@@ -610,7 +609,7 @@ export default function RecruitmentPage() {
           </fieldset>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-sm text-on-surface-variant font-medium">Equity Range (Optional)</label>
+              <label className="text-sm text-on-surface-variant font-medium">Equity range (optional)</label>
               <input
                 type="text"
                 value={equityRange}
@@ -620,7 +619,7 @@ export default function RecruitmentPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm text-on-surface-variant font-medium">Required Skills (comma-separated)</label>
+              <label className="text-sm text-on-surface-variant font-medium">Skills needed, separated by commas</label>
               <input
                 type="text"
                 value={skillsInput}
@@ -653,7 +652,7 @@ export default function RecruitmentPage() {
               disabled={!titleCheck.ok || !payCheck.ok || creating}
               className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
-              {creating ? "Publishing..." : "Publish Role"}
+              {creating ? "Publishing..." : "Publish role"}
             </button>
           </div>
         </div>

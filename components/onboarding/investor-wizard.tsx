@@ -112,31 +112,31 @@ export default function InvestorWizard() {
 
       {step === 1 && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Investor Profile</h2>
+          <h2 className="text-2xl font-bold text-on-surface">Investor profile</h2>
           <p className="text-sm text-on-surface-variant">Tell founders and startups about yourself.</p>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Full Name *</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="investor-1" className="text-sm text-on-surface-variant font-medium">Full name *</label>
+            <input id="investor-1" type="text" value={name} onChange={(e) => setName(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="Your full name" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Firm / Fund Name</label>
-            <input type="text" value={firmName} onChange={(e) => setFirmName(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="investor-2" className="text-sm text-on-surface-variant font-medium">Firm or fund name</label>
+            <input id="investor-2" type="text" value={firmName} onChange={(e) => setFirmName(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="e.g. Velocity Ventures" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Headline</label>
-            <input type="text" value={headline} onChange={(e) => setHeadline(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="investor-3" className="text-sm text-on-surface-variant font-medium">Headline</label>
+            <input id="investor-3" type="text" value={headline} onChange={(e) => setHeadline(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="e.g. General Partner @ Velocity Ventures" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Bio</label>
-            <textarea value={bio} onChange={(e) => setBio(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
+            <label htmlFor="investor-4" className="text-sm text-on-surface-variant font-medium">Bio</label>
+            <textarea id="investor-4" value={bio} onChange={(e) => setBio(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
               placeholder="Your investment background and what you bring to portfolio companies..." />
           </div>
         </div>
@@ -144,17 +144,17 @@ export default function InvestorWizard() {
 
       {step === 2 && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Investment Preferences</h2>
+          <h2 className="text-2xl font-bold text-on-surface">Investment preferences</h2>
           <p className="text-sm text-on-surface-variant">Help us match you with the right startups.</p>
 
           <div>
-            <label className="text-sm text-on-surface-variant font-medium block mb-3">Preferred Stages</label>
+            <label className="text-sm text-on-surface-variant font-medium block mb-3">Preferred stages</label>
             <div className="flex flex-wrap gap-2">
               {STAGES.map((s) => (
                 <button key={s.value} onClick={() => toggleStage(s.value)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                     selectedStages.includes(s.value)
-                      ? "bg-primary text-on-primary border-primary"
+                      ? "bg-graphite text-cloud border-graphite"
                       : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/30"
                   }`}>
                   {s.label}
@@ -164,13 +164,13 @@ export default function InvestorWizard() {
           </div>
 
           <div>
-            <label className="text-sm text-on-surface-variant font-medium block mb-3">Preferred Industries</label>
+            <label className="text-sm text-on-surface-variant font-medium block mb-3">Preferred industries</label>
             <div className="flex flex-wrap gap-2">
               {INDUSTRY_OPTIONS.map((ind) => (
                 <button key={ind} onClick={() => toggleIndustry(ind)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                     selectedIndustries.includes(ind)
-                      ? "bg-primary text-on-primary border-primary"
+                      ? "bg-graphite text-cloud border-graphite"
                       : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/30"
                   }`}>
                   {ind}
@@ -180,7 +180,7 @@ export default function InvestorWizard() {
           </div>
 
           <div>
-            <label className="text-sm text-on-surface-variant font-medium block mb-3">Typical Check Size</label>
+            <label className="text-sm text-on-surface-variant font-medium block mb-3">Typical check size</label>
             <div className="grid grid-cols-2 gap-2">
               {TICKET_SIZES.map((size, i) => (
                 <button key={size.label} onClick={() => setTicketSize(i)}
@@ -199,19 +199,19 @@ export default function InvestorWizard() {
 
       {step === 3 && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Investment Thesis</h2>
+          <h2 className="text-2xl font-bold text-on-surface">Investment thesis</h2>
           <p className="text-sm text-on-surface-variant">Share your investment philosophy to attract aligned founders.</p>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Investment Thesis</label>
-            <textarea value={thesis} onChange={(e) => setThesis(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[120px] resize-none transition-colors"
+            <label htmlFor="investor-5" className="text-sm text-on-surface-variant font-medium">Investment thesis</label>
+            <textarea id="investor-5" value={thesis} onChange={(e) => setThesis(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none min-h-[120px] resize-none transition-colors"
               placeholder="Describe your investment philosophy, what you look for in founders, and what excites you..." />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Website</label>
-            <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="investor-6" className="text-sm text-on-surface-variant font-medium">Website</label>
+            <input id="investor-6" type="url" value={website} onChange={(e) => setWebsite(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="https://yourfirm.vc" />
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function InvestorWizard() {
               <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
               Setting up...
             </span>
-          ) : step === 3 ? "Start Discovering →" : "Continue"}
+          ) : step === 3 ? "Start Discovering" : "Continue"}
         </button>
       </div>
     </div>

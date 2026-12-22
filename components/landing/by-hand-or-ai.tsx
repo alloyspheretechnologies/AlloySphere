@@ -130,7 +130,7 @@ export function ByHandOrAi() {
             disabled={!canPost}
             className="inline-flex min-h-11 items-center rounded-lg bg-graphite px-5 text-sm font-semibold text-cloud transition-opacity hover:bg-[#34383f] disabled:opacity-35"
           >
-            {mode === "ai" ? "Approve and post" : "Post role"}
+            {mode === "ai" ? "Approve and post" : "Post a role"}
           </button>
           <p className="text-sm text-on-surface-variant" aria-live="polite">
             {phase === "ready" && mode === "ai" && "Edit anything. Nothing is posted until you approve it."}

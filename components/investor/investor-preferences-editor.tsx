@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Modal } from "@/components/shared/modal";
@@ -86,7 +87,7 @@ export function InvestorPreferencesEditor({
 
   const chip = (active: boolean) =>
     `px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-      active ? "bg-primary text-on-primary border-primary" : "bg-white/5 border-white/10 text-on-surface-variant hover:border-white/20"
+      active ? "bg-graphite text-cloud border-graphite" : "bg-white/5 border-white/10 text-on-surface-variant hover:border-white/20"
     }`;
 
   return (
@@ -96,7 +97,7 @@ export function InvestorPreferencesEditor({
         onClick={() => setOpen(true)}
         className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2"
       >
-        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">tune</span> Edit investment preferences
+        <Icon name="tune" className="text-[18px]" /> Edit investment preferences
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Investment preferences" size="lg">

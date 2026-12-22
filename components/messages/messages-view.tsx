@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { Art } from "@/components/alloy/art";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -212,7 +213,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-6">
       <AppHeader title="Messages" lead="Talk directly with the founders, investors and builders you are working with." art="messages" />
 
-      <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden grid grid-cols-1 md:grid-cols-[320px_1fr] min-h-[60vh]">
+      <div className="glass-panel stands rounded-2xl border border-white/10 overflow-hidden grid grid-cols-1 md:grid-cols-[320px_1fr] min-h-[60vh]">
         {/* Conversation list */}
         <aside
           aria-label="Conversations"
@@ -275,7 +276,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
             <>
               <div className="flex items-center gap-3 p-4 border-b border-white/10">
                 <Link href="/messages" className="md:hidden p-1 -ml-1 text-on-surface-variant hover:text-white" aria-label="Back to conversations">
-                  <span aria-hidden="true" className="material-symbols-outlined">arrow_back</span>
+                  <Icon name="arrow_back" />
                 </Link>
                 <Avatar name={activeOther?.name} url={activeOther?.avatar_url} small />
                 <div className="min-w-0">
@@ -353,7 +354,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                   disabled={!draft.trim() || sending}
                   className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 flex items-center gap-1"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">send</span>
+                  <Icon name="send" className="text-[18px]" />
                   <span className="hidden sm:inline">{sending ? "Sending..." : "Send"}</span>
                 </button>
               </form>

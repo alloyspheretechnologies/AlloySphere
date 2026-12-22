@@ -1,5 +1,7 @@
 "use client";
 
+import { stageName } from "@/lib/stage";
+import { Icon } from "@/components/ui/icon";
 import { Art } from "@/components/alloy/art";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -42,8 +44,7 @@ interface DiscoverClientProps {
   initialQuery?: string;
 }
 
-const stageLabel = (stage?: string | null) =>
-  stage === "mvp" ? "MVP" : (stage ?? "").replace("_", " ");
+const stageLabel = stageName;
 
 export function DiscoverClient({
   initialStartups,
@@ -238,12 +239,7 @@ export function DiscoverClient({
       {/* Search & Filters */}
       <div className="flex flex-col md:flex-row gap-4 mb-8">
         <div className="relative flex-1">
-          <span
-            aria-hidden="true"
-            className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]"
-          >
-            search
-          </span>
+          <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" />
           <input
             type="text"
             value={search}
@@ -259,9 +255,9 @@ export function DiscoverClient({
               <button
                 key={stage}
                 onClick={() => setFilterStage(stage)}
-                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all capitalize ${
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all first-letter:uppercase ${
                   filterStage === stage
-                    ? "bg-primary text-on-primary border-primary"
+                    ? "bg-graphite text-cloud border-graphite"
                     : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
                 }`}
               >
@@ -296,7 +292,7 @@ export function DiscoverClient({
               aria-pressed={raisingOnly}
               onClick={() => setRaisingOnly((v) => !v)}
               className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
-                raisingOnly ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-400" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+                raisingOnly ? "bg-graphite text-cloud" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
               }`}
             >
               Raising now
@@ -341,131 +337,71 @@ export function DiscoverClient({
       </div>
 
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((startup) => (
-            <article
-              key={startup.id}
-              className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-white/20 transition-all holographic-lift flex flex-col"
-            >
-              <div className="flex justify-between items-start mb-5">
-                {startup.logo_url ? (
-                  <Image
-                    src={startup.logo_url}
-                    alt={`${startup.name} logo`}
-                    width={48}
-                    height={48}
-                    className="w-12 h-12 rounded-xl object-cover border border-white/10"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
-                    <span className="text-lg font-bold text-white">
+        <ul className="border-t-2 border-white">
+          {filtered.map((startup) => {
+            const f = fundraising.get(startup.id);
+            const top = keyMetrics(f).slice(0, 2);
+            const saved = savedIds.has(startup.id);
+            return (
+              <li key={startup.id} className="flex flex-col justify-between gap-x-10 gap-y-5 border-b border-white/15 py-7 md:flex-row md:items-center">
+                <div className="flex min-w-0 items-start gap-5">
+                  {startup.logo_url ? (
+                    <Image src={startup.logo_url} alt="" width={64} height={64} className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />
+                  ) : (
+                    <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-graphite text-2xl font-bold text-cloud sm:h-16 sm:w-16">
                       {startup.name.charAt(0)}
                     </span>
+                  )}
+                  <div className="min-w-0">
+                    <h2 className="text-2xl font-bold text-white">
+                      <Link
+                        href={`/startup/${startup.slug}${f && profile?.role === "investor" ? "?tab=fundraising" : ""}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {startup.name}
+                      </Link>
+                    </h2>
+                    <p className="text-on-surface-variant">
+                      {[startup.industry || "Technology", startup.stage ? `${stageLabel(startup.stage)} stage` : null, `${startup.team_size || 1} ${(startup.team_size || 1) === 1 ? "person" : "people"}`].filter(Boolean).join(", ")}
+                    </p>
+                    {(f?.one_liner || startup.description) && (
+                      <p className="mt-2 line-clamp-2 max-w-[44rem] text-[17px] leading-relaxed text-on-surface">{f?.one_liner || startup.description}</p>
+                    )}
+                    {(f?.is_raising || top.length > 0) && (
+                      <p className="mt-2 text-[15px] text-on-surface-variant">
+                        {f?.is_raising && (
+                          <strong className="font-semibold text-white">
+                            Raising{f.ask_amount ? ` ${formatMoney(f.ask_amount, f.currency)}` : ""}
+                            {f.round_type ? `, ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
+                            {top.length > 0 ? ". " : ""}
+                          </strong>
+                        )}
+                        {top.map((m) => `${m.value} ${m.label.toLowerCase()}`).join(", ")}
+                      </p>
+                    )}
+                    <StartupBadgeRow badges={badges[startup.id]} showReply={false} className="mt-3" />
                   </div>
-                )}
-                <div className="flex items-center gap-2">
-                  <span className="bg-white/5 text-on-surface-variant px-2 py-1 rounded text-xs font-semibold capitalize">
-                    {stageLabel(startup.stage)}
-                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
                   <button
+                    type="button"
                     onClick={() => handleSave(startup.id)}
-                    aria-label={
-                      savedIds.has(startup.id)
-                        ? `Remove ${startup.name} from saved`
-                        : `Save ${startup.name}`
-                    }
-                    className="p-1 rounded hover:bg-white/5 transition-colors"
+                    aria-label={saved ? `Remove ${startup.name} from saved` : `Save ${startup.name}`}
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/30 text-white transition-colors hover:border-white"
                   >
-                    <span
-                      className={`material-symbols-outlined text-[20px] ${
-                        savedIds.has(startup.id)
-                          ? "text-white"
-                          : "text-on-surface-variant"
-                      }`}
-                      style={
-                        savedIds.has(startup.id)
-                          ? { fontVariationSettings: "'FILL' 1" }
-                          : undefined
-                      }
-                    >
-                      bookmark
-                    </span>
+                    <Icon name="bookmark" filled={saved} />
+                  </button>
+                  <Link href={`/startup/${startup.slug}/journey`} className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-5 text-[15px] font-semibold text-white transition-colors hover:border-white">
+                    See progress
+                  </Link>
+                  <button type="button" onClick={() => handleFollow(startup.id)} className="min-h-11 rounded-lg bg-primary px-5 text-[15px] font-semibold text-on-primary">
+                    Follow
                   </button>
                 </div>
-              </div>
-
-              <h2 className="text-xl font-bold text-white mb-1">
-                <Link
-                  href={`/startup/${startup.slug}`}
-                  className="hover:underline"
-                >
-                  {startup.name}
-                </Link>
-              </h2>
-              <p className="text-sm text-on-surface-variant mb-2">
-                {startup.industry || "Technology"}
-              </p>
-              {(() => {
-                const f = fundraising.get(startup.id);
-                const top = keyMetrics(f).slice(0, 2);
-                return f?.is_raising || top.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    {f?.is_raising && (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
-                        Raising{f.ask_amount ? ` ${formatMoney(f.ask_amount, f.currency)}` : ""}
-                        {f.round_type ? `, ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
-                      </span>
-                    )}
-                    {top.map((m) => (
-                      <span key={m.label} className="px-2 py-0.5 rounded-full text-xs bg-white/5 text-on-surface-variant border border-white/10">
-                        {m.value} {m.label.toLowerCase()}
-                      </span>
-                    ))}
-                  </div>
-                ) : null;
-              })()}
-              <StartupBadgeRow badges={badges[startup.id]} showReply={false} className="mb-3" />
-              {(fundraising.get(startup.id)?.one_liner || startup.description) && (
-                <p className="text-xs text-on-surface-variant mb-4 line-clamp-2">
-                  {fundraising.get(startup.id)?.one_liner || startup.description}
-                </p>
-              )}
-
-              <div className="flex items-center gap-4 text-sm text-on-surface-variant mb-5 border-t border-white/5 pt-4 mt-auto">
-                <span className="flex items-center gap-1">
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-[16px]"
-                  >
-                    group
-                  </span>{" "}
-                  {startup.team_size || 1}
-                </span>
-                <Link
-                  href={`/startup/${startup.slug}/journey`}
-                  className="text-xs hover:text-white transition-colors"
-                >
-                  See progress
-                </Link>
-              </div>
-
-              <div className="flex gap-3">
-                <Link
-                  href={`/startup/${startup.slug}${fundraising.has(startup.id) && profile?.role === "investor" ? "?tab=fundraising" : ""}`}
-                  className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl transition-colors border border-white/10 hover:border-white/20 text-sm font-semibold text-center btn-glow"
-                >
-                  View profile
-                </Link>
-                <button
-                  onClick={() => handleFollow(startup.id)}
-                  className="py-2 px-4 bg-primary text-on-primary rounded-xl transition-all text-sm font-semibold hover:bg-primary/90"
-                >
-                  Follow
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
           <Art name="discover" size={112} className="mx-auto mb-4" />

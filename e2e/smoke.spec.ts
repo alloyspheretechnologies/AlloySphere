@@ -53,5 +53,5 @@ test('metadata files are served', async ({ request }) => {
 test('unknown pages return 404 with a page, not a crash', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist');
   expect(response?.status()).toBe(404);
-  await expect(page.locator('body')).toContainText(/not found|404/i);
+  await expect(page.locator('body')).toContainText(/this page isn.t here/i);
 });

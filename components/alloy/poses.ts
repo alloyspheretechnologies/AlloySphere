@@ -11,7 +11,7 @@ export function yawFor(piece: number, turns = 0): number {
 }
 
 const WIDE: Record<SceneName, AlloyPose> = {
-  hero: { x: 0.46, y: -0.02, size: 0.7, rx: 0.32, ry: yawFor(0) + 0.75, rz: -0.32, open: [0.2, 0.2, 0.2], filings: 1, shadow: 0 },
+  hero: { x: 0.42, y: -0.5, size: 0.56, rx: 0.32, ry: yawFor(0) + 0.75, rz: -0.32, open: [0.2, 0.2, 0.2], filings: 1, shadow: 0 },
   founders: { x: 0.44, y: 0, size: 0.6, rx: 0.12, ry: yawFor(0) + 0.42, rz: -0.18, open: [0.62, 0.06, 0.06], filings: 0.9, shadow: 0 },
   talent: { x: -0.46, y: 0.02, size: 0.6, rx: 0.1, ry: yawFor(1) - 0.42, rz: 0.2, open: [0.06, 0.62, 0.06], filings: 0.9, shadow: 0.7 },
   investors: { x: 0.44, y: 0.02, size: 0.6, rx: 0.12, ry: yawFor(2) + 0.42, rz: -0.18, open: [0.06, 0.06, 0.62], filings: 0.9, shadow: 0.8 },

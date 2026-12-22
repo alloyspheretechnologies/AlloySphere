@@ -1,12 +1,12 @@
 "use client";
 
-import { RoleCover } from "@/components/alloy/role-cover";
+import { ProfileTop, actionButton, quietButton } from "@/components/profile/profile-top";
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { OptimizedImage } from "@/components/shared/optimized-image";
 import { InvestorPreferencesEditor } from "@/components/investor/investor-preferences-editor";
 import { formatMoney } from "@/lib/fundraising";
 import { IntroRequestButton } from "@/components/fundraising/intro-request-button";
@@ -65,57 +65,36 @@ export default function InvestorProfilePage() {
   }
 
   return (
-    <div className="w-full max-w-[800px] animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <Link href="/discover" className="text-sm text-on-surface-variant hover:text-white mb-4 inline-flex items-center gap-1 transition-colors">
-        <span className="material-symbols-outlined text-[16px]">arrow_back</span> Back
+        <Icon name="arrow_back" className="text-[16px]" /> Back
       </Link>
 
-      <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <RoleCover role="investor" className="absolute inset-x-0 top-0 h-32" />
-        
-        <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
-          {profile.avatar_url ? (
-            <OptimizedImage src={profile.avatar_url} alt={`${profile.name || "Investor"} avatar`} width={96} height={96} className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container" />
-          ) : (
-            <div className="w-24 h-24 rounded-2xl bg-emerald-500/20 border-4 border-surface-container flex items-center justify-center text-4xl font-bold text-emerald-400 shadow-lg">
-              {profile.name?.charAt(0)}
-            </div>
-          )}
-          
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
-            <p className="text-sm text-emerald-400 font-semibold">{investorData?.firm_name || 'Angel Investor'}</p>
-            <p className="text-on-surface-variant mt-1">{profile.headline || 'No headline provided'}</p>
-          </div>
-          
-          {myProfileId && myProfileId !== id && (
-          <div className="flex gap-3 mt-4 md:mt-0">
-            <button
-              type="button"
-              onClick={() => router.push(`/messages?to=${id}`)}
-              className="px-4 py-2 bg-white/5 text-white rounded-xl text-sm font-semibold border border-white/10 hover:bg-white/10 transition-colors flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px]">chat</span> Message
-            </button>
+      <ProfileTop
+        role="investor"
+        name={profile.name}
+        avatarUrl={profile.avatar_url}
+        headline={investorData?.firm_name || "Angel investor"}
+        meta={[profile.headline, profile.location].filter(Boolean).join(", ")}
+      >
+        {myProfileId && myProfileId !== id && (
+          <>
             {myRole === "founder" && profile.role === "investor" && (
-              <IntroRequestButton
-                investorProfileId={id}
-                investorName={profile.name || "this investor"}
-                className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
-              />
+              <IntroRequestButton investorProfileId={id} investorName={profile.name || "this investor"} className={actionButton} />
             )}
-          </div>
-          )}
-          {myProfileId && myProfileId === id && (
-            <div className="flex gap-3 mt-4 md:mt-0">
-              <InvestorPreferencesEditor
-                profileId={id}
-                initial={investorData}
-                onSaved={(prefs) => setInvestorData((prev: any) => ({ ...(prev || {}), ...prefs }))}
-              />
-            </div>
-          )}
-        </div>
-      </div>
+            <button type="button" onClick={() => router.push(`/messages?to=${id}`)} className={quietButton}>
+              Message
+            </button>
+          </>
+        )}
+        {myProfileId && myProfileId === id && (
+          <InvestorPreferencesEditor
+            profileId={id}
+            initial={investorData}
+            onSaved={(prefs) => setInvestorData((prev: any) => ({ ...(prev || {}), ...prefs }))}
+          />
+        )}
+      </ProfileTop>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-1 space-y-6">
@@ -123,39 +102,29 @@ export default function InvestorProfilePage() {
             <h3 className="font-bold text-white mb-4 text-sm">Criteria</h3>
             <div className="space-y-4 text-sm">
               <div>
-                <span className="text-on-surface-variant block mb-1">Ticket Size</span>
+                <span className="text-on-surface-variant block mb-1">Ticket size</span>
                 <span className="text-white font-bold">
-                  {investorData?.check_size_min ? formatMoney(Number(investorData.check_size_min), "USD") : 'Any'} – {investorData?.check_size_max ? formatMoney(Number(investorData.check_size_max), "USD") : 'Any'}
+                  {investorData?.check_size_min || investorData?.check_size_max
+                    ? `${investorData.check_size_min ? formatMoney(Number(investorData.check_size_min), "USD") : "Any"} to ${investorData.check_size_max ? formatMoney(Number(investorData.check_size_max), "USD") : "any size"}`
+                    : "Not listed"}
                 </span>
               </div>
-              <div>
-                <span className="text-on-surface-variant block mb-1">Portfolio</span>
-                <span className="text-white font-bold">{investorData?.portfolio_count || 0} Startups</span>
-              </div>
-              {myRole === "founder" && profile.role === "investor" && (
-                <IntroRequestButton
-                  investorProfileId={id}
-                  investorName={profile.name || "this investor"}
-                  className="block text-center w-full py-2 rounded-xl bg-white/5 border border-white/10 text-white text-xs font-semibold hover:bg-white/10 disabled:opacity-50"
-                />
+              {investorData?.portfolio_count > 0 && (
+                <div>
+                  <span className="text-on-surface-variant block mb-1">Portfolio</span>
+                  <span className="text-white font-bold">
+                    {investorData.portfolio_count} {investorData.portfolio_count === 1 ? "startup" : "startups"}
+                  </span>
+                </div>
               )}
             </div>
           </div>
           
-          {profile.location && (
-            <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-2 text-sm">Location</h3>
-              <p className="text-on-surface flex items-center gap-2 text-sm">
-                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
-                {profile.location}
-              </p>
-            </div>
-          )}
         </div>
 
         <div className="md:col-span-2 space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="font-bold text-white mb-4 text-sm">Investment Thesis</h3>
+            <h3 className="font-bold text-white mb-4 text-sm">Investment thesis</h3>
             <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
               {investorData?.investment_thesis || profile.bio || "No investment thesis provided."}
             </p>
@@ -163,7 +132,7 @@ export default function InvestorProfilePage() {
 
           {investorData?.preferred_industries && investorData.preferred_industries.length > 0 && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-4 text-sm">Preferred Industries</h3>
+              <h3 className="font-bold text-white mb-4 text-sm">Preferred industries</h3>
               <div className="flex flex-wrap gap-2">
                 {investorData.preferred_industries.map((ind: string) => (
                   <span key={ind} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface">
@@ -176,10 +145,10 @@ export default function InvestorProfilePage() {
           
           {investorData?.preferred_stages && investorData.preferred_stages.length > 0 && (
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-4 text-sm">Preferred Stages</h3>
+              <h3 className="font-bold text-white mb-4 text-sm">Preferred stages</h3>
               <div className="flex flex-wrap gap-2">
                 {investorData.preferred_stages.map((stg: string) => (
-                  <span key={stg} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface capitalize">
+                  <span key={stg} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface first-letter:uppercase">
                     {stg.replace('_', ' ')}
                   </span>
                 ))}
@@ -187,18 +156,18 @@ export default function InvestorProfilePage() {
             </div>
           )}
 
-          <div className="glass-panel p-6 rounded-2xl border border-white/10 flex gap-4">
+          {(investorData?.website || profile.linkedin_url) && <div className="glass-panel p-6 rounded-2xl border border-white/10 flex gap-6">
              {investorData?.website && (
-                <a href={investorData.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-emerald-400 hover:underline">
-                  <span className="material-symbols-outlined text-[18px]">language</span> Firm Website
+                <a href={investorData.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-white underline underline-offset-4">
+                  <Icon name="language" className="text-[18px]" /> Firm Website
                 </a>
              )}
              {profile.linkedin_url && (
-                <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-emerald-400 hover:underline">
-                  <span className="material-symbols-outlined text-[18px]">link</span> LinkedIn
+                <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-white underline underline-offset-4">
+                  <Icon name="link" className="text-[18px]" /> LinkedIn
                 </a>
              )}
-          </div>
+          </div>}
         </div>
       </div>
     </div>

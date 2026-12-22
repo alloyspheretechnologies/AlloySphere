@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { Art } from "@/components/alloy/art";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
@@ -34,7 +35,7 @@ export default function FeedPage() {
   // Trending state
   const [trendingStartups, setTrendingStartups] = useState<any[]>([]);
 
-  // Create Post
+  // Write a post
   const [showCreate, setShowCreate] = useState(false);
   const [newContent, setNewContent] = useState("");
   const [postType, setPostType] = useState<any>("general_update");
@@ -317,7 +318,7 @@ export default function FeedPage() {
       <AppHeader title="Community" lead="Progress, milestones and news from startups on AlloySphere." art="community">
         <button onClick={() => setShowCreate(true)}
           className="px-5 py-2 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]">add</span> Create Post
+          <Icon name="add" className="text-[18px]" /> Write a post
         </button>
       </AppHeader>
 
@@ -334,9 +335,9 @@ export default function FeedPage() {
                   <div className="flex items-center gap-3">
                     <Link href={`/${post.author?.role === 'investor' ? 'investor' : post.author?.role === 'talent' ? 'talent' : 'profile'}/${post.author?.id}`}>
                       {post.author?.avatar_url ? (
-                        <OptimizedImage src={post.author.avatar_url} alt={`${post.author?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-xl object-cover border border-white/10 hover:border-white/30 transition-colors" />
+                        <OptimizedImage src={post.author.avatar_url} alt={`${post.author?.name || "Member"} avatar`} width={40} height={40} className="h-11 w-11 rounded-full object-cover transition-colors" />
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white hover:border-white/30 transition-colors">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-graphite text-sm font-bold text-cloud transition-colors">
                           {(post.author?.name || "U").substring(0, 2).toUpperCase()}
                         </div>
                       )}
@@ -347,22 +348,18 @@ export default function FeedPage() {
                           {post.author?.name}
                         </Link>
                         {post.startup && (
-                          <Link href={`/startup/${post.startup.slug}`} className="text-xs bg-white/10 text-white px-2 py-0.5 rounded font-medium hover:bg-white/20 transition-colors">
+                          <Link href={`/startup/${post.startup.slug}`} className="text-[15px] text-on-surface-variant hover:text-white hover:underline">
                             {post.startup.name}
                           </Link>
                         )}
                       </div>
-                      <div className="text-xs text-on-surface-variant">{post.author?.headline}, {new Date(post.created_at).toLocaleDateString()}</div>
+                      <div className="text-xs text-on-surface-variant">{post.type.replace("_", " ").replace(/^./, (c: string) => c.toUpperCase())}, {new Date(post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-primary mb-3">
-                  {post.type.replace('_', ' ')}
-                </div>
-                
                 {post.content && (
-                  <p className="text-[15px] text-white leading-relaxed whitespace-pre-wrap mb-4">{post.content}</p>
+                  <p className="mb-4 max-w-[44rem] whitespace-pre-wrap text-[17px] leading-relaxed text-white">{post.content}</p>
                 )}
 
                 {/* Media Carousel */}
@@ -380,7 +377,7 @@ export default function FeedPage() {
                     {post.attachments.map((doc: any, i: number) => (
                       <div key={i} className="flex items-center justify-between p-3 bg-white/5 border border-white/10 rounded-xl">
                         <div className="flex items-center gap-3">
-                          <span className="material-symbols-outlined text-primary text-2xl">description</span>
+                          <Icon name="description" className="text-primary text-2xl" />
                           <div>
                             <div className="text-sm font-semibold text-white">{doc.name}</div>
                             <div className="text-xs text-on-surface-variant">{(doc.size / 1024 / 1024).toFixed(2)} MB</div>
@@ -400,11 +397,11 @@ export default function FeedPage() {
 
                 <div className="flex items-center gap-6 pt-4 border-t border-white/5">
                   <button onClick={() => handleLike(post.id)} className={`flex items-center gap-2 text-sm transition-colors group ${isLiked ? 'text-red-400' : 'text-on-surface-variant hover:text-white'}`}>
-                    <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: isLiked ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+                    <Icon name="favorite" filled={isLiked} className="text-[20px]" />
                     <span>{post.likes_count || 0}</span>
                   </button>
                   <button onClick={() => toggleComments(post.id)} className={`flex items-center gap-2 text-sm transition-colors ${isCommentsExpanded ? 'text-primary' : 'text-on-surface-variant hover:text-white'}`}>
-                    <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: isCommentsExpanded ? "'FILL' 1" : "'FILL' 0" }}>chat_bubble</span>
+                    <Icon name="chat_bubble" filled={isCommentsExpanded} className="text-[20px]" />
                     <span>{post.comments_count || 0}</span>
                   </button>
                   <button
@@ -413,7 +410,7 @@ export default function FeedPage() {
                     aria-label="Share post"
                     className="flex items-center gap-2 text-sm text-on-surface-variant hover:text-white transition-colors ml-auto"
                   >
-                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">share</span>
+                    <Icon name="share" className="text-[20px]" />
                   </button>
                 </div>
 
@@ -437,7 +434,7 @@ export default function FeedPage() {
                               <Link href={`/${comment.author?.role === 'investor' ? 'investor' : comment.author?.role === 'talent' ? 'talent' : 'profile'}/${comment.author?.id}`} className="text-sm font-bold text-white hover:underline">
                                 {comment.author?.name}
                               </Link>
-                              <span className="text-xs text-on-surface-variant">{new Date(comment.created_at).toLocaleDateString()}</span>
+                              <span className="text-xs text-on-surface-variant">{new Date(comment.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                             </div>
                             <p className="text-sm text-on-surface-variant whitespace-pre-wrap">{comment.content}</p>
                           </div>
@@ -464,7 +461,7 @@ export default function FeedPage() {
                         disabled={!newComment.trim() || commenting}
                         className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center disabled:opacity-50 hover:bg-primary/90 transition-colors shrink-0"
                       >
-                        <span className="material-symbols-outlined text-[18px]">send</span>
+                        <Icon name="send" className="text-[18px]" />
                       </button>
                     </div>
                   </div>
@@ -497,16 +494,15 @@ export default function FeedPage() {
         <div className="lg:col-span-4 space-y-6 hidden lg:block">
           {/* Trending Startups Widget */}
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="text-base font-bold text-on-surface mb-4 flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary">trending_up</span> 
-              Trending Startups
+            <h3 className="text-base font-bold text-on-surface mb-4">
+              Startups to follow
             </h3>
             
             {trendingStartups.length > 0 ? (
               <div className="space-y-4">
                 {trendingStartups.map((item, idx) => (
                   <Link href={`/startup/${item.startup.slug}`} key={item.startup.id ?? idx} className="flex gap-3 group">
-                    <div className="w-10 h-10 rounded-xl bg-surface-container-high border border-white/10 flex items-center justify-center text-lg font-bold text-white group-hover:border-primary/50 transition-colors shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-graphite flex items-center justify-center text-lg font-bold text-cloud shrink-0">
                       {item.startup.logo_url ? (
                         <OptimizedImage src={item.startup.logo_url} alt={`${item.startup.name} logo`} width={40} height={40} className="w-full h-full rounded-xl object-cover" />
                       ) : (
@@ -514,44 +510,38 @@ export default function FeedPage() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-bold text-white truncate group-hover:text-primary transition-colors">{item.startup.name}</div>
+                      <div className="text-sm font-bold text-white truncate underline-offset-4 group-hover:underline">{item.startup.name}</div>
                       <div className="text-xs text-on-surface-variant flex items-center gap-2">
                         <span className="truncate">{item.startup.industry}</span>
-                        {Number(item.score) > 0 && (
-                          <span className="flex items-center gap-1 text-primary">
-                            <span aria-hidden="true" className="material-symbols-outlined text-[12px]">local_fire_department</span>
-                            {Math.round(Number(item.score))}
-                          </span>
-                        )}
                       </div>
                     </div>
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="text-sm text-on-surface-variant text-center py-4">No trending startups yet.</div>
+              <div className="text-sm text-on-surface-variant text-center py-4">No startups yet.</div>
             )}
             
             <Link href="/discover" className="mt-4 w-full py-2 border border-white/10 rounded-lg text-sm text-white hover:bg-white/5 transition-colors text-center block">
-              Discover More
+              See all startups
             </Link>
           </div>
         </div>
       </div>
 
-      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Create Post" size="lg">
+      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Write a post" size="lg">
         <div className="space-y-4">
           <div className="flex gap-4 mb-2">
             <select value={postType} onChange={(e) => setPostType(e.target.value as any)}
               className="bg-surface-container-high border border-white/10 rounded-xl p-2 text-sm text-white focus:outline-none">
-              <option value="general_update">General Update</option>
-              <option value="product_launch">Product Launch</option>
+              <option value="general_update">General update</option>
+              <option value="product_launch">Product launch</option>
               <option value="milestone">Milestone</option>
-              <option value="funding_update">Funding Update</option>
-              <option value="team_update">Team Update</option>
-              <option value="investor_update">Investor Update</option>
-              <option value="document_share">Document Share</option>
-              <option value="media_gallery">Media Gallery</option>
+              <option value="funding_update">Funding update</option>
+              <option value="team_update">Team update</option>
+              <option value="investor_update">Investor update</option>
+              <option value="document_share">Document share</option>
+              <option value="media_gallery">Media gallery</option>
             </select>
           </div>
           <textarea value={newContent} onChange={(e) => setNewContent(e.target.value)}
@@ -560,7 +550,7 @@ export default function FeedPage() {
           {/* File Upload Area */}
           <div className="border-2 border-dashed border-white/20 rounded-xl p-6 text-center hover:bg-white/5 transition-colors cursor-pointer relative">
             <input type="file" multiple accept={[...POST_MEDIA_TYPES, ...POST_ATTACHMENT_TYPES].join(",")} className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleFileUpload} />
-            <span className="material-symbols-outlined text-3xl text-on-surface-variant mb-2 block">cloud_upload</span>
+            <Icon name="cloud_upload" className="text-3xl text-on-surface-variant mb-2 block" />
             <p className="text-sm text-white font-semibold">Click or drag files to upload</p>
             <p className="text-xs text-on-surface-variant mt-1">Images up to 10 MB (JPG, PNG, WebP, GIF). Documents up to 20 MB (PDF, Word, PowerPoint, Excel, TXT, CSV).</p>
           </div>
@@ -570,12 +560,12 @@ export default function FeedPage() {
             <div className="flex flex-wrap gap-2">
               {mediaFiles.map((f, i) => (
                 <div key={i} className="px-3 py-1 bg-white/10 rounded-full text-xs text-white flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[14px]">image</span> {f.name}
+                  <Icon name="image" className="text-[14px]" /> {f.name}
                 </div>
               ))}
               {docFiles.map((f, i) => (
                 <div key={i} className="px-3 py-1 bg-white/10 rounded-full text-xs text-white flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[14px]">description</span> {f.name}
+                  <Icon name="description" className="text-[14px]" /> {f.name}
                 </div>
               ))}
             </div>
@@ -585,7 +575,7 @@ export default function FeedPage() {
             <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm text-on-surface-variant hover:text-white">Cancel</button>
             <button onClick={handlePost} disabled={(!newContent.trim() && mediaFiles.length === 0 && docFiles.length === 0) || posting}
               className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2">
-              {posting ? "Posting..." : "Post"} <span className="material-symbols-outlined text-[16px]">send</span>
+              {posting ? "Posting..." : "Post"} <Icon name="send" className="text-[16px]" />
             </button>
           </div>
         </div>

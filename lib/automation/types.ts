@@ -110,7 +110,7 @@ export const ACTION_SCHEMAS = {
 export type ActionKind = keyof typeof ACTION_SCHEMAS;
 export type ActionPayload<K extends ActionKind = ActionKind> = z.infer<(typeof ACTION_SCHEMAS)[K]>;
 
-export const ACTION_LABELS: Record<ActionKind, { label: string; icon: string; approve: string; done: string }> = {
+export const ACTION_LABELS: Record<ActionKind, { label: string; icon: import('@/components/ui/icon').IconName; approve: string; done: string }> = {
   startup_update: { label: 'Startup update', icon: 'campaign', approve: 'Publish', done: 'Published' },
   job_post: { label: 'New role', icon: 'work', approve: 'Post role', done: 'Role posted' },
   application_decision: { label: 'Applicant decision', icon: 'how_to_reg', approve: 'Send decision', done: 'Decision sent' },

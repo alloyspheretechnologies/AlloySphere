@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useState, useRef } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
@@ -61,16 +62,14 @@ export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: Avat
           <OptimizedImage src={currentAvatarUrl} alt="Your profile avatar" width={96} height={96} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-              person
-            </span>
+            <Icon name="person" filled className="text-4xl" />
           </div>
         )}
         <div 
           className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
           onClick={() => fileInputRef.current?.click()}
         >
-          <span className="material-symbols-outlined text-white">photo_camera</span>
+          <Icon name="photo_camera" className="text-white" />
         </div>
       </div>
 
@@ -84,12 +83,12 @@ export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: Avat
           >
             {uploading ? (
               <>
-                <span className="material-symbols-outlined animate-spin text-sm">sync</span>
+                <Icon name="sync" className="animate-spin text-sm" />
                 Uploading...
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-sm">upload</span>
+                <Icon name="upload" className="text-sm" />
                 Upload new picture
               </>
             )}

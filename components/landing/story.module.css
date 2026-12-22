@@ -114,6 +114,10 @@
   border-bottom: 1px solid var(--rule);
 }
 
+.headline {
+  font-size: clamp(2.7rem, 12.4vw, 5rem);
+}
+
 .together {
   padding-block: 7rem 5rem;
   min-height: 0;
@@ -130,6 +134,27 @@
   }
   .words {
     width: min(47%, 36rem);
+  }
+  /* The headline runs the full width. The sphere rises from the bottom edge beneath it. */
+  .hero {
+    align-content: start;
+    padding-top: clamp(6rem, 15svh, 9rem);
+    overflow: clip;
+  }
+  .hero .words {
+    width: 100%;
+  }
+  .headline {
+    font-size: min(7.7vw, 7rem, 17svh);
+  }
+  .headline span {
+    display: block;
+  }
+  .hero .still {
+    top: 13svh;
+    right: 1rem;
+    width: min(46vw, 70svh);
+    transform: none;
   }
   .right .words {
     margin-left: auto;

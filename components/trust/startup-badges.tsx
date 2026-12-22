@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/ui/icon";
 import type { StartupBadges } from "@/lib/trust/badges";
 
 /** Small trust badges: Verified, DPIIT, cohort, reply speed. Renders nothing when empty. */
@@ -11,7 +12,7 @@ export function StartupBadgeRow({
   className?: string;
 }) {
   if (!badges) return null;
-  const items: { key: string; icon: string; label: string; title: string; tone: string }[] = [];
+  const items: { key: string; icon: IconName; label: string; title: string; tone: string }[] = [];
   if (badges.verified) {
     items.push({
       key: "verified",
@@ -27,7 +28,7 @@ export function StartupBadgeRow({
       icon: "workspace_premium",
       label: "DPIIT recognised",
       title: "DPIIT (Startup India) recognition number checked.",
-      tone: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+      tone: "border-graphite bg-graphite text-cloud",
     });
   }
   if (badges.cohortName) {
@@ -58,7 +59,7 @@ export function StartupBadgeRow({
           title={i.title}
           className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${i.tone}`}
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-[13px] leading-none">{i.icon}</span>
+          <Icon name={i.icon} className="text-[13px] leading-none" />
           {i.label}
         </span>
       ))}

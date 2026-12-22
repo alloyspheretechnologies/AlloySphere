@@ -1,5 +1,6 @@
 "use client";
 
+import { stageName } from "@/lib/stage";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
@@ -78,11 +79,11 @@ export default function WorkspaceSettingsPage() {
 
       <div className="glass-panel p-5 sm:p-8 rounded-2xl border border-white/10 space-y-8">
         <div>
-          <h2 className="text-lg font-bold text-white mb-6">Startup Profile</h2>
+          <h2 className="text-lg font-bold text-white mb-6">Startup profile</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm text-on-surface-variant font-medium">Startup Name</label>
+              <label className="text-sm text-on-surface-variant font-medium">Startup name</label>
               <input type="text" value={name} onChange={(e) => setName(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none" />
             </div>
@@ -95,7 +96,7 @@ export default function WorkspaceSettingsPage() {
               <label className="text-sm text-on-surface-variant font-medium">Stage</label>
               <select value={stage} onChange={(e) => setStage(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none appearance-none">
-                {["idea", "mvp", "seed", "series_a", "series_b", "growth"].map(s => <option key={s} value={s} className="capitalize">{s.replace("_", " ")}</option>)}
+                {["idea", "mvp", "seed", "series_a", "series_b", "growth"].map(s => <option key={s} value={s} >{stageName(s)}</option>)}
               </select>
             </div>
             <div className="space-y-2">
@@ -104,7 +105,7 @@ export default function WorkspaceSettingsPage() {
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none appearance-none">
                 <option value="public">Public (Discoverable)</option>
                 <option value="private">Private (Members Only)</option>
-                <option value="invite_only">Invite Only</option>
+                <option value="invite_only">Invite only</option>
               </select>
             </div>
             <div className="space-y-2 md:col-span-2">
@@ -118,7 +119,7 @@ export default function WorkspaceSettingsPage() {
         <div className="pt-6 border-t border-white/10 flex justify-end">
           <button type="button" onClick={handleSave} disabled={saving}
             className="w-full sm:w-auto px-8 py-3 bg-primary text-on-primary rounded-xl text-sm font-bold hover:bg-primary/90 transition-all disabled:opacity-50 btn-glow">
-            {saving ? "Saving..." : "Save Changes"}
+            {saving ? "Saving..." : "Save changes"}
           </button>
         </div>
 

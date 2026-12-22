@@ -1,6 +1,7 @@
 "use client";
 
-import { Art } from "@/components/alloy/art";
+import { stageName } from "@/lib/stage";
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -125,7 +126,7 @@ export default function ShortlistPage() {
             key={s.value}
             onClick={() => setStage(s.value as typeof stage)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-              stage === s.value ? "bg-primary text-on-primary border-primary" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
+              stage === s.value ? "bg-graphite text-cloud border-graphite" : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
             }`}
           >
             {s.label} ({counts[s.value] ?? 0})
@@ -135,14 +136,13 @@ export default function ShortlistPage() {
 
       {visible.length === 0 ? (
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-          <Art name="shortlist" size={112} className="mx-auto mb-4" />
           <h2 className="text-lg font-bold text-white mb-2">{rows.length === 0 ? "Your shortlist is empty" : "Nothing at this stage"}</h2>
           <p className="text-sm text-on-surface-variant mb-6">
             {rows.length === 0 ? "Use the bookmark on any startup in Deal Flow to add it here." : "Move startups between stages as your conversations progress."}
           </p>
           {rows.length === 0 && (
             <Link href="/discover" className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 inline-block">
-              Open Deal Flow
+              Open deal flow
             </Link>
           )}
         </div>
@@ -169,12 +169,12 @@ export default function ShortlistPage() {
                       <h2 className="text-base font-bold text-white">
                         <Link href={`/startup/${s.slug}?tab=fundraising`} className="hover:underline">{s.name || "Startup"}</Link>
                       </h2>
-                      <p className="text-xs text-on-surface-variant capitalize">
-                        {[s.industry, s.stage?.replace("_", " ")].filter(Boolean).join(", ")}
+                      <p className="text-xs text-on-surface-variant first-letter:uppercase">
+                        {[s.industry, stageName(s.stage)].filter(Boolean).join(", ")}
                       </p>
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {f?.is_raising && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-graphite text-cloud">
                             Raising{f.ask_amount ? ` ${formatMoney(f.ask_amount, f.currency)}` : ""}
                             {f.round_type ? `, ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
                           </span>
@@ -201,7 +201,7 @@ export default function ShortlistPage() {
                       ))}
                     </select>
                     <button onClick={() => remove(row)} aria-label={`Remove ${s.name} from shortlist`} className="p-2 text-on-surface-variant hover:text-red-400 rounded-lg">
-                      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">bookmark_remove</span>
+                      <Icon name="bookmark_remove" className="text-[18px]" />
                     </button>
                   </div>
                 </div>
@@ -217,7 +217,7 @@ export default function ShortlistPage() {
                     placeholder="Thesis fit, questions for the founders, next step..."
                   />
                   <div className="text-xs text-on-surface-variant mt-1">
-                    {savingNote === row.id ? "Saving..." : `Saved ${new Date(row.created_at).toLocaleDateString()}, notes save when you click away`}
+                    {savingNote === row.id ? "Saving..." : `Saved ${new Date(row.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}, notes save when you click away`}
                   </div>
                 </div>
               </article>

@@ -135,8 +135,8 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
       },
     ],
     relatedLinks: [
-      { label: "View Open Roles", href: "/opportunities" },
-      { label: "Contact Our Team", href: "/contact" },
+      { label: "See open roles", href: "/opportunities" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
 ];

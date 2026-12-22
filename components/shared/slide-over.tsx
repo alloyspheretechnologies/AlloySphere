@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useRef, type ReactNode } from "react";
 
 interface SlideOverProps {
@@ -72,9 +73,7 @@ export function SlideOver({
               aria-label="Close panel"
               className="text-on-surface-variant hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors inline-flex items-center justify-center min-w-[40px] min-h-[40px]"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                close
-              </span>
+              <Icon name="close" className="text-[20px]" />
             </button>
           </div>
         )}

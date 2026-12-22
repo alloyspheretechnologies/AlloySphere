@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/page-header";
+import { AppHeader } from "@/components/layout/app-header";
 import { createPageMetadata } from "@/lib/seo/config";
 import { getPublicOpportunities } from "@/lib/seo/public-data";
 import { buildWebPageSchema } from "@/lib/seo/jsonld";
@@ -45,7 +45,7 @@ export default async function OpportunitiesPage() {
         ]}
       />
 
-      <PageHeader title="Open roles at startups" lead="Every role comes from a startup on AlloySphere. Browse freely, and sign in when you want to apply." />
+      <AppHeader art="work" title="Open roles at startups" lead="Every role comes from a startup on AlloySphere. Browse freely, and sign in when you want to apply." />
 
       <JobsClient initialOpportunities={opportunities} />
     </div>

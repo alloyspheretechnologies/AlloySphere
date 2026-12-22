@@ -82,8 +82,8 @@ export function LegalPage({ title, description, path, intro, sections }: LegalPa
 
       <p className="mt-6 border-t border-white/20 pt-6 text-on-surface-variant">
         See also{" "}
-        <Link href="/terms" className="text-white underline underline-offset-4">Terms of Service</Link>,{" "}
-        <Link href="/privacy" className="text-white underline underline-offset-4">Privacy Policy</Link> and{" "}
+        <Link href="/terms" className="text-white underline underline-offset-4">Terms of service</Link>,{" "}
+        <Link href="/privacy" className="text-white underline underline-offset-4">Privacy policy</Link> and{" "}
         <Link href="/contact" className="text-white underline underline-offset-4">Contact</Link>.
       </p>
     </div>

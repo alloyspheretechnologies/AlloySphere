@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -39,13 +40,12 @@ export function PublicNavbar() {
   }, [menuOpen]);
 
   return (
-    // A floating slab with keys on it, like the signed-in navigation. The bar is just short of
-    // opaque: under a fully opaque one, software-rendered Chrome also cuts the same strip off
-    // the bottom of the 3D canvas behind it.
-    <header className="fixed inset-x-0 top-0 z-50 px-2 pt-2 text-cloud sm:px-4 sm:pt-3">
+    // Just short of opaque: under a fully opaque bar, software-rendered Chrome also cuts the
+    // same strip off the bottom of the 3D canvas behind it.
+    <header className="fixed inset-x-0 top-0 z-50 bg-graphite/[0.985] text-cloud">
       <nav
         aria-label="Primary navigation"
-        className="relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#24272c]/[0.985] pl-4 pr-2 shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_5px_0_#131518,0_24px_34px_-18px_rgba(0,0,0,.75)] sm:h-[60px] sm:pl-6 sm:pr-3"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:h-[72px] lg:px-12"
       >
         <Link
           href="/"
@@ -57,7 +57,7 @@ export function PublicNavbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-1 text-[15px] text-on-surface-variant">
+        <div className="hidden h-full items-center gap-7 text-[15px] text-on-surface-variant lg:flex">
           {NAV_LINKS.map((link) => {
             const isActive = pathname.startsWith(link.href);
             return (
@@ -65,10 +65,10 @@ export function PublicNavbar() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex h-10 items-center whitespace-nowrap rounded-xl px-3.5 transition-[transform,color,background-color,box-shadow] duration-150 active:translate-y-0.5 ${
+                className={`relative flex h-full items-center whitespace-nowrap transition-colors ${
                   isActive
-                    ? "-translate-y-0.5 bg-cloud font-semibold text-graphite shadow-[inset_0_1px_0_#fff,0_4px_0_#ffd23f,0_12px_14px_-6px_rgba(0,0,0,.7)]"
-                    : "hover:-translate-y-0.5 hover:bg-white/10 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_3px_0_#131518]"
+                    ? "font-semibold text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-sunshine"
+                    : "hover:text-white"
                 }`}
               >
                 {link.label}
@@ -109,11 +109,9 @@ export function PublicNavbar() {
             aria-expanded={menuOpen}
             aria-controls="public-mobile-menu"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/10 bg-white/5 text-white hover:bg-white/10 transition-colors"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-white"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[22px]">
-              {menuOpen ? "close" : "menu"}
-            </span>
+            <Icon name={menuOpen ? "close" : "menu"} className="text-[22px]" />
           </button>
         </div>
       </nav>
@@ -122,9 +120,9 @@ export function PublicNavbar() {
       {menuOpen && (
         <div
           id="public-mobile-menu"
-          className="lg:hidden mx-auto mt-3 max-w-7xl rounded-2xl border border-white/10 bg-[#24272c] p-3 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_5px_0_#131518,0_24px_34px_-10px_rgba(0,0,0,.8)] animate-in fade-in slide-in-from-top-2 duration-150"
+          className="border-t border-white/10 bg-graphite px-5 pb-6 pt-2 sm:px-8 lg:hidden animate-in fade-in duration-150"
         >
-          <div className="flex flex-col space-y-1">
+          <div className="flex flex-col divide-y divide-white/10">
             {NAV_LINKS.map((link) => {
               const isActive = pathname.startsWith(link.href);
               return (
@@ -133,11 +131,7 @@ export function PublicNavbar() {
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`px-3 py-3 rounded-xl text-base font-medium transition-colors ${
-                    isActive
-                      ? "bg-cloud text-graphite font-semibold shadow-[0_3px_0_#ffd23f]"
-                      : "text-on-surface-variant hover:bg-white/5 hover:text-white"
-                  }`}
+                  className={`flex min-h-14 items-center text-xl ${isActive ? "font-semibold text-sunshine" : "font-medium text-white"}`}
                 >
                   {link.label}
                 </Link>
@@ -145,7 +139,7 @@ export function PublicNavbar() {
             })}
           </div>
           {isAuthenticated ? (
-            <div className="pt-3 border-t border-white/10">
+            <div className="mt-4">
               <Link
                 href="/home"
                 onClick={() => setMenuOpen(false)}
@@ -155,7 +149,7 @@ export function PublicNavbar() {
               </Link>
             </div>
           ) : (
-          <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}

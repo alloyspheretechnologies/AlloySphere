@@ -123,7 +123,7 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
                 href={existing.status === "accepted" ? `/messages?to=${investorProfileId}` : "/pitch-requests"}
                 className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90"
               >
-                {existing.status === "accepted" ? "Open Messages" : "View requests"}
+                {existing.status === "accepted" ? "Open messages" : "View requests"}
               </Link>
             </div>
           </div>

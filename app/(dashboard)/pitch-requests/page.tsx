@@ -1,6 +1,6 @@
 "use client";
 
-import { Art } from "@/components/alloy/art";
+import { stageName } from "@/lib/stage";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -42,9 +42,9 @@ function directionOf(req: any, role: string | null): Direction {
 }
 
 const STATUS_STYLE: Record<string, { bg: string; text: string }> = {
-  pending: { bg: "bg-blue-500/20", text: "text-blue-400" },
-  viewed: { bg: "bg-amber-500/20", text: "text-amber-400" },
-  accepted: { bg: "bg-emerald-500/20", text: "text-emerald-400" },
+  pending: { bg: "bg-white/15", text: "text-white" },
+  viewed: { bg: "bg-sunshine", text: "text-graphite" },
+  accepted: { bg: "bg-graphite", text: "text-cloud" },
   declined: { bg: "bg-red-500/20", text: "text-red-400" },
   expired: { bg: "bg-white/5", text: "text-on-surface-variant" },
 };
@@ -198,7 +198,7 @@ export default function PitchRequestsPage() {
           >
             {t === "incoming" ? (isInvestor ? "Intro requests" : "Pitch requests") : isInvestor ? "Pitches I requested" : "Intros I requested"}
             {t === "incoming" && incomingPending > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 text-xs font-bold">{incomingPending}</span>
+              <span className="ml-2 px-1.5 py-0.5 rounded bg-white/15 text-white text-xs font-bold">{incomingPending}</span>
             )}
           </button>
         ))}
@@ -209,9 +209,9 @@ export default function PitchRequestsPage() {
           <button
             key={s}
             onClick={() => setFilter(s)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all first-letter:uppercase ${
               filter === s
-                ? "bg-primary text-on-primary border-primary"
+                ? "bg-graphite text-cloud border-graphite"
                 : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
             }`}
           >
@@ -249,10 +249,10 @@ export default function PitchRequestsPage() {
                       <div>
                         <h3 className="text-base font-bold text-white flex items-center gap-2 flex-wrap">
                           <Link href={`/startup/${startup.slug}?tab=fundraising`} className="hover:underline">{startup.name || "Startup"}</Link>
-                          <span className={`text-xs px-2 py-0.5 rounded font-semibold capitalize ${cfg.bg} ${cfg.text}`}>{req.status}</span>
+                          <span className={`text-xs px-2 py-0.5 rounded font-semibold first-letter:uppercase ${cfg.bg} ${cfg.text}`}>{req.status}</span>
                         </h3>
-                        <p className="text-sm text-on-surface-variant capitalize">
-                          {[startup.industry, startup.stage?.replace("_", " ")].filter(Boolean).join(", ") || "Startup"}
+                        <p className="text-sm text-on-surface-variant first-letter:uppercase">
+                          {[startup.industry, stageName(startup.stage)].filter(Boolean).join(", ") || "Startup"}
                         </p>
                         <div className="text-xs text-on-surface-variant mt-1">
                           {isIntro ? (
@@ -262,7 +262,7 @@ export default function PitchRequestsPage() {
                           ) : (
                             "You requested a pitch"
                           )}{" "}
-                         , {new Date(req.created_at).toLocaleDateString()}
+                         , {new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                         </div>
                       </div>
                     </div>
@@ -280,12 +280,12 @@ export default function PitchRequestsPage() {
                       <div>
                         <h3 className="text-base font-bold text-white flex items-center gap-2 flex-wrap">
                           <ProfileLink profileId={investor.id} role="investor" className="hover:underline">{investor.name || "Investor"}</ProfileLink>
-                          <span className={`text-xs px-2 py-0.5 rounded font-semibold capitalize ${cfg.bg} ${cfg.text}`}>{req.status}</span>
+                          <span className={`text-xs px-2 py-0.5 rounded font-semibold first-letter:uppercase ${cfg.bg} ${cfg.text}`}>{req.status}</span>
                         </h3>
                         <p className="text-sm text-on-surface-variant">{investor.headline || "Investor"}</p>
                         <div className="text-xs text-on-surface-variant mt-1">
                           {kindLabel} for <span className="font-semibold text-white">{startup.name || "your startup"}</span> •{" "}
-                          {new Date(req.created_at).toLocaleDateString()}
+                          {new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                         </div>
                       </div>
                     </div>
@@ -357,7 +357,6 @@ export default function PitchRequestsPage() {
         </div>
       ) : (
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-          <Art name="requests" size={112} className="mx-auto mb-4" />
           <h3 className="text-lg font-bold text-white mb-2">Nothing here yet</h3>
           <p className="text-sm text-on-surface-variant mb-6 max-w-md mx-auto">
             {tab === "incoming"
@@ -365,7 +364,7 @@ export default function PitchRequestsPage() {
                 ? "When a founder asks you for an intro, it appears here."
                 : "When an investor asks for your pitch, it appears here. A complete investor profile helps them find you."
               : isInvestor
-              ? "Open a startup's profile and use Request Pitch."
+              ? "Open a startup's profile and use Request pitch."
               : "Browse investors and use Request intro on the ones whose thesis fits your startup."}
           </p>
           <Link
@@ -430,7 +429,7 @@ export default function PitchRequestsPage() {
               />
               <span>
                 Also share my data room with this investor for 30 days. They will see your investor documents, and may read them with an AI app they connected; internal files stay private. You can revoke access any time in{" "}
-                <Link href="/workspace/data-room" className="text-white underline">Data Room</Link>.
+                <Link href="/workspace/data-room" className="text-white underline">Data room</Link>.
               </span>
             </label>
           )}

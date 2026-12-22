@@ -50,7 +50,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
       <Breadcrumbs
         items={[
           { name: "Home", path: "/" },
-          { name: "Discover Startups", path: "/discover" },
+          { name: "Discover startups", path: "/discover" },
         ]}
       />
 

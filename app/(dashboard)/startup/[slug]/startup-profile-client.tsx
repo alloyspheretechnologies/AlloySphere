@@ -1,5 +1,7 @@
 "use client";
 
+import { stageName } from "@/lib/stage";
+import { Icon } from "@/components/ui/icon";
 import { RoleCover } from "@/components/alloy/role-cover";
 import { useEffect, useState } from "react";
 import { StartupBadgeRow } from "@/components/trust/startup-badges";
@@ -300,7 +302,7 @@ export function StartupProfileClient({
     { key: "overview", label: "Overview" },
     { key: "fundraising", label: "Fundraising" },
     { key: "team", label: "Team" },
-    { key: "opportunities", label: "Opportunities" },
+    { key: "opportunities", label: "Roles" },
     { key: "updates", label: "Updates" },
   ];
 
@@ -309,8 +311,8 @@ export function StartupProfileClient({
   return (
     <>
       {/* Hero */}
-      <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden mb-8 mt-2">
-        <div className="relative h-32 overflow-hidden bg-surface-container-high sm:h-44">
+      <header className="mb-6 mt-2">
+        <div className="relative h-36 overflow-hidden rounded-[28px] bg-graphite sm:h-56">
           {!startup.cover_image && <RoleCover role="founder" className="absolute inset-0" />}
           {startup.cover_image && (
             <Image
@@ -323,9 +325,9 @@ export function StartupProfileClient({
             />
           )}
         </div>
-        <div className="p-6 -mt-10 relative z-10">
+        <div className="relative z-10 -mt-12 px-1 sm:-mt-14 sm:px-8">
           <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
-            <div className="flex items-end gap-4">
+            <div>
               {startup.logo_url ? (
                 <Image
                   src={startup.logo_url}
@@ -333,36 +335,36 @@ export function StartupProfileClient({
                   width={80}
                   height={80}
                   priority
-                  className="w-20 h-20 rounded-2xl object-cover border-4 border-surface-container shadow-lg bg-surface-container"
+                  className="h-24 w-24 rounded-[22px] border-[5px] border-cloud bg-cloud object-cover sm:h-28 sm:w-28"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-2xl bg-surface-container border-4 border-surface-container flex items-center justify-center text-3xl font-bold text-white shadow-lg">
+                <div className="flex h-24 w-24 items-center justify-center rounded-[22px] border-[5px] border-cloud bg-sunshine text-4xl font-bold text-graphite sm:h-28 sm:w-28">
                   {startup.name.charAt(0)}
                 </div>
               )}
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-white">
+                <h1 className="display mt-4 text-[clamp(2.2rem,4.8vw,3.8rem)] text-white">
                   {startup.name}
                 </h1>
-                <p className="text-sm text-on-surface-variant">
+                <p className="mt-2 text-lg text-on-surface-variant">
                   {startup.industry || "Technology"},{" "}
-                  <span className="capitalize">
-                    {startup.stage?.replace("_", " ")}
+                  <span className="first-letter:uppercase">
+                    {stageName(startup.stage)}
                   </span>
                   , {teamSize === 1 ? "1 person" : `${teamSize} people`}
                   {fundraising?.is_raising && (
                     <button
                       type="button"
                       onClick={() => setActiveTab("fundraising")}
-                      className="ml-2 px-2 py-0.5 bg-emerald-500/15 text-emerald-400 rounded-full text-xs font-bold border border-emerald-500/20 hover:bg-emerald-500/25"
+                      className="ml-2 px-2 py-0.5 bg-graphite text-cloud rounded-full text-xs font-bold"
                     >
                       Raising{fundraising.ask_amount ? ` ${formatMoney(fundraising.ask_amount, fundraising.currency)}` : ""}
                       {fundraising.round_type ? `, ${labelFor(ROUND_TYPES, fundraising.round_type)}` : ""}
                     </button>
                   )}
                   {rankScore > 0 && (
-                    <span className="ml-2 px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded-full text-xs font-bold border border-emerald-500/20">
-                      Rank Score: {rankScore}
+                    <span className="ml-2 px-2 py-0.5 bg-graphite text-cloud rounded-full text-xs font-bold">
+                      Rank score {rankScore}
                     </span>
                   )}
                 </p>
@@ -374,25 +376,17 @@ export function StartupProfileClient({
                 onClick={handleLike}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 border ${
                   isLiked
-                    ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                    : "bg-white/5 text-white border-white/10 hover:bg-white/10"
+                    ? "bg-graphite text-cloud border-graphite"
+                    : "border-white/30 text-white hover:border-white"
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined text-[18px]"
-                  style={
-                    isLiked ? { fontVariationSettings: "'FILL' 1" } : undefined
-                  }
-                >
-                  favorite
-                </span>
+                <Icon name="favorite" filled={isLiked} className="text-[18px]" />
                 {likesCount > 0 && `${likesCount} `}{isLiked ? "Liked" : "Like"}
               </button>
               {profile && (
                 <button
                   onClick={handleSave}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-white border border-white/10 hover:bg-white/10 transition-all"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold border border-white/30 text-white hover:border-white transition-all"
                 >
                   {isSaved ? "Saved" : "Save"}
                 </button>
@@ -402,29 +396,24 @@ export function StartupProfileClient({
                   <span
                     className={`px-5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 border ${
                       pitchStatus === "accepted"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                        ? "bg-graphite text-cloud"
                         : pitchStatus === "declined"
                         ? "bg-red-500/10 text-red-400 border-red-500/20"
-                        : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                        : "bg-sunshine text-graphite"
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="material-symbols-outlined text-[18px]"
-                    >
-                      handshake
-                    </span>
+                    <Icon name="handshake" className="text-[18px]" />
                     {pitchStatus === "accepted"
-                      ? "Pitch Accepted"
+                      ? "Pitch accepted"
                       : pitchStatus === "declined"
                       ? "Declined"
-                      : "Pitch Requested"}
+                      : "Pitch requested"}
                   </span>
                 ) : null)}
               {profile?.role === "investor" && pitchRequested && (
                 <Link
                   href={pitchStatus === "accepted" ? `/messages?to=${startup?.owner_id}` : "/pitch-requests"}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-white border border-white/10 hover:bg-white/10 transition-all"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold border border-white/30 text-white hover:border-white transition-all"
                 >
                   {pitchStatus === "accepted" ? "Message founder" : "View request"}
                 </Link>
@@ -435,13 +424,8 @@ export function StartupProfileClient({
                     onClick={() => setShowPitchModal(true)}
                     className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all flex items-center gap-2"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="material-symbols-outlined text-[18px]"
-                    >
-                      handshake
-                    </span>{" "}
-                    Request Pitch
+                    <Icon name="handshake" className="text-[18px]" />{" "}
+                    Request pitch
                   </button>
                 ))}
               <button
@@ -456,7 +440,7 @@ export function StartupProfileClient({
               </button>
               <Link
                 href={`/startup/${startup.slug}/journey`}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-white border border-white/10 hover:bg-white/10 transition-all"
+                className="px-4 py-2 rounded-xl text-sm font-semibold border border-white/30 text-white hover:border-white transition-all"
               >
                 Progress
               </Link>
@@ -469,18 +453,18 @@ export function StartupProfileClient({
             subject={`${startup.name} on AlloySphere`}
           />
         </div>
-      </div>
+      </header>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-8 border-b border-white/5 pb-px overflow-x-auto">
+      <div className="mb-8 flex gap-7 overflow-x-auto border-b-2 border-white/15">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
             aria-pressed={activeTab === tab.key}
-            className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap ${
+            className={`-mb-0.5 min-h-12 whitespace-nowrap border-b-[3px] text-base font-semibold transition-colors ${
               activeTab === tab.key
-                ? "text-white border-white"
+                ? "border-sunshine text-white"
                 : "text-on-surface-variant border-transparent hover:text-white"
             }`}
           >
@@ -493,10 +477,10 @@ export function StartupProfileClient({
       {activeTab === "overview" && (
         <div className="space-y-6 animate-in fade-in">
           <section className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h2 className="text-lg font-bold text-white mb-3">
+            <h2 className="mb-3 text-xl font-bold text-white">
               About {startup.name}
             </h2>
-            <p className="text-sm text-on-surface-variant leading-relaxed">
+            <p className="max-w-[46rem] text-lg leading-relaxed text-on-surface">
               {startup.description ||
                 `${startup.name} is an active ${startup.industry || "technology"} startup building on AlloySphere.`}
             </p>
@@ -504,8 +488,8 @@ export function StartupProfileClient({
 
           {startup.website && (
             <section className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h2 className="text-lg font-bold text-white mb-3">
-                Official Website
+              <h2 className="mb-3 text-xl font-bold text-white">
+                Website
               </h2>
               <a
                 href={startup.website}
@@ -513,12 +497,7 @@ export function StartupProfileClient({
                 rel="noopener noreferrer"
                 className="text-sm text-white hover:underline inline-flex items-center gap-2"
               >
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined text-[16px]"
-                >
-                  language
-                </span>{" "}
+                <Icon name="language" className="text-[16px]" />{" "}
                 {startup.website}
               </a>
             </section>
@@ -528,23 +507,23 @@ export function StartupProfileClient({
             <section className="glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold text-white">
-                  Open Opportunities at {startup.name}
+                  Open roles
                 </h2>
                 <Link
                   href="/opportunities"
                   className="text-xs text-on-surface-variant hover:text-white"
                 >
-                  All Opportunities
+                  See all roles
                 </Link>
               </div>
-              <div className="space-y-3">
+              <div className="border-t border-white/15">
                 {opportunities.map((opp: any) => (
                   <div
                     key={opp.id}
-                    className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="flex flex-col justify-between gap-3 border-b border-white/15 py-4 last:border-b-0 sm:flex-row sm:items-center"
                   >
                     <div>
-                      <h3 className="text-sm font-bold text-white">
+                      <h3 className="text-[17px] font-semibold text-white">
                         <Link
                           href={`/opportunities/${opp.id}`}
                           className="hover:underline"
@@ -552,16 +531,16 @@ export function StartupProfileClient({
                           {opp.title}
                         </Link>
                       </h3>
-                      <p className="text-xs text-on-surface-variant capitalize mt-0.5">
+                      <p className="mt-0.5 text-[15px] text-on-surface-variant first-letter:uppercase">
                         {opp.commitment?.replace("_", " ")},{" "}
                         {opp.location || "Remote"}
                       </p>
                     </div>
                     <Link
                       href={`/opportunities/${opp.id}`}
-                      className="px-4 py-1.5 bg-white/5 border border-white/10 text-white rounded-lg text-xs font-semibold hover:bg-white/10 text-center"
+                      className="inline-flex min-h-10 items-center justify-center self-start rounded-lg border border-white/30 px-4 text-sm font-semibold text-white transition-colors hover:border-white"
                     >
-                      View Role
+                      See role
                     </Link>
                   </div>
                 ))}
@@ -585,7 +564,7 @@ export function StartupProfileClient({
 
       {activeTab === "team" && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in">
-          <h2 className="sr-only">Team Members</h2>
+          <h2 className="sr-only">Team members</h2>
           {members.length > 0 ? (
             members.map((m: any) => (
               <ProfileLink
@@ -614,7 +593,7 @@ export function StartupProfileClient({
                   <div className="text-xs text-on-surface-variant">
                     {m.profile?.headline || ""}
                   </div>
-                  <span className="text-xs font-bold text-on-surface-variant capitalize">
+                  <span className="text-xs font-bold text-on-surface-variant first-letter:uppercase">
                     {m.role}
                   </span>
                 </div>
@@ -632,14 +611,7 @@ export function StartupProfileClient({
 
       {activeTab === "opportunities" && (
         <section className="space-y-4 animate-in fade-in">
-          <h2 className="sr-only">Open Roles</h2>
-          {profile?.id === startup.owner_id && (
-            <div className="flex items-center justify-between glass-panel p-4 rounded-xl border border-white/5 mb-2">
-              <span className="text-sm text-on-surface-variant">
-                You can manage and remove roles you&apos;ve posted.
-              </span>
-            </div>
-          )}
+          <h2 className="sr-only">Open roles</h2>
           {opportunities.length > 0 ? (
             opportunities.map((opp: any) => (
               <div
@@ -659,7 +631,7 @@ export function StartupProfileClient({
                     <span
                       className={`text-xs px-2 py-1 rounded font-bold ${
                         opp.status === "open"
-                          ? "bg-emerald-500/20 text-emerald-400"
+                          ? "bg-graphite text-cloud"
                           : "bg-white/5 text-on-surface-variant"
                       }`}
                     >
@@ -689,9 +661,7 @@ export function StartupProfileClient({
                         className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                         title="Delete this role"
                       >
-                        <span className="material-symbols-outlined text-[18px]">
-                          delete
-                        </span>
+                        <Icon name="delete" className="text-[18px]" />
                       </button>
                     )}
                   </div>
@@ -713,7 +683,7 @@ export function StartupProfileClient({
                 </div>
                 <div className="flex items-center justify-between text-xs text-on-surface-variant border-t border-white/5 pt-4">
                   <div className="flex items-center gap-4">
-                    <span className="capitalize">
+                    <span className="first-letter:uppercase">
                       {opp.commitment?.replace("_", " ")}
                     </span>
                     <span>{opp.location}</span>
@@ -723,7 +693,7 @@ export function StartupProfileClient({
                     href={`/opportunities/${opp.id}`}
                     className="px-4 py-1.5 bg-primary text-on-primary rounded-lg text-xs font-semibold hover:bg-primary/90"
                   >
-                    View &amp; Apply
+                    See role
                   </Link>
                 </div>
               </div>
@@ -739,12 +709,12 @@ export function StartupProfileClient({
       {activeTab === "updates" && (
         <section className="space-y-4 animate-in fade-in">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Recent Updates</h2>
+            <h2 className="text-lg font-bold text-white">Recent updates</h2>
             <Link
               href={`/startup/${startup.slug}/journey`}
               className="text-xs text-on-surface-variant hover:text-white"
             >
-              Full Journey Timeline
+              See the full journey
             </Link>
           </div>
           {updates.length > 0 &&
@@ -756,7 +726,7 @@ export function StartupProfileClient({
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="text-sm font-bold text-white">{upd.title}</h3>
                   <span className="text-xs text-on-surface-variant">
-                    {new Date(upd.created_at).toLocaleDateString()}
+                    {new Date(upd.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                   </span>
                 </div>
                 {upd.content && (
@@ -795,7 +765,7 @@ export function StartupProfileClient({
                         {post.author?.name}
                       </span>
                       <span className="text-xs text-on-surface-variant ml-2">
-                        {new Date(post.created_at).toLocaleDateString()}
+                        {new Date(post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                       </span>
                     </div>
                   </ProfileLink>
@@ -805,21 +775,11 @@ export function StartupProfileClient({
                 </p>
                 <div className="flex items-center gap-4 mt-3 pt-3 border-t border-white/5 text-xs text-on-surface-variant">
                   <span className="flex items-center gap-1">
-                    <span
-                      aria-hidden="true"
-                      className="material-symbols-outlined text-[14px]"
-                    >
-                      favorite
-                    </span>{" "}
+                    <Icon name="favorite" className="text-[14px]" />{" "}
                     {post.likes_count || 0}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span
-                      aria-hidden="true"
-                      className="material-symbols-outlined text-[14px]"
-                    >
-                      chat_bubble
-                    </span>{" "}
+                    <Icon name="chat_bubble" className="text-[14px]" />{" "}
                     {post.comments_count || 0}
                   </span>
                 </div>
@@ -843,8 +803,8 @@ export function StartupProfileClient({
         <div className="space-y-4">
           <div className="glass-panel p-4 rounded-xl border border-white/5">
             <div className="text-sm font-medium text-white">{startup?.name}</div>
-            <div className="text-xs text-on-surface-variant capitalize">
-              {startup?.industry}, {startup?.stage?.replace("_", " ")}
+            <div className="text-xs text-on-surface-variant first-letter:uppercase">
+              {startup?.industry}, {stageName(startup?.stage)}
             </div>
           </div>
           <div className="space-y-2">
@@ -906,7 +866,7 @@ export function StartupProfileClient({
               disabled={sendingPitch}
               className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all"
             >
-              {sendingPitch ? "Sending..." : "Send Pitch Request"}
+              {sendingPitch ? "Sending..." : "Send pitch request"}
             </button>
           </div>
         </div>

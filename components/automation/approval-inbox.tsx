@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "@/components/shared/toast";
@@ -35,7 +36,7 @@ function DraftCard({ action, onDone }: { action: AiAction; onDone: (status: "app
   return (
     <li className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5 space-y-4">
       <div className="flex items-start gap-3">
-        <span className="material-symbols-outlined text-on-surface-variant" aria-hidden="true">{meta.icon}</span>
+        <Icon name={meta.icon} className="text-on-surface-variant" />
         <div className="min-w-0">
           <h3 className="text-sm font-bold text-white break-words">{action.summary}</h3>
           <p className="text-xs text-on-surface-variant mt-0.5">
@@ -125,7 +126,7 @@ export function ApprovalInbox({ profileId, role }: { profileId: string; role: st
               <li key={a.id} className="flex items-start justify-between gap-3 text-sm">
                 <span className="text-white min-w-0 break-words">{a.summary}</span>
                 {a.status === "approved" ? (
-                  <Link href={RESULT_LINK[a.kind]} className="shrink-0 text-emerald-400 hover:underline">
+                  <Link href={RESULT_LINK[a.kind]} className="shrink-0 font-semibold text-white underline underline-offset-4">
                     {a.result && "auto" in a.result ? "Sent automatically" : ACTION_LABELS[a.kind].done}
                   </Link>
                 ) : (

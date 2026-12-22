@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useState } from "react";
 import Link from "next/link";
 import type { ConnectorRole } from "@/lib/mcp/oauth";
@@ -60,7 +61,7 @@ export function ConsentForm({ requestId, role, appName, host, onThisComputer }: 
   };
 
   return (
-    <div className="max-w-lg mx-auto mt-4 sm:mt-10 glass-panel rounded-2xl border border-white/10 p-6 sm:p-8">
+    <div className="max-w-lg mx-auto mt-4 sm:mt-10 glass-panel stands rounded-2xl border border-white/10 p-6 sm:p-8">
       <h1 className="text-xl font-bold text-white break-words">Connect {appName} to AlloySphere?</h1>
       <p className="text-sm text-on-surface-variant mt-2">
         You will be sent to <strong className="text-white break-all">{host}</strong>
@@ -71,7 +72,7 @@ export function ConsentForm({ requestId, role, appName, host, onThisComputer }: 
       <ul className="space-y-2 text-sm text-on-surface-variant">
         {CAN[role].map((t) => (
           <li key={t} className="flex gap-2">
-            <span className="material-symbols-outlined text-[18px] text-emerald-400 shrink-0" aria-hidden="true">check</span>
+            <Icon name="check" className="text-[18px] text-white shrink-0" />
             {t}
           </li>
         ))}
@@ -80,7 +81,7 @@ export function ConsentForm({ requestId, role, appName, host, onThisComputer }: 
       <ul className="space-y-2 text-sm text-on-surface-variant">
         {CANNOT[role].map((t) => (
           <li key={t} className="flex gap-2">
-            <span className="material-symbols-outlined text-[18px] text-red-400 shrink-0" aria-hidden="true">close</span>
+            <Icon name="close" className="text-[18px] text-red-400 shrink-0" />
             {t}
           </li>
         ))}

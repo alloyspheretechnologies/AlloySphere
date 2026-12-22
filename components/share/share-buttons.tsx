@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useState } from "react";
 import { shareTargets } from "@/lib/share";
 
@@ -47,7 +48,7 @@ export function ShareButtons({
       <a className={link} href={t.x} target="_blank" rel="noopener noreferrer">X</a>
       <a className={link} href={t.email}>Email</a>
       <button type="button" onClick={copy} className={link}>
-        <span aria-hidden="true" className="material-symbols-outlined text-[14px] leading-none">{copied ? "check" : "link"}</span>
+        <Icon name={copied ? "check" : "link"} className="text-[14px] leading-none" />
         {copied ? "Copied" : "Copy link"}
       </button>
     </div>

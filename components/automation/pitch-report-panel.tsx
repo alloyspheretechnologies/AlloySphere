@@ -1,11 +1,12 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useState } from "react";
 import Link from "next/link";
 import { DECK_NOTES, type PitchReport } from "@/lib/automation/pitch-report-types";
 
 const FIT_STYLE = {
-  match: { icon: "check_circle", className: "text-emerald-400", label: "Fits" },
+  match: { icon: "check_circle", className: "text-white", label: "Fits" },
   miss: { icon: "cancel", className: "text-red-400", label: "Does not fit" },
   unknown: { icon: "help", className: "text-on-surface-variant", label: "Unknown" },
 } as const;
@@ -40,7 +41,7 @@ export function PitchReportView({ report, startupSlug }: { report: PitchReport; 
             const st = FIT_STYLE[f.status];
             return (
               <li key={f.label} className="flex items-start gap-2">
-                <span className={`material-symbols-outlined text-[18px] ${st.className}`} role="img" aria-label={st.label}>{st.icon}</span>
+                <Icon name={st.icon} className={`text-[18px] ${st.className}`} />
                 <span className="text-on-surface-variant"><span className="text-white">{f.label}:</span> {f.detail}</span>
               </li>
             );
@@ -108,10 +109,10 @@ export function PitchReportPanel({ startupSlug, report }: PanelProps) {
         className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-white hover:bg-white/5 rounded-xl"
       >
         <span className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+          <Icon name="description" className="text-[18px]" />
           AI report
         </span>
-        <span className="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">{open ? "expand_less" : "expand_more"}</span>
+        <Icon name={open ? "expand_less" : "expand_more"} className="text-[20px] text-on-surface-variant" />
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1">

@@ -54,7 +54,7 @@ export function AutomationHub() {
 
   const { role } = profile;
   return (
-    <div className="w-full max-w-[1000px] mx-auto space-y-6 pb-12">
+    <div className="w-full max-w-[1000px] space-y-6 pb-12">
       <AppHeader
         title="Connect your AI"
         lead={INTRO[role] ?? INTRO.talent}

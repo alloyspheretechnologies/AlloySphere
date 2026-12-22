@@ -14,15 +14,6 @@ const SKILL_OPTIONS = [
   "Blockchain", "Growth Marketing", "Content Strategy", "Sales",
 ];
 
-const INTERESTS = [
-  { icon: "code", label: "Engineering", desc: "Build products and systems" },
-  { icon: "brush", label: "Design", desc: "Create beautiful experiences" },
-  { icon: "campaign", label: "Marketing", desc: "Grow users and brand" },
-  { icon: "analytics", label: "Data & AI", desc: "Insights and intelligence" },
-  { icon: "business_center", label: "Business", desc: "Strategy and operations" },
-  { icon: "devices", label: "Mobile", desc: "iOS, Android, cross-platform" },
-];
-
 export default function TalentWizard() {
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -40,18 +31,9 @@ export default function TalentWizard() {
   const [portfolioUrl, setPortfolioUrl] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
 
-  // Step 3: Interests
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-
   const toggleSkill = (skill: string) => {
     setSelectedSkills((prev) =>
       prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
-    );
-  };
-
-  const toggleInterest = (interest: string) => {
-    setSelectedInterests((prev) =>
-      prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]
     );
   };
 
@@ -82,7 +64,7 @@ export default function TalentWizard() {
   };
 
   const handleNext = async () => {
-    if (step < 3) {
+    if (step < 2) {
       setStep(step + 1);
     } else {
       await handleComplete();
@@ -99,7 +81,7 @@ export default function TalentWizard() {
     <div className="flex flex-col gap-6">
       {/* Progress */}
       <div className="flex items-center gap-2 mb-2">
-        {[1, 2, 3].map((s) => (
+        {[1, 2].map((s) => (
           <div key={s} className="flex-1">
             <div className={`h-1.5 rounded-full transition-all duration-500 ${s <= step ? "bg-primary" : "bg-white/10"}`} />
           </div>
@@ -108,39 +90,39 @@ export default function TalentWizard() {
 
       {step === 1 && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Personal Profile</h2>
+          <h2 className="text-2xl font-bold text-on-surface">Personal profile</h2>
           <p className="text-sm text-on-surface-variant">Tell startups who you are and what you bring to the table.</p>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Full Name *</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="talent-1" className="text-sm text-on-surface-variant font-medium">Full name *</label>
+            <input id="talent-1" type="text" value={name} onChange={(e) => setName(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="Your full name" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Headline</label>
-            <input type="text" value={headline} onChange={(e) => setHeadline(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="talent-2" className="text-sm text-on-surface-variant font-medium">Headline</label>
+            <input id="talent-2" type="text" value={headline} onChange={(e) => setHeadline(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="e.g. Senior Full-Stack Engineer" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Bio</label>
-            <textarea value={bio} onChange={(e) => setBio(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
+            <label htmlFor="talent-3" className="text-sm text-on-surface-variant font-medium">Bio</label>
+            <textarea id="talent-3" value={bio} onChange={(e) => setBio(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
               placeholder="Share your experience, passions, and what you're looking for..." />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Location</label>
-            <input type="text" value={location} onChange={(e) => setLocation(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
-              placeholder="e.g. San Francisco, CA" />
+            <label htmlFor="talent-4" className="text-sm text-on-surface-variant font-medium">Location</label>
+            <input id="talent-4" type="text" value={location} onChange={(e) => setLocation(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
+              placeholder="e.g. Chennai" />
           </div>
         </div>
       )}
 
       {step === 2 && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Skills & Portfolio</h2>
+          <h2 className="text-2xl font-bold text-on-surface">Skills & portfolio</h2>
           <p className="text-sm text-on-surface-variant">Select your skills so we can match you with the right startups.</p>
 
           <div>
@@ -152,7 +134,7 @@ export default function TalentWizard() {
                   onClick={() => toggleSkill(skill)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                     selectedSkills.includes(skill)
-                      ? "bg-primary text-on-primary border-primary"
+                      ? "bg-graphite text-cloud border-graphite"
                       : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/30 hover:text-white"
                   }`}
                 >
@@ -163,43 +145,16 @@ export default function TalentWizard() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Portfolio URL</label>
-            <input type="url" value={portfolioUrl} onChange={(e) => setPortfolioUrl(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="talent-5" className="text-sm text-on-surface-variant font-medium">Portfolio URL</label>
+            <input id="talent-5" type="url" value={portfolioUrl} onChange={(e) => setPortfolioUrl(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="https://yourportfolio.com" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">GitHub URL</label>
-            <input type="url" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+            <label htmlFor="talent-6" className="text-sm text-on-surface-variant font-medium">GitHub URL</label>
+            <input id="talent-6" type="url" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)}
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="https://github.com/yourusername" />
-          </div>
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">What excites you?</h2>
-          <p className="text-sm text-on-surface-variant">Select areas you&apos;re most interested in contributing to.</p>
-
-          <div className="grid grid-cols-2 gap-3">
-            {INTERESTS.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => toggleInterest(item.label)}
-                className={`p-4 rounded-xl border transition-all text-left ${
-                  selectedInterests.includes(item.label)
-                    ? "border-white/40 bg-white/5"
-                    : "border-white/10 bg-surface-container-high hover:border-white/20"
-                }`}
-              >
-                <span className="material-symbols-outlined text-white mb-2 block" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  {item.icon}
-                </span>
-                <div className="text-sm font-semibold text-white">{item.label}</div>
-                <div className="text-xs text-on-surface-variant">{item.desc}</div>
-              </button>
-            ))}
           </div>
         </div>
       )}
@@ -216,7 +171,7 @@ export default function TalentWizard() {
               <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
               Setting up...
             </span>
-          ) : step === 3 ? "Start Exploring →" : "Continue"}
+          ) : step === 2 ? "Go to your home page" : "Continue"}
         </button>
       </div>
     </div>

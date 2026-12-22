@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -107,7 +108,7 @@ export default function WhoViewedPage() {
         <p>{ago(v.last_seen)}</p>
       </div>
       <Link href={`/messages?to=${v.viewer_id}`} aria-label={`Message ${v.name || "member"}`} className="p-1 text-on-surface-variant hover:text-white">
-        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
+        <Icon name="chat" className="text-[18px]" />
       </Link>
     </li>
   );

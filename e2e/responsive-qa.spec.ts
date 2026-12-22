@@ -75,7 +75,7 @@ test.describe("AlloySphere Responsive & QA Verification", () => {
       waitUntil: "domcontentloaded",
     });
     expect(notFoundRes?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: /page not found/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /back to home/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /this page isn.t here/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /browse startups/i })).toBeVisible();
   });
 });

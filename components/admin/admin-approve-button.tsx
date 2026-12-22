@@ -43,7 +43,7 @@ export function AdminApproveButton({
 
   if (approved) {
     return (
-      <span className="text-xs font-semibold text-emerald-400">Approved</span>
+      <span className="text-xs font-semibold text-white">Approved</span>
     );
   }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 
 import { useRouter } from "next/navigation";
@@ -101,9 +102,7 @@ export default function RoleSelectionPage() {
                   <span className="block text-xl font-semibold">{role.title}</span>
                   <span className="mt-0.5 block text-on-surface-variant">{role.body}</span>
                 </span>
-                <span aria-hidden="true" className="material-symbols-outlined transition-transform group-hover:translate-x-1">
-                  chevron_right
-                </span>
+                <Icon name="chevron_right" className="transition-transform group-hover:translate-x-1" />
               </button>
             ))}
           </div>

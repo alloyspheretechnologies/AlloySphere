@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -362,7 +363,7 @@ export default function FundraisingSettingsPage() {
                 onClick={() => set("extra_metrics", form.extra_metrics.filter((_, j) => j !== i))}
                 className="px-3 text-on-surface-variant hover:text-red-400"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">close</span>
+                <Icon name="close" className="text-[18px]" />
               </button>
             </div>
           ))}

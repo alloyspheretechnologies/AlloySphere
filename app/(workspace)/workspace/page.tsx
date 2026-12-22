@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -87,11 +88,11 @@ export default function WorkspacePage() {
       >
         <div className="flex flex-wrap gap-3">
           <Link href={`/startup/${startup.slug}`} className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-semibold text-on-surface border border-white/25 hover:border-white">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">visibility</span> Public page
+            <Icon name="visibility" className="text-[18px]" /> Public page
           </Link>
           {canManage && (
             <Link href="/workspace/recruitment" className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm bg-primary text-on-primary font-semibold hover:bg-primary/90 transition-colors">
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span> Post a role
+              <Icon name="person_add" className="text-[18px]" /> Post a role
             </Link>
           )}
         </div>
@@ -122,11 +123,11 @@ export default function WorkspacePage() {
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="text-base font-medium text-white truncate">{m.profile?.name || "Member"}</div>
-                  <div className="text-sm text-on-surface-variant capitalize">{m.role}</div>
+                  <div className="text-sm text-on-surface-variant first-letter:uppercase">{m.role}</div>
                 </div>
                 {m.user_id !== myProfileId && (
                   <Link href={`/messages?to=${m.user_id}`} aria-label={`Message ${m.profile?.name || "member"}`} className="p-2 rounded-lg text-on-surface-variant hover:text-white hover:bg-white/5">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
+                    <Icon name="chat" className="text-[18px]" />
                   </Link>
                 )}
               </li>

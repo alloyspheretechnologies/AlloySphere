@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
@@ -75,49 +76,49 @@ export default function TeamPage() {
         {canManage && (
           <Link href="/workspace/recruitment"
             className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shrink-0">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span> Add people via Hiring
+            <Icon name="person_add" className="text-[18px]" /> Add people via Hiring
           </Link>
         )}
       </AppHeader>
 
       <div className="glass-panel rounded-2xl border border-white/10 overflow-x-auto">
         <div className="min-w-[520px]">
-          <div className="grid grid-cols-[1fr_auto_auto_auto] gap-4 px-4 sm:px-6 py-3 border-b border-white/5 text-xs text-on-surface-variant font-semibold">
+          <div className="grid grid-cols-[1fr_7rem_7rem_4rem] gap-4 py-3 border-b border-white/5 text-xs text-on-surface-variant font-semibold">
             <span>Member</span>
             <span>Role</span>
             <span>Status</span>
             <span></span>
           </div>
           {sorted.map((m: any) => (
-            <div key={m.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-4 px-4 sm:px-6 py-4 border-b border-white/5 last:border-0 items-center hover:bg-white/[0.02] transition-colors">
+            <div key={m.id} className="grid grid-cols-[1fr_7rem_7rem_4rem] gap-4 py-4 border-b border-white/5 last:border-0 items-center transition-colors">
               <div className="flex items-center gap-3 min-w-0">
                 {m.profile?.avatar_url ? (
-                  <OptimizedImage src={m.profile.avatar_url} alt={`${m.profile?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0" />
+                  <OptimizedImage src={m.profile.avatar_url} alt={`${m.profile?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-full object-cover shrink-0" />
                 ) : (
-                  <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-graphite flex items-center justify-center text-sm font-bold text-cloud shrink-0">
                     {(m.profile?.name || "U").substring(0, 2).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-white truncate">{m.profile?.name || "Member"}</div>
+                  <div className="truncate text-base font-semibold text-white">{m.profile?.name || "Member"}</div>
                   <div className="text-xs text-on-surface-variant truncate">{m.profile?.headline || m.profile?.role || ""}</div>
                 </div>
               </div>
-              <span className={`text-xs font-bold px-2 py-1 rounded capitalize ${
+              <span className={`justify-self-start text-xs font-bold px-2 py-1 rounded first-letter:uppercase ${
                 m.role === "owner" ? "bg-white/10 text-white" :
-                m.role === "admin" ? "bg-amber-500/20 text-amber-400" :
+                m.role === "admin" ? "bg-sunshine text-graphite" :
                 "bg-white/5 text-on-surface-variant"
               }`}>{m.role}</span>
               <span className="flex items-center gap-1.5">
-                <div className={`w-2 h-2 rounded-full ${m.status === "active" ? "bg-emerald-400" : "bg-white/30"}`} />
-                <span className="text-xs text-on-surface-variant capitalize">{m.status}</span>
+                <div className={`w-2 h-2 rounded-full ${m.status === "active" ? "bg-white" : "bg-white/30"}`} />
+                <span className="text-xs text-on-surface-variant first-letter:uppercase">{m.status}</span>
               </span>
               <div className="flex items-center gap-1">
                 {m.user_id !== myProfileId && (
                   <Link href={`/messages?to=${m.user_id}`}
                     aria-label={`Message ${m.profile?.name || "member"}`}
                     className="text-on-surface-variant hover:text-white transition-colors p-1 rounded hover:bg-white/5">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
+                    <Icon name="chat" className="text-[18px]" />
                   </Link>
                 )}
                 {m.role !== "owner" && (canManage || m.user_id === myProfileId) && (
@@ -125,7 +126,7 @@ export default function TeamPage() {
                     aria-label={m.user_id === myProfileId ? "Leave team" : `Remove ${m.profile?.name || "member"}`}
                     title={m.user_id === myProfileId ? "Leave team" : "Remove from team"}
                     className="text-on-surface-variant hover:text-red-400 transition-colors p-1 rounded hover:bg-white/5">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{m.user_id === myProfileId ? "logout" : "close"}</span>
+                    <Icon name={m.user_id === myProfileId ? "logout" : "close"} className="text-[18px]" />
                   </button>
                 )}
               </div>

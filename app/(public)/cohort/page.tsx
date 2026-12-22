@@ -1,3 +1,4 @@
+import { stageName } from "@/lib/stage";
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPageMetadata } from '@/lib/seo/config';
@@ -120,7 +121,7 @@ export default async function CohortPage() {
             {lineup.map((s) => (
               <Link key={s.startup_id} href={`/startup/${s.slug}`} className="rounded-xl border border-white/10 p-4 hover:border-white/30 transition-colors">
                 <p className="font-semibold text-white">{s.name}</p>
-                <p className="text-xs mt-0.5 capitalize text-on-surface-variant">{[s.stage, s.industry].filter(Boolean).join(', ')}</p>
+                <p className="text-xs mt-0.5 first-letter:uppercase text-on-surface-variant">{[stageName(s.stage), s.industry].filter(Boolean).join(', ')}</p>
                 {s.description && <p className="text-sm mt-2 line-clamp-3 text-on-surface-variant">{s.description}</p>}
               </Link>
             ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Modal } from "@/components/shared/modal";
@@ -28,10 +29,10 @@ interface InvestorViewProps {
 export function ReadinessCard({ score, items }: ReturnType<typeof investorReadiness>) {
   const todo = items.filter((i) => !i.done);
   return (
-    <section className="glass-panel p-6 rounded-2xl border border-emerald-500/20">
+    <section className="glass-panel p-6 rounded-2xl border border-white/15">
       <div className="flex items-center justify-between gap-4 mb-3">
         <h2 className="text-lg font-bold text-white">Investor readiness</h2>
-        <span className={`text-2xl font-bold ${score >= 80 ? "text-emerald-400" : score >= 50 ? "text-amber-400" : "text-on-surface-variant"}`}>
+        <span className={`text-2xl font-bold ${score >= 80 ? "text-white" : score >= 50 ? "text-white" : "text-on-surface-variant"}`}>
           {score}%
         </span>
       </div>
@@ -45,7 +46,7 @@ export function ReadinessCard({ score, items }: ReturnType<typeof investorReadin
           {todo.slice(0, 5).map((i) => (
             <li key={i.key} className="flex items-center justify-between gap-3 text-sm">
               <span className="flex items-center gap-2 text-on-surface-variant">
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">radio_button_unchecked</span>
+                <Icon name="radio_button_unchecked" className="text-[16px]" />
                 {i.label}
               </span>
               <Link href={i.href} className="text-xs text-white underline shrink-0">Add</Link>
@@ -182,7 +183,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
 
       {!f ? (
         <section className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
-          <span aria-hidden="true" className="material-symbols-outlined text-[40px] text-on-surface-variant mb-3 block">insights</span>
+          <Icon name="insights" className="text-[40px] text-on-surface-variant mb-3 block" />
           <h2 className="text-lg font-bold text-white mb-2">
             {isOwner ? "Make this profile investor-ready" : "No investor profile shared yet"}
           </h2>
@@ -206,7 +207,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
               <div>
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   {f.is_raising ? (
-                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-graphite text-cloud">
                       Raising now
                     </span>
                   ) : (
@@ -276,7 +277,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
               </div>
               {f.updated_at && (
                 <p className="text-xs text-on-surface-variant mt-3">
-                  Reported by the founder, updated {new Date(f.updated_at).toLocaleDateString()}
+                  Reported by the founder, updated {new Date(f.updated_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                 </p>
               )}
             </section>
@@ -310,7 +311,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                   {members.slice(0, 8).map((m: any) => (
                     <span key={m.id} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white">
                       {m.profile?.name || "Member"}
-                      <span className="text-on-surface-variant capitalize">, {m.role}</span>
+                      <span className="text-on-surface-variant first-letter:uppercase">, {m.role}</span>
                     </span>
                   ))}
                 </div>
@@ -329,7 +330,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
               {isMember
                 ? "Your team sees every document. Investors see investor documents once you share the room."
                 : hasAccess
-                ? `You have access${access?.expires_at ? ` until ${new Date(access.expires_at).toLocaleDateString()}` : ""}. Opening a file is shared with the founder.`
+                ? `You have access${access?.expires_at ? ` until ${new Date(access.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}. Opening a file is shared with the founder.`
                 : "Documents open only for investors the founder has approved."}
             </p>
           </div>
@@ -341,7 +342,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
           {isInvestor && !hasAccess && (
             request?.status === "pending" ? (
               <div className="flex items-center gap-2 shrink-0">
-                <span className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">Access requested</span>
+                <span className="px-3 py-2 rounded-xl text-xs font-semibold bg-sunshine text-graphite">Access requested</span>
                 <button onClick={withdrawRequest} className="text-xs text-on-surface-variant hover:text-white underline">Withdraw</button>
               </div>
             ) : request?.status === "declined" ? (
@@ -364,9 +365,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
             {(deck ? [deck, ...investorDocs.filter((d) => d.id !== deck.id)] : investorDocs).map((doc) => (
               <li key={doc.id} className="py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant">
-                    {doc.document_type === "pitch_deck" ? "slideshow" : "description"}
-                  </span>
+                  <Icon name={doc.document_type === "pitch_deck" ? "slideshow" : "description"} className="text-on-surface-variant" />
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-white truncate">{doc.name}</div>
                     <div className="text-xs text-on-surface-variant">

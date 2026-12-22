@@ -24,7 +24,7 @@ export function AppShell({ profile, manages = false, children }: { profile: NavP
       </aside>
       <div className="theme-cloud min-h-screen min-[68.75rem]:ml-64">
         <TopNav />
-        <main className="mx-auto max-w-[1240px] px-3 pb-24 pt-2 sm:px-6 min-[68.75rem]:px-10 min-[68.75rem]:pb-16">{children}</main>
+        <main className="ruled mx-auto max-w-[1240px] px-3 pb-24 pt-2 sm:px-6 min-[68.75rem]:px-10 min-[68.75rem]:pb-16">{children}</main>
       </div>
       <MobileBottomNav profile={profile} />
       <MobileDrawer profile={profile} groups={groups} />

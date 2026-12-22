@@ -26,10 +26,10 @@ export function LiveNetwork({ startups, opportunities }: LiveNetworkProps) {
   return (
     <section id="network" aria-labelledby="network-heading" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <h2 id="network-heading" className="max-w-[16ch] text-3xl font-bold sm:text-5xl">
+        <h2 id="network-heading" className="display max-w-[13ch] text-[clamp(2.3rem,5.6vw,4.8rem)]">
           On AlloySphere right now
         </h2>
-        <p className="max-w-md text-on-surface-variant">
+        <p className="max-w-md text-lg leading-relaxed text-on-surface-variant">
           We&apos;re early, and we&apos;d rather show it than hide it. Every startup and role here is real.
         </p>
       </div>
@@ -48,20 +48,20 @@ export function LiveNetwork({ startups, opportunities }: LiveNetworkProps) {
       ) : (
         <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
           <div>
-            <h3 className="text-lg font-semibold">Startups</h3>
-            <ul className="mt-3 space-y-3">
+            <h3 className="border-b-2 border-white pb-3 text-xl font-bold">Startups</h3>
+            <ul>
               {shown.map((s) => {
                 const meta = [label(s.stage) && `${label(s.stage)} stage`, label(s.industry)].filter(Boolean).join(", ");
                 return (
-                  <li key={s.id}>
-                    <Link href={`/startup/${s.slug}`} className="glass-panel holographic-lift group block rounded-2xl p-5">
+                  <li key={s.id} className="border-b border-white/20">
+                    <Link href={`/startup/${s.slug}`} className="group block py-5">
                       <span className="flex items-center gap-3">
                         {s.logo_url ? (
                           <Image src={s.logo_url} alt="" width={48} height={48} className="h-12 w-12 rounded-lg object-cover" />
                         ) : (
                           <span
                             aria-hidden="true"
-                            className="flex h-12 w-12 items-center justify-center rounded-lg bg-sunshine text-xl font-bold text-graphite"
+                            className="flex h-12 w-12 items-center justify-center rounded-lg bg-graphite text-xl font-bold text-cloud"
                           >
                             {s.name.charAt(0).toUpperCase()}
                           </span>
@@ -85,13 +85,13 @@ export function LiveNetwork({ startups, opportunities }: LiveNetworkProps) {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold">Open roles</h3>
+            <h3 className="border-b-2 border-white pb-3 text-xl font-bold">Open roles</h3>
             {roles.length > 0 ? (
-              <ul className="mt-3 border-b border-white/20">
+              <ul>
                 {roles.map((o) => {
                   const pay = compensationSummary(o).label;
                   return (
-                    <li key={o.id} className="border-t border-white/20">
+                    <li key={o.id} className="border-b border-white/20">
                       <Link
                         href={`/opportunities/${o.id}`}
                         className="group grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6"

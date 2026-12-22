@@ -8,7 +8,6 @@ const isDev = process.env.NODE_ENV !== "production";
  * is a place scripts can send data to.
  * - Supabase: REST, Auth, Storage (https) and Realtime (wss)
  * - PostHog analytics, Sentry error reporting
- * - Google Fonts (Material Symbols stylesheet + font files)
  * - Google / Unsplash avatars and images
  * - Razorpay Checkout (script, its payment iframe and API calls)
  * When LiveKit is added, extend connect-src (wss://*.livekit.cloud,
@@ -34,9 +33,9 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js App Router inlines bootstrap scripts; nonces would force every page to render dynamically.
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://*.posthog.com https://checkout.razorpay.com`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseOrigin} https://*.supabase.co https://*.googleusercontent.com https://images.unsplash.com`,
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "font-src 'self' data:",
   `connect-src 'self' ${supabaseOrigin} ${supabaseWs} https://*.supabase.co wss://*.supabase.co ${posthogHost} https://*.posthog.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io https://api.razorpay.com https://lumberjack.razorpay.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
   `media-src 'self' blob: ${supabaseOrigin}`,
   "worker-src 'self' blob:",

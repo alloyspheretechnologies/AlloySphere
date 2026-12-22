@@ -27,7 +27,7 @@ export function Breadcrumbs({ items, className = "" }: BreadcrumbsProps) {
             return (
               <li key={item.path} className="inline-flex items-center gap-1.5 min-w-0">
                 {idx > 0 && (
-                  <span aria-hidden="true" className="text-white/30 select-none">
+                  <span aria-hidden="true" className="text-white/50 select-none">
                     /
                   </span>
                 )}
@@ -41,7 +41,7 @@ export function Breadcrumbs({ items, className = "" }: BreadcrumbsProps) {
                 ) : (
                   <Link
                     href={item.path}
-                    className="hover:text-white transition-colors truncate max-w-[160px] sm:max-w-none"
+                    className="-my-2 truncate py-2 transition-colors hover:text-white max-w-[160px] sm:max-w-none"
                   >
                     {item.name}
                   </Link>

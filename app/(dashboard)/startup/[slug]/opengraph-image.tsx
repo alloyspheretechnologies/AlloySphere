@@ -1,3 +1,4 @@
+import { stageName } from "@/lib/stage";
 import { getPublicStartupBySlug, getStartupBadges } from "@/lib/seo/public-data";
 import { OG_SIZE, renderShareCard } from "@/lib/og-card";
 
@@ -18,7 +19,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     title: startup.name,
     subtitle: startup.description,
     chips: [
-      startup.stage ? startup.stage.replace("_", " ").toUpperCase() : "",
+      startup.stage ? stageName(startup.stage) : "",
       startup.industry ?? "",
       badges?.verified ? "Verified" : "",
       badges?.cohortName ?? "",

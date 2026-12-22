@@ -14,20 +14,12 @@ const INDUSTRIES = [
 ];
 
 const STAGES = [
-  { value: "idea", label: "Idea Stage" },
+  { value: "idea", label: "Idea stage" },
   { value: "mvp", label: "MVP / Prototype" },
-  { value: "seed", label: "Pre-Seed / Seed" },
+  { value: "seed", label: "Pre-seed or seed" },
   { value: "series_a", label: "Series A" },
   { value: "series_b", label: "Series B+" },
-  { value: "growth", label: "Growth Stage" },
-];
-
-const GOALS = [
-  { icon: "build", label: "Build MVP", description: "Ship a working product to early users" },
-  { icon: "group_add", label: "Acquire Team", description: "Find co-founders and early team members" },
-  { icon: "account_balance", label: "Raise Funding", description: "Connect with investors for funding" },
-  { icon: "rocket_launch", label: "Launch Product", description: "Take your product to market" },
-  { icon: "trending_up", label: "Grow Users", description: "Scale your user base and traction" },
+  { value: "growth", label: "Growth stage" },
 ];
 
 export default function FounderWizard() {
@@ -48,15 +40,6 @@ export default function FounderWizard() {
   const [stage, setStage] = useState<string>("idea");
   const [vision, setVision] = useState("");
   const [description, setDescription] = useState("");
-
-  // Step 3: Goals
-  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
-
-  const toggleGoal = (goal: string) => {
-    setSelectedGoals((prev) =>
-      prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal]
-    );
-  };
 
   const startupCreatedRef = useRef(false);
 
@@ -115,7 +98,7 @@ export default function FounderWizard() {
   };
 
   const handleNext = async () => {
-    if (step < 3) {
+    if (step < 2) {
       setStep(step + 1);
     } else {
       await handleComplete();
@@ -132,7 +115,7 @@ export default function FounderWizard() {
     <div className="flex flex-col gap-6">
       {/* Progress */}
       <div className="flex items-center gap-2 mb-2">
-        {[1, 2, 3].map((s) => (
+        {[1, 2].map((s) => (
           <div key={s} className="flex items-center gap-2 flex-1">
             <div className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${s <= step ? "bg-primary" : "bg-white/10"}`} />
           </div>
@@ -141,48 +124,48 @@ export default function FounderWizard() {
 
       {step === 1 && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Personal Profile</h2>
+          <h2 className="text-2xl font-bold text-on-surface">Personal profile</h2>
           <p className="text-sm text-on-surface-variant">Tell us about yourself. This helps talent and investors connect with you.</p>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Full Name *</label>
-            <input
+            <label htmlFor="founder-1" className="text-sm text-on-surface-variant font-medium">Full name *</label>
+            <input id="founder-1"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="Your full name"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Headline</label>
-            <input
+            <label htmlFor="founder-2" className="text-sm text-on-surface-variant font-medium">Headline</label>
+            <input id="founder-2"
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="e.g. Founder & CEO @ YourStartup"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Bio</label>
-            <textarea
+            <label htmlFor="founder-3" className="text-sm text-on-surface-variant font-medium">Bio</label>
+            <textarea id="founder-3"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
               placeholder="Tell us about your experience and what drives you..."
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">LinkedIn URL</label>
-            <input
+            <label htmlFor="founder-4" className="text-sm text-on-surface-variant font-medium">LinkedIn URL</label>
+            <input id="founder-4"
               type="url"
               value={linkedin}
               onChange={(e) => setLinkedin(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="https://linkedin.com/in/yourprofile"
             />
           </div>
@@ -191,27 +174,27 @@ export default function FounderWizard() {
 
       {step === 2 && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Startup Details</h2>
+          <h2 className="text-2xl font-bold text-on-surface">Startup details</h2>
           <p className="text-sm text-on-surface-variant">Set up your startup. A workspace will be created automatically.</p>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Startup Name *</label>
-            <input
+            <label htmlFor="founder-5" className="text-sm text-on-surface-variant font-medium">Startup name *</label>
+            <input id="founder-5"
               type="text"
               value={startupName}
               onChange={(e) => setStartupName(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="e.g. AlloySphere"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-sm text-on-surface-variant font-medium">Industry</label>
-              <select
+              <label htmlFor="founder-6" className="text-sm text-on-surface-variant font-medium">Industry</label>
+              <select id="founder-6"
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none appearance-none transition-colors"
+                className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none appearance-none transition-colors"
               >
                 {INDUSTRIES.map((ind) => (
                   <option key={ind} value={ind}>{ind}</option>
@@ -219,11 +202,11 @@ export default function FounderWizard() {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm text-on-surface-variant font-medium">Stage</label>
-              <select
+              <label htmlFor="founder-7" className="text-sm text-on-surface-variant font-medium">Stage</label>
+              <select id="founder-7"
                 value={stage}
                 onChange={(e) => setStage(e.target.value)}
-                className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none appearance-none transition-colors"
+                className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none appearance-none transition-colors"
               >
                 {STAGES.map((s) => (
                   <option key={s.value} value={s.value}>{s.label}</option>
@@ -233,62 +216,24 @@ export default function FounderWizard() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Vision</label>
-            <input
+            <label htmlFor="founder-8" className="text-sm text-on-surface-variant font-medium">Vision</label>
+            <input id="founder-8"
               type="text"
               value={vision}
               onChange={(e) => setVision(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="What's the big picture you're building towards?"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Description</label>
-            <textarea
+            <label htmlFor="founder-9" className="text-sm text-on-surface-variant font-medium">Description</label>
+            <textarea id="founder-9"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
+              className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none min-h-[100px] resize-none transition-colors"
               placeholder="Describe what your startup does, the problem it solves, and your unique approach..."
             />
-          </div>
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4">
-          <h2 className="text-xl font-bold text-on-surface">Your Goals</h2>
-          <p className="text-sm text-on-surface-variant">What are you looking to achieve? Select all that apply.</p>
-
-          <div className="space-y-3">
-            {GOALS.map((goal) => (
-              <button
-                key={goal.label}
-                onClick={() => toggleGoal(goal.label)}
-                className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all text-left ${
-                  selectedGoals.includes(goal.label)
-                    ? "border-white/40 bg-white/5"
-                    : "border-white/10 bg-surface-container-high hover:border-white/20"
-                }`}
-              >
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                  selectedGoals.includes(goal.label) ? "bg-white/10" : "bg-white/5"
-                }`}>
-                  <span className="material-symbols-outlined text-white" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    {goal.icon}
-                  </span>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-white">{goal.label}</div>
-                  <div className="text-xs text-on-surface-variant">{goal.description}</div>
-                </div>
-                {selectedGoals.includes(goal.label) && (
-                  <span className="material-symbols-outlined text-white text-[18px] ml-auto" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    check_circle
-                  </span>
-                )}
-              </button>
-            ))}
           </div>
         </div>
       )}
@@ -311,7 +256,7 @@ export default function FounderWizard() {
               <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
               Setting up...
             </span>
-          ) : step === 3 ? "Launch Startup →" : "Continue"}
+          ) : step === 2 ? "Launch Startup" : "Continue"}
         </button>
       </div>
     </div>

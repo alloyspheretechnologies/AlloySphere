@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
@@ -226,7 +227,7 @@ export default function InvestorsDirectoryPage() {
       <div className="space-y-4 mb-8">
         {/* Search bar */}
         <div className="relative">
-          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+          <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" />
           <input
             type="text"
             value={search}
@@ -239,7 +240,7 @@ export default function InvestorsDirectoryPage() {
               onClick={() => setSearch("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-white transition-colors min-h-0 p-1"
             >
-              <span className="material-symbols-outlined text-[18px]">close</span>
+              <Icon name="close" className="text-[18px]" />
             </button>
           )}
         </div>
@@ -301,7 +302,7 @@ export default function InvestorsDirectoryPage() {
       {/* Investors Grid */}
       {filtered.length === 0 ? (
         <div className="glass-panel p-12 rounded-2xl border border-white/10 text-center">
-          <span className="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4 block">person_search</span>
+          <Icon name="person_search" className="text-5xl text-on-surface-variant/30 mb-4 block" />
           <h3 className="text-lg font-semibold text-white mb-2">No investors found</h3>
           <p className="text-sm text-on-surface-variant">
             {search || selectedIndustry || selectedStage
@@ -310,45 +311,46 @@ export default function InvestorsDirectoryPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="border-t-2 border-white">
           {filtered.map((inv) => (
             <div
               key={inv.user_id}
-              className="glass-panel rounded-2xl border border-white/10 hover:border-white/25 transition-all group relative overflow-hidden"
+              className="border-b border-white/15 py-6"
             >
 
-              <div className="p-5">
+              <div className="grid gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_auto] md:items-center">
                 {/* Top row: avatar + name + firm */}
-                <div className="flex items-start gap-4 mb-4">
+                <div className="flex items-center gap-4">
                   {inv.avatar_url ? (
                     <OptimizedImage
                       src={inv.avatar_url}
                       alt={`${inv.name} avatar`}
                       width={48}
                       height={48}
-                      className="w-12 h-12 rounded-xl object-cover border-2 border-white/10 shrink-0"
+                      className="h-14 w-14 shrink-0 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-graphite flex items-center justify-center text-lg font-bold text-cloud shrink-0">
+                    <div className="h-14 w-14 rounded-full bg-graphite flex items-center justify-center text-lg font-bold text-cloud shrink-0">
                       {inv.name?.charAt(0)}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-white text-base truncate">{inv.name}</h3>
+                    <h3 className="truncate text-xl font-semibold text-white">{inv.name}</h3>
                     {inv.firm_name && (
                       <p className="text-sm text-white font-medium truncate">{inv.firm_name}</p>
                     )}
                     {inv.headline && (
-                      <p className="text-xs text-on-surface-variant truncate mt-0.5">{inv.headline}</p>
+                      <p className="truncate text-[15px] text-on-surface-variant">{inv.headline}</p>
                     )}
                   </div>
                 </div>
 
+                <div className="space-y-2">
                 {/* Check size */}
                 {formatCheckSize(inv.check_size_min, inv.check_size_max) && (
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="material-symbols-outlined text-[14px] text-on-surface-variant">payments</span>
-                    <span className="text-xs text-on-surface font-medium">
+                  <div className="flex items-center gap-2">
+                    <Icon name="payments" className="text-[18px] text-on-surface-variant" />
+                    <span className="text-[15px] font-medium text-on-surface">
                       {formatCheckSize(inv.check_size_min, inv.check_size_max)}
                     </span>
                   </div>
@@ -356,15 +358,15 @@ export default function InvestorsDirectoryPage() {
 
                 {/* Location */}
                 {inv.location && (
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="material-symbols-outlined text-[14px] text-on-surface-variant">location_on</span>
-                    <span className="text-xs text-on-surface-variant">{inv.location}</span>
+                  <div className="flex items-center gap-2">
+                    <Icon name="location_on" className="text-[18px] text-on-surface-variant" />
+                    <span className="text-[15px] text-on-surface-variant">{inv.location}</span>
                   </div>
                 )}
 
                 {/* Industry tags */}
                 {inv.preferred_industries.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mb-4">
+                  <div className="flex flex-wrap gap-1.5">
                     {inv.preferred_industries.slice(0, 3).map((ind) => (
                       <span
                         key={ind}
@@ -383,20 +385,21 @@ export default function InvestorsDirectoryPage() {
 
                 {/* Stage tags */}
                 {inv.preferred_stages.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mb-4">
+                  <div className="flex flex-wrap gap-1.5">
                     {inv.preferred_stages.map((stg) => (
                       <span
                         key={stg}
-                        className="px-2 py-0.5 bg-white/5 border border-white/10 rounded text-xs text-on-surface-variant font-medium capitalize"
+                        className="px-2 py-0.5 bg-white/5 border border-white/10 rounded text-xs text-on-surface-variant font-medium first-letter:uppercase"
                       >
                         {STAGE_LABELS[stg] || stg.replace("_", " ")}
                       </span>
                     ))}
                   </div>
                 )}
+                </div>
 
                 {/* Bottom actions: social links + view profile */}
-                <div className="flex items-center justify-between pt-3 border-t border-white/5">
+                <div className="flex items-center gap-3 md:justify-end">
                   <div className="flex items-center gap-2">
                     {inv.linkedin_url && (
                       <a
@@ -406,7 +409,7 @@ export default function InvestorsDirectoryPage() {
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"
                         title="LinkedIn"
                       >
-                        <span className="material-symbols-outlined text-[18px]">link</span>
+                        <Icon name="link" className="text-[18px]" />
                       </a>
                     )}
                     {inv.website && (
@@ -417,7 +420,7 @@ export default function InvestorsDirectoryPage() {
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"
                         title="Website"
                       >
-                        <span className="material-symbols-outlined text-[18px]">language</span>
+                        <Icon name="language" className="text-[18px]" />
                       </a>
                     )}
                     {inv.portfolio_url && (
@@ -428,7 +431,7 @@ export default function InvestorsDirectoryPage() {
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"
                         title="Portfolio"
                       >
-                        <span className="material-symbols-outlined text-[18px]">work</span>
+                        <Icon name="work" className="text-[18px]" />
                       </a>
                     )}
                     {inv.github_url && (
@@ -439,7 +442,7 @@ export default function InvestorsDirectoryPage() {
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"
                         title="GitHub"
                       >
-                        <span className="material-symbols-outlined text-[18px]">code</span>
+                        <Icon name="code" className="text-[18px]" />
                       </a>
                     )}
                   </div>
@@ -448,7 +451,7 @@ export default function InvestorsDirectoryPage() {
                       href={`/investor/${inv.profile_id}`}
                       className="px-4 py-1.5 text-xs font-semibold text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all"
                     >
-                      View Profile
+                      View profile
                     </Link>
                     {viewerRole === "founder" && (
                       <IntroRequestButton investorProfileId={inv.profile_id} investorName={inv.name} />

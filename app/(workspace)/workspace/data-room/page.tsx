@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -241,16 +242,14 @@ export default function DataRoomPage() {
         {list.map((doc) => (
           <li key={doc.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant">
-                {doc.document_type === "pitch_deck" ? "slideshow" : "description"}
-              </span>
+              <Icon name={doc.document_type === "pitch_deck" ? "slideshow" : "description"} className="text-on-surface-variant" />
               <div className="min-w-0">
                 <button onClick={() => openDoc(doc)} className="text-sm font-medium text-white truncate hover:underline text-left block max-w-full">
                   {doc.name}
                 </button>
                 <div className="text-xs text-on-surface-variant">
-                  {labelFor(DOCUMENT_TYPES, doc.document_type)}, {formatSize(doc.file_size)}, {new Date(doc.created_at).toLocaleDateString()}
-                  {doc.is_public && <span className="text-emerald-400">, Visible to all signed-in members</span>}
+                  {labelFor(DOCUMENT_TYPES, doc.document_type)}, {formatSize(doc.file_size)}, {new Date(doc.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  {doc.is_public && <span className="text-white">, Visible to all signed-in members</span>}
                 </div>
               </div>
             </div>
@@ -272,7 +271,7 @@ export default function DataRoomPage() {
                   {doc.category === "internal" ? "Move to investor docs" : "Make internal"}
                 </button>
                 <button onClick={() => removeDoc(doc)} aria-label={`Delete ${doc.name}`} className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">delete</span>
+                  <Icon name="delete" className="text-[18px]" />
                 </button>
               </div>
             )}
@@ -297,7 +296,7 @@ export default function DataRoomPage() {
       </AppHeader>
 
       {isOwner && pending.length > 0 && (
-        <section className="glass-panel p-6 rounded-2xl border border-amber-500/20">
+        <section className="glass-panel p-6 rounded-2xl border border-white/15">
           <h2 className="text-lg font-bold text-white mb-4">Access requests ({pending.length})</h2>
           <ul className="space-y-3">
             {pending.map((req) => (
@@ -306,7 +305,7 @@ export default function DataRoomPage() {
                   <ProfileLink profileId={req.investor_id} role="investor" className="text-sm font-semibold text-white hover:underline">
                     {req.investor?.name || "Investor"}
                   </ProfileLink>
-                  <div className="text-xs text-on-surface-variant">{req.investor?.headline || "Investor"}, {new Date(req.created_at).toLocaleDateString()}</div>
+                  <div className="text-xs text-on-surface-variant">{req.investor?.headline || "Investor"}, {new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
                   {req.message && <p className="text-sm text-on-surface mt-2 whitespace-pre-wrap">&ldquo;{req.message}&rdquo;</p>}
                 </div>
                 <div className="flex gap-2 shrink-0">
@@ -358,13 +357,13 @@ export default function DataRoomPage() {
                       {row.investor_name}
                     </ProfileLink>
                     <div className="text-xs text-on-surface-variant">
-                      <span className={row.status === "active" ? "text-emerald-400" : row.status === "expired" ? "text-amber-400" : "text-red-400"}>
+                      <span className={row.status === "active" ? "text-white" : row.status === "expired" ? "text-white" : "text-red-400"}>
                         {row.status === "active" ? "Active" : row.status === "expired" ? "Expired" : "Revoked"}
                       </span>
-                      {row.status === "active" && (row.expires_at ? ` until ${new Date(row.expires_at).toLocaleDateString()}` : ", no end date")}
+                      {row.status === "active" && (row.expires_at ? ` until ${new Date(row.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ", no end date")}
                       {", "}
                       {Number(row.views) > 0
-                        ? `${row.views} file ${Number(row.views) === 1 ? "open" : "opens"}, last ${new Date(row.last_viewed_at!).toLocaleDateString()}`
+                        ? `${row.views} file ${Number(row.views) === 1 ? "open" : "opens"}, last ${new Date(row.last_viewed_at!).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
                         : "Not opened yet"}
                     </div>
                   </div>

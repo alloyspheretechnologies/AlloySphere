@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 
@@ -11,9 +12,7 @@ export function NoWorkspace() {
   return (
     <div className="flex items-center justify-center py-20">
       <div className="glass-panel p-8 sm:p-12 rounded-2xl border border-white/10 text-center max-w-md">
-        <span aria-hidden="true" className="material-symbols-outlined text-[48px] text-on-surface-variant mb-4 block" style={{ fontVariationSettings: "'FILL' 1" }}>
-          grid_view
-        </span>
+        <Icon name="grid_view" filled className="text-[48px] text-on-surface-variant mb-4 block" />
         <h2 className="text-xl font-bold mb-2">No workspace yet</h2>
         <p className="text-sm text-on-surface-variant mb-6">
           {isFounder

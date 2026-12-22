@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, type IconName } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
@@ -165,12 +166,12 @@ export default function SettingsPage() {
     }
   };
 
-  const sections: { id: SettingsSection; label: string; icon: string }[] = [
+  const sections: { id: SettingsSection; label: string; icon: IconName }[] = [
     { id: "profile", label: "Profile", icon: "person" },
     { id: "account", label: "Account", icon: "manage_accounts" },
     { id: "notifications", label: "Notifications", icon: "notifications" },
     { id: "privacy", label: "Privacy", icon: "lock" },
-    { id: "danger", label: "Danger Zone", icon: "warning" },
+    { id: "danger", label: "Danger zone", icon: "warning" },
   ];
 
   if (loading) return (
@@ -186,7 +187,7 @@ export default function SettingsPage() {
       {/* Message */}
       {message && (
         <div className={`p-4 rounded-xl mb-6 text-sm font-medium border ${
-          message.type === "success" ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" : "bg-red-500/10 border-red-500/20 text-red-400"
+          message.type === "success" ? "bg-graphite text-cloud" : "bg-red-500/10 border-red-500/20 text-red-400"
         }`}>
           {message.text}
         </div>
@@ -206,11 +207,11 @@ export default function SettingsPage() {
                     activeSection === sec.id
                       ? "bg-white/10 text-white font-semibold border border-white/10"
                       : sec.id === "danger"
-                      ? "text-red-400/70 bg-red-500/5 border border-red-500/10"
+                      ? "text-red-400 bg-red-500/5 border border-red-500/10"
                       : "text-on-surface-variant bg-white/[0.03] border border-white/5 hover:bg-white/5"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[16px]">{sec.icon}</span>
+                  <Icon name={sec.icon} className="text-[16px]" />
                   {sec.label}
                 </button>
               ))}
@@ -219,8 +220,8 @@ export default function SettingsPage() {
                 disabled={signingOut}
                 className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap text-red-400 bg-red-500/5 border border-red-500/10 min-h-0 disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-[16px]">logout</span>
-                {signingOut ? "Signing out..." : "Sign Out"}
+                <Icon name="logout" className="text-[16px]" />
+                {signingOut ? "Signing out..." : "Sign out"}
               </button>
             </div>
           </div>
@@ -235,11 +236,11 @@ export default function SettingsPage() {
                   activeSection === sec.id
                     ? "bg-white/10 text-white font-semibold"
                     : sec.id === "danger"
-                    ? "text-red-400/70 hover:text-red-400 hover:bg-red-500/5"
+                    ? "text-red-400 hover:text-red-400 hover:bg-red-500/5"
                     : "text-on-surface-variant hover:text-white hover:bg-white/5"
                 }`}
               >
-                <span className="material-symbols-outlined text-[20px]">{sec.icon}</span>
+                <Icon name={sec.icon} className="text-[20px]" />
                 {sec.label}
               </button>
             ))}
@@ -250,8 +251,8 @@ export default function SettingsPage() {
                 disabled={signingOut}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-[20px]">logout</span>
-                {signingOut ? "Signing out..." : "Sign Out"}
+                <Icon name="logout" className="text-[20px]" />
+                {signingOut ? "Signing out..." : "Sign out"}
               </button>
             </div>
           </div>
@@ -263,13 +264,13 @@ export default function SettingsPage() {
           {activeSection === "profile" && (
             <div className="glass-panel p-4 sm:p-6 md:p-8 rounded-2xl border border-white/10 space-y-6 md:space-y-8 animate-in fade-in">
               <div>
-                <h2 className="text-xl font-bold text-white mb-1">Profile Settings</h2>
+                <h2 className="text-xl font-bold text-white mb-1">Profile settings</h2>
                 <p className="text-sm text-on-surface-variant">Update your public profile information.</p>
               </div>
 
               {/* Avatar */}
               <div className="pb-6 border-b border-white/5">
-                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Profile Photo</h3>
+                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Profile photo</h3>
                 <AvatarUpload
                   currentAvatarUrl={profile?.avatar_url || null}
                   onUploadSuccess={async (url) => {
@@ -281,10 +282,10 @@ export default function SettingsPage() {
 
               {/* Personal Info */}
               <div>
-                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Personal Information</h3>
+                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Personal information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Full Name</label>
+                    <label className="text-sm text-on-surface-variant font-medium">Full name</label>
                     <input type="text" value={name} onChange={(e) => setName(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none transition-all" />
                   </div>
@@ -318,12 +319,12 @@ export default function SettingsPage() {
 
               {/* Social Links */}
               <div className="pt-6 border-t border-white/5">
-                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Social Links</h3>
+                <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Social links</h3>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Portfolio / Website</label>
+                    <label className="text-sm text-on-surface-variant font-medium">Portfolio or website</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]">language</span>
+                      <Icon name="language" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
                       <input type="url" value={portfolio} onChange={(e) => setPortfolio(e.target.value)}
                         className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 pl-10 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="https://..." />
                     </div>
@@ -331,7 +332,7 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <label className="text-sm text-on-surface-variant font-medium">LinkedIn URL</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]">link</span>
+                      <Icon name="link" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
                       <input type="url" value={linkedin} onChange={(e) => setLinkedin(e.target.value)}
                         className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 pl-10 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="https://linkedin.com/in/..." />
                     </div>
@@ -339,7 +340,7 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <label className="text-sm text-on-surface-variant font-medium">GitHub URL</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]">code</span>
+                      <Icon name="code" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
                       <input type="url" value={github} onChange={(e) => setGithub(e.target.value)}
                         className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 pl-10 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="https://github.com/..." />
                     </div>
@@ -351,7 +352,7 @@ export default function SettingsPage() {
               <div className="pt-6 border-t border-white/10 flex justify-end">
                 <button onClick={handleSave} disabled={saving}
                   className="px-8 py-3 bg-primary text-on-primary rounded-xl text-sm font-bold hover:bg-primary/90 transition-all disabled:opacity-50 btn-glow">
-                  {saving ? "Saving..." : "Save Changes"}
+                  {saving ? "Saving..." : "Save changes"}
                 </button>
               </div>
             </div>
@@ -371,42 +372,42 @@ export default function SettingsPage() {
                 <div className="p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="material-symbols-outlined text-on-surface-variant">email</span>
+                      <Icon name="email" className="text-on-surface-variant" />
                       <div>
-                        <div className="text-sm font-medium text-white">Email Address</div>
+                        <div className="text-sm font-medium text-white">Email address</div>
                         <div className="text-xs text-on-surface-variant">{user?.email || "Not set"}</div>
                       </div>
                     </div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-graphite text-cloud font-bold">Verified</span>
                   </div>
                 </div>
 
                 {/* Role */}
                 <div className="p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-on-surface-variant">badge</span>
+                    <Icon name="badge" className="text-on-surface-variant" />
                     <div>
                       <div className="text-sm font-medium text-white">Role</div>
-                      <div className="text-xs text-on-surface-variant capitalize">{profile?.role || "Not set"}</div>
+                      <div className="text-xs text-on-surface-variant first-letter:uppercase">{profile?.role || "Not set"}</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Connected Accounts */}
                 <div>
-                  <h3 className="text-sm font-semibold text-on-surface-variant mb-3">Connected Accounts</h3>
+                  <h3 className="text-sm font-semibold text-on-surface-variant mb-3">Connected accounts</h3>
                   <div className="p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
-                          <span className="material-symbols-outlined text-on-surface-variant text-[20px]">account_circle</span>
+                          <Icon name="account_circle" className="text-on-surface-variant text-[20px]" />
                         </div>
                         <div>
-                          <div className="text-sm font-medium text-white">Google Account</div>
+                          <div className="text-sm font-medium text-white">Google account</div>
                           <div className="text-xs text-on-surface-variant">{user?.email}</div>
                         </div>
                       </div>
-                      <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Connected</span>
+                      <span className="text-xs px-2 py-0.5 rounded bg-graphite text-cloud font-bold">Connected</span>
                     </div>
                   </div>
                 </div>
@@ -419,7 +420,7 @@ export default function SettingsPage() {
                     disabled={signingOut}
                     className="flex items-center gap-3 px-5 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm font-semibold text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-[20px]">logout</span>
+                    <Icon name="logout" className="text-[20px]" />
                     {signingOut ? "Signing out..." : "Sign Out of AlloySphere"}
                   </button>
                   <p className="text-xs text-on-surface-variant mt-2">This will end your session and redirect you to the landing page.</p>
@@ -451,7 +452,7 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                   <div>
-                    <div className="text-sm font-medium text-white">Public Profile</div>
+                    <div className="text-sm font-medium text-white">Public profile</div>
                     <div className="text-xs text-on-surface-variant">Allow others to find and view your profile</div>
                   </div>
                   <button
@@ -465,7 +466,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                   <div>
-                    <div className="text-sm font-medium text-white">Show Email on Profile</div>
+                    <div className="text-sm font-medium text-white">Show email on profile</div>
                     <div className="text-xs text-on-surface-variant">Display your email address to other users</div>
                   </div>
                   <button
@@ -486,7 +487,7 @@ export default function SettingsPage() {
           {activeSection === "danger" && (
             <div className="glass-panel p-4 sm:p-6 md:p-8 rounded-2xl border border-red-500/20 space-y-6 md:space-y-8 animate-in fade-in">
               <div>
-                <h2 className="text-xl font-bold text-red-400 mb-1">Danger Zone</h2>
+                <h2 className="text-xl font-bold text-red-400 mb-1">Danger zone</h2>
                 <p className="text-sm text-on-surface-variant">Irreversible actions that affect your account.</p>
               </div>
 
@@ -494,7 +495,7 @@ export default function SettingsPage() {
                 <div className="p-4 bg-red-500/5 border border-red-500/10 rounded-xl">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
-                      <div className="text-sm font-medium text-white">Export My Data</div>
+                      <div className="text-sm font-medium text-white">Export my data</div>
                       <div className="text-xs text-on-surface-variant">Download all your data as a JSON file</div>
                     </div>
                     <button
@@ -509,7 +510,7 @@ export default function SettingsPage() {
                 <div className="p-4 bg-red-500/5 border border-red-500/10 rounded-xl">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
-                      <div className="text-sm font-medium text-red-400">Delete Account</div>
+                      <div className="text-sm font-medium text-red-400">Delete account</div>
                       <div className="text-xs text-on-surface-variant">Permanently delete your account and all associated data</div>
                     </div>
                     <button 
@@ -517,7 +518,7 @@ export default function SettingsPage() {
                       disabled={signingOut}
                       className="px-4 py-2 text-xs font-semibold border border-red-500/20 rounded-lg text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50 w-full sm:w-auto min-h-0"
                     >
-                      {signingOut ? "Deleting..." : "Delete Account"}
+                      {signingOut ? "Deleting..." : "Delete account"}
                     </button>
                   </div>
                 </div>

@@ -1,12 +1,12 @@
 "use client";
 
-import { RoleCover } from "@/components/alloy/role-cover";
+import { ProfileTop, actionButton } from "@/components/profile/profile-top";
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { OptimizedImage } from "@/components/shared/optimized-image";
 
 export default function PublicProfilePage() {
   const params = useParams();
@@ -61,47 +61,29 @@ export default function PublicProfilePage() {
   }
 
   return (
-    <div className="w-full max-w-[800px] animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <Link href="/discover" className="text-sm text-on-surface-variant hover:text-white mb-4 inline-flex items-center gap-1 transition-colors">
-        <span className="material-symbols-outlined text-[16px]">arrow_back</span> Back
+        <Icon name="arrow_back" className="text-[16px]" /> Back
       </Link>
 
-      <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <RoleCover role={profile.role} className="absolute inset-x-0 top-0 h-32" />
-        
-        <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
-          {profile.avatar_url ? (
-            <OptimizedImage src={profile.avatar_url} alt={`${profile.name || "User"} avatar`} width={96} height={96} className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container" />
-          ) : (
-            <div className="w-24 h-24 rounded-2xl bg-white/5 border-4 border-surface-container flex items-center justify-center text-4xl font-bold text-white shadow-lg">
-              {profile.name?.charAt(0)}
-            </div>
-          )}
-          
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
-            <p className="text-sm text-primary font-semibold">{profile.role}</p>
-            <p className="text-on-surface-variant mt-1">{profile.headline || 'No headline provided'}</p>
-          </div>
-          
-          {myProfileId && myProfileId !== id && (
-          <div className="flex gap-3 mt-4 md:mt-0">
-            <button
-              type="button"
-              onClick={() => router.push(`/messages?to=${id}`)}
-              className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2">
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
-              Message
-            </button>
-          </div>
-          )}
-        </div>
-      </div>
+      <ProfileTop
+        role={profile.role}
+        name={profile.name}
+        avatarUrl={profile.avatar_url}
+        headline={profile.headline || <span className="inline-block first-letter:uppercase">{profile.role}</span>}
+        meta={profile.location}
+      >
+        {myProfileId && myProfileId !== id && (
+          <button type="button" onClick={() => router.push(`/messages?to=${id}`)} className={actionButton}>
+            Message
+          </button>
+        )}
+      </ProfileTop>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-1 space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="font-bold text-white mb-4 text-sm">Stats</h3>
+            <h3 className="font-bold text-white mb-4 text-sm">Connections</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-on-surface-variant">Followers</span>
@@ -114,22 +96,13 @@ export default function PublicProfilePage() {
             </div>
           </div>
           
-          {profile.location && (
-            <div className="glass-panel p-6 rounded-2xl border border-white/10">
-              <h3 className="font-bold text-white mb-2 text-sm">Location</h3>
-              <p className="text-on-surface flex items-center gap-2 text-sm">
-                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
-                {profile.location}
-              </p>
-            </div>
-          )}
         </div>
 
         <div className="md:col-span-2 space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
             <h3 className="font-bold text-white mb-4 text-sm">About</h3>
             <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
-              {profile.bio || "This user hasn't added a bio yet."}
+              {profile.bio || "No bio yet."}
             </p>
           </div>
 
@@ -146,23 +119,23 @@ export default function PublicProfilePage() {
             </div>
           )}
 
-          <div className="glass-panel p-6 rounded-2xl border border-white/10 flex gap-4">
+          {(profile.portfolio_url || profile.linkedin_url || profile.github_url) && <div className="glass-panel p-6 rounded-2xl border border-white/10 flex gap-6">
              {profile.portfolio_url && (
                 <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
-                  <span className="material-symbols-outlined text-[18px]">language</span> Portfolio
+                  <Icon name="language" className="text-[18px]" /> Portfolio
                 </a>
              )}
              {profile.linkedin_url && (
                 <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
-                  <span className="material-symbols-outlined text-[18px]">link</span> LinkedIn
+                  <Icon name="link" className="text-[18px]" /> LinkedIn
                 </a>
              )}
              {profile.github_url && (
                 <a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
-                  <span className="material-symbols-outlined text-[18px]">code</span> GitHub
+                  <Icon name="code" className="text-[18px]" /> GitHub
                 </a>
              )}
-          </div>
+          </div>}
         </div>
       </div>
     </div>

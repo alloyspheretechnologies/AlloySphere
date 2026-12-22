@@ -51,7 +51,7 @@ export default async function StartupJourneyPage({
   const details = await getPublicStartupDetails(startup.id);
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <JsonLd
         data={buildWebPageSchema({
           title: `${startup.name} Journey & Milestones`,
@@ -76,18 +76,18 @@ export default async function StartupJourneyPage({
       >
         <Link
           href={`/startup/${startup.slug}`}
-          className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0 text-center"
+          className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-5 text-[15px] font-semibold text-white hover:border-white"
         >
-          View startup profile
+          See the startup
         </Link>
       </AppHeader>
 
       <section aria-labelledby="journey-timeline-heading" className="space-y-4">
         <h2
           id="journey-timeline-heading"
-          className="text-lg font-bold text-white mb-2"
+          className="border-b-2 border-white pb-3 text-xl font-bold text-white"
         >
-          Published Updates
+          Updates
         </h2>
 
         {details.updates.length > 0 ? (
@@ -99,7 +99,7 @@ export default async function StartupJourneyPage({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-white">
-                    {upd.update_type || "update"}
+                    {(upd.update_type || "update").replace("_", " ").replace(/^./, (c: string) => c.toUpperCase())}
                   </span>
                   <time
                     dateTime={upd.created_at}
@@ -124,29 +124,13 @@ export default async function StartupJourneyPage({
             ))}
           </ol>
         ) : (
-          <div className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
-            <h3 className="text-base font-bold text-white mb-2">
-              {startup.name} Founded &amp; Active on AlloySphere
-            </h3>
-            <p className="text-sm text-on-surface-variant max-w-lg mx-auto mb-6">
-              {startup.description ||
-                `${startup.name} is actively building in the ${startup.industry || "startup"} space. Check back for milestone logs or explore open team roles.`}
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <Link
-                href={`/startup/${startup.slug}`}
-                className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10"
-              >
-                Startup Overview
-              </Link>
-              <Link
-                href="/opportunities"
-                className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10"
-              >
-                Open Opportunities
-              </Link>
-            </div>
-          </div>
+          <p className="max-w-[34rem] py-2 text-lg leading-relaxed text-on-surface-variant">
+            {startup.name} hasn&apos;t posted an update yet. Until then, see{" "}
+            <Link href={`/startup/${startup.slug}`} className="text-white underline underline-offset-4">
+              what they are building
+            </Link>
+            .
+          </p>
         )}
       </section>
     </div>

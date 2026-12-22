@@ -109,7 +109,7 @@ export function AutoApplySettings({ profileId, onDrafts }: { profileId: string; 
                     type="button"
                     aria-pressed={picked}
                     onClick={() => set({ apply_commitments: picked ? s.apply_commitments.filter((v) => v !== c.value) : [...s.apply_commitments, c.value] })}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${picked ? "bg-primary text-on-primary border-primary" : "border-white/10 text-on-surface-variant hover:text-white"}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${picked ? "bg-graphite text-cloud border-graphite" : "border-white/10 text-on-surface-variant hover:text-white"}`}
                   >
                     {c.label}
                   </button>

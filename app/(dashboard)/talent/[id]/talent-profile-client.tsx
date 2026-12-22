@@ -1,10 +1,10 @@
 "use client";
 
-import { RoleCover } from "@/components/alloy/role-cover";
+import { ProfileTop, actionButton, quietButton } from "@/components/profile/profile-top";
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { profileService } from "@/lib/services/profile.service";
 import type { PublicTalentProfile } from "@/lib/seo/public-data";
 
@@ -60,68 +60,22 @@ export function TalentProfileClient({
 
   return (
     <>
-      <div className="glass-panel p-8 rounded-2xl border border-white/10 relative overflow-hidden mb-6">
-        <RoleCover role="talent" className="absolute inset-x-0 top-0 h-32" />
-
-        <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-end">
-          {profile.avatar_url ? (
-            <Image
-              src={profile.avatar_url}
-              alt={`${profile.name} avatar`}
-              width={96}
-              height={96}
-              priority
-              className="w-24 h-24 rounded-2xl object-cover border-4 border-surface-container"
-            />
-          ) : (
-            <div className="w-24 h-24 rounded-2xl bg-primary/15 border-4 border-surface-container flex items-center justify-center text-4xl font-bold text-primary shadow-lg">
-              {profile.name?.charAt(0)}
-            </div>
-          )}
-
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
-            <p className="text-sm text-primary font-semibold">
-              {profile.headline || "Talent"}
-            </p>
-            <p className="text-on-surface-variant mt-1 text-sm">
-              {profile.location || "Location not specified"}
-            </p>
-          </div>
-
-          <div className="flex gap-3 mt-4 md:mt-0">
-            {myProfileId ? (
-              <>
-                <button
-                  onClick={() => router.push("/workspace/recruitment")}
-                  className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all flex items-center gap-2"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-[18px]"
-                  >
-                    add
-                  </span>{" "}
-                  Recruit
-                </button>
-                <button
-                  onClick={() => router.push(`/messages?to=${id}`)}
-                  className="px-4 py-2 bg-white/5 text-white rounded-xl text-sm font-semibold border border-white/10 hover:bg-white/10 transition-colors"
-                >
-                  Message
-                </button>
-              </>
-            ) : (
-              <Link
-                href="/login"
-                className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors"
-              >
-                Sign In to Connect
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
+      <ProfileTop role="talent" name={profile.name} avatarUrl={profile.avatar_url} headline={profile.headline || "Talent"} meta={profile.location}>
+        {myProfileId ? (
+          <>
+            <button type="button" onClick={() => router.push(`/messages?to=${id}`)} className={actionButton}>
+              Message
+            </button>
+            <button type="button" onClick={() => router.push("/workspace/recruitment")} className={quietButton}>
+              Open your roles
+            </button>
+          </>
+        ) : (
+          <Link href="/login" className={actionButton}>
+            Sign in to connect
+          </Link>
+        )}
+      </ProfileTop>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-1 space-y-6">
@@ -137,12 +91,7 @@ export function TalentProfileClient({
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-primary hover:underline"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-[16px]"
-                  >
-                    language
-                  </span>{" "}
+                  <Icon name="language" className="text-[16px]" />{" "}
                   Portfolio
                 </a>
               )}
@@ -153,12 +102,7 @@ export function TalentProfileClient({
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-primary hover:underline"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-[16px]"
-                  >
-                    link
-                  </span>{" "}
+                  <Icon name="link" className="text-[16px]" />{" "}
                   LinkedIn
                 </a>
               )}
@@ -169,12 +113,7 @@ export function TalentProfileClient({
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-primary hover:underline"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-[16px]"
-                  >
-                    code
-                  </span>{" "}
+                  <Icon name="code" className="text-[16px]" />{" "}
                   GitHub
                 </a>
               )}
@@ -195,14 +134,14 @@ export function TalentProfileClient({
               About
             </h2>
             <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
-              {profile.bio || "No bio provided."}
+              {profile.bio || "No bio yet."}
             </p>
           </section>
 
           {profile.skills && profile.skills.length > 0 && (
             <section className="glass-panel p-6 rounded-2xl border border-white/10">
               <h2 className="font-bold text-white mb-4 text-sm">
-                Skills &amp; Technologies
+                Skills
               </h2>
               <div className="flex flex-wrap gap-2">
                 {profile.skills.map((skill: string) => (

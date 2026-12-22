@@ -68,7 +68,7 @@ export default async function OpportunityDetailPage({
   const badges = (await getStartupBadges([opp.startup_id]))[opp.startup_id];
 
   return (
-    <div className="w-full max-w-[960px] mx-auto animate-in fade-in">
+    <div className="w-full max-w-6xl mx-auto animate-in fade-in">
       <JsonLd data={buildJobPostingSchema(opp)} />
       <JsonLd
         data={buildWebPageSchema({
@@ -88,124 +88,94 @@ export default async function OpportunityDetailPage({
         ]}
       />
 
-      <article className="glass-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <div className="flex items-center gap-4">
+      <article>
+        <header className="border-b-2 border-white pb-8">
+          <h1 className="display max-w-[16ch] text-[clamp(2.4rem,6vw,4.6rem)]">{opp.title}</h1>
+          <div className="mt-6 flex items-center gap-4">
             {opp.startup_logo ? (
-              <Image
-                src={opp.startup_logo}
-                alt={`${opp.startup_name} logo`}
-                width={56}
-                height={56}
-                priority
-                className="w-14 h-14 rounded-xl object-cover border border-white/10"
-              />
+              <Image src={opp.startup_logo} alt="" width={56} height={56} priority className="h-14 w-14 rounded-xl object-cover" />
             ) : (
-              <div className="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl font-bold text-white">
+              <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-xl bg-graphite text-2xl font-bold text-cloud">
                 {opp.startup_name.charAt(0)}
-              </div>
+              </span>
             )}
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-bold">
-                {opp.title}
-              </h1>
-              <p className="text-sm text-on-surface-variant mt-1">
-                <Link
-                  href={`/startup/${opp.startup_slug}`}
-                  className="text-white hover:underline font-medium"
-                >
-                  {opp.startup_name}
-                </Link>, {opp.location}
-              </p>
-              <StartupBadgeRow badges={badges} className="mt-2" />
+            <div className="text-lg">
+              <Link href={`/startup/${opp.startup_slug}`} className="font-semibold text-white underline-offset-4 hover:underline">
+                {opp.startup_name}
+              </Link>
+              <p className="text-on-surface-variant">{opp.location}</p>
             </div>
           </div>
-
-          <Link
-            href={`/jobs?apply=${opp.id}`}
-            className="inline-flex min-h-12 items-center justify-center px-6 bg-primary text-on-primary rounded-lg text-[15px] font-semibold hover:bg-primary/90 transition-colors text-center shrink-0"
-          >
-            Apply for this role
-          </Link>
+          <StartupBadgeRow badges={badges} className="mt-4" />
         </header>
 
-        <ShareButtons
-          url={absoluteUrl(`/opportunities/${opp.id}`)}
-          text={`${opp.startup_name} is hiring: ${opp.title} (${comp.label})`}
-          subject={`${opp.title} at ${opp.startup_name}`}
-          label="Share this role"
-        />
+        <div className="grid gap-x-16 gap-y-10 pt-8 md:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="order-2 space-y-10 md:order-1">
+            <section aria-labelledby="role-overview">
+              <h2 id="role-overview" className="mb-3 text-2xl font-bold">
+                About this role
+              </h2>
+              <p className="max-w-[42rem] whitespace-pre-wrap text-lg leading-relaxed">
+                {opp.description ||
+                  `${opp.startup_name} is looking for a ${opp.title}. Sign in to see what they expect and apply.`}
+              </p>
+            </section>
 
-        <section aria-labelledby="role-overview">
-          <h2 id="role-overview" className="text-xl font-bold mb-3">
-            About this role
-          </h2>
-          <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed whitespace-pre-wrap">
-            {opp.description ||
-              `${opp.startup_name} is seeking a ${opp.title} to join their team. Sign in on AlloySphere to review full expectations and apply directly.`}
-          </p>
-        </section>
+            {opp.required_skills && opp.required_skills.length > 0 && (
+              <section aria-labelledby="skills-heading">
+                <h2 id="skills-heading" className="mb-3 text-2xl font-bold">
+                  Skills they need
+                </h2>
+                <p className="text-lg">{opp.required_skills.join(", ")}</p>
+              </section>
+            )}
 
-        <section
-          aria-labelledby="role-details"
-          className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2"
-        >
-          <h2 id="role-details" className="sr-only">
-            Role details
-          </h2>
-          {[
-            { label: "Commitment", value: opp.commitment?.replace("_", " ") || "Open", capitalize: true },
-            { label: "Location", value: opp.location },
-            { label: "Pay", value: comp.pay || (opp.commitment === "equity_only" ? "Equity only" : "Not listed yet") },
-            { label: "Equity", value: comp.equity?.replace(/\s*equity$/i, "") || "None listed" },
-          ].map((d) => (
-            <div key={d.label} className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-              <div className="text-sm text-on-surface-variant">{d.label}</div>
-              <div className={`text-sm font-semibold text-white mt-1 ${d.capitalize ? "capitalize" : ""}`}>{d.value}</div>
-            </div>
-          ))}
-        </section>
-        {!comp.pay && (
-          <p className="text-xs text-on-surface-variant -mt-2">
-            {opp.startup_name} hasn&apos;t listed pay for this role yet. It&apos;s fair to ask about pay before an interview.
-          </p>
-        )}
-        {opp.experience_level && (
-          <p className="text-sm text-on-surface-variant">
-            <span className="text-white font-medium">Experience:</span> {opp.experience_level}
-          </p>
-        )}
+            <ShareButtons
+              url={absoluteUrl(`/opportunities/${opp.id}`)}
+              text={`${opp.startup_name} is hiring: ${opp.title} (${comp.label})`}
+              subject={`${opp.title} at ${opp.startup_name}`}
+              label="Share this role"
+            />
+          </div>
 
-        {opp.required_skills && opp.required_skills.length > 0 && (
-          <section aria-labelledby="skills-heading">
-            <h2 id="skills-heading" className="text-xl font-bold mb-3">
-              Skills they need
+          <aside aria-labelledby="role-details" className="order-1 md:order-2">
+            <h2 id="role-details" className="sr-only">
+              Role details
             </h2>
-            <div className="flex flex-wrap gap-2">
-              {opp.required_skills.map((skill) => (
-                <span
-                  key={skill}
-                  className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface"
-                >
-                  {skill}
-                </span>
+            <Link
+              href={`/jobs?apply=${opp.id}`}
+              className="flex min-h-13 items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-on-primary"
+            >
+              Apply for this role
+            </Link>
+            <dl className="mt-6 border-t border-white/15">
+              {[
+                { label: "Commitment", value: (opp.commitment?.replace("_", " ") || "Open").replace(/^./, (c) => c.toUpperCase()) },
+                { label: "Location", value: opp.location },
+                { label: "Pay", value: comp.pay || (opp.commitment === "equity_only" ? "Equity only" : "Not listed yet") },
+                { label: "Equity", value: comp.equity?.replace(/\s*equity$/i, "") || "None listed" },
+                ...(opp.experience_level ? [{ label: "Experience", value: opp.experience_level }] : []),
+              ].map((d) => (
+                <div key={d.label} className="flex justify-between gap-6 border-b border-white/15 py-3">
+                  <dt className="text-on-surface-variant">{d.label}</dt>
+                  <dd className="text-right font-semibold">{d.value}</dd>
+                </div>
               ))}
-            </div>
-          </section>
-        )}
+            </dl>
+            {!comp.pay && (
+              <p className="mt-4 text-[15px] leading-relaxed text-on-surface-variant">
+                {opp.startup_name} hasn&apos;t listed pay for this role yet. It&apos;s fair to ask about pay before an interview.
+              </p>
+            )}
+          </aside>
+        </div>
 
-        <footer className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-          <Link
-            href={`/startup/${opp.startup_slug}`}
-            className="text-sm text-white hover:underline"
-          >
-            Explore {opp.startup_name} Profile
+        <footer className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-6 font-semibold">
+          <Link href={`/startup/${opp.startup_slug}`} className="underline underline-offset-4">
+            About {opp.startup_name}
           </Link>
-          <Link
-            href="/opportunities"
-            className="text-sm text-on-surface-variant hover:text-white"
-          >
-            Browse All Opportunities
+          <Link href="/opportunities" className="underline underline-offset-4">
+            All open roles
           </Link>
         </footer>
       </article>

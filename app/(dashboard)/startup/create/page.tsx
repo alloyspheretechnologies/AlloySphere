@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -13,12 +14,12 @@ const INDUSTRIES = [
 ];
 
 const STAGES = [
-  { value: "idea", label: "Idea Stage" },
+  { value: "idea", label: "Idea stage" },
   { value: "mvp", label: "MVP / Prototype" },
-  { value: "seed", label: "Pre-Seed / Seed" },
+  { value: "seed", label: "Pre-seed or seed" },
   { value: "series_a", label: "Series A" },
   { value: "series_b", label: "Series B+" },
-  { value: "growth", label: "Growth Stage" },
+  { value: "growth", label: "Growth stage" },
 ];
 
 export default function CreateStartupPage() {
@@ -87,14 +88,14 @@ export default function CreateStartupPage() {
 
         {error && (
           <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400 font-medium flex items-center gap-3">
-            <span className="material-symbols-outlined text-[20px]">error</span>
+            <Icon name="error" className="text-[20px]" />
             {error}
           </div>
         )}
 
         <div className="space-y-6">
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Startup Name *</label>
+            <label className="text-sm text-on-surface-variant font-medium">Startup name *</label>
             <input
               type="text"
               value={startupName}
@@ -170,7 +171,7 @@ export default function CreateStartupPage() {
                   Creating...
                 </>
               ) : (
-                <>Launch Startup <span className="material-symbols-outlined text-[18px]">rocket_launch</span></>
+                <>Launch Startup <Icon name="rocket_launch" className="text-[18px]" /></>
               )}
             </button>
           </div>

@@ -8,12 +8,12 @@ type Kind = "cohort" | "verification";
 
 const OPTIONS: Record<Kind, { status: string; label: string; tone: string }[]> = {
   cohort: [
-    { status: "accepted", label: "Accept", tone: "bg-emerald-500/15 text-emerald-300" },
+    { status: "accepted", label: "Accept", tone: "bg-graphite text-cloud" },
     { status: "waitlisted", label: "Waitlist", tone: "bg-yellow-500/15 text-yellow-300" },
     { status: "declined", label: "Decline", tone: "bg-red-500/15 text-red-300" },
   ],
   verification: [
-    { status: "verified", label: "Verify", tone: "bg-emerald-500/15 text-emerald-300" },
+    { status: "verified", label: "Verify", tone: "bg-graphite text-cloud" },
     { status: "rejected", label: "Reject", tone: "bg-red-500/15 text-red-300" },
   ],
 };

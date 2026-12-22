@@ -19,7 +19,7 @@ export function AppHeader({
   return (
     <Tilt className={className}>
       <header className="flex items-end gap-4 border-b-2 border-white pb-5 pt-2 sm:gap-8 sm:pb-6">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 self-start">
           <h1 className="display text-[clamp(2rem,4.4vw,3.4rem)]">{title}</h1>
           {lead && <p className="mt-3 max-w-[38rem] text-base leading-relaxed text-on-surface-variant sm:text-[17px]">{lead}</p>}
           {children && <div className="mt-5 flex flex-wrap items-center gap-3">{children}</div>}

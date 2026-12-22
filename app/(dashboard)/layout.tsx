@@ -33,7 +33,7 @@ export default async function DashboardLayout({
     return (
       <div className="flex flex-col min-h-screen bg-graphite">
         <PublicNavbar />
-        <main className="theme-cloud flex-1 min-w-0 w-full pt-24 pb-20 px-5 sm:px-8 lg:px-12">
+        <main className="theme-cloud ruled flex-1 min-w-0 w-full pt-24 pb-20 px-5 sm:px-8 lg:px-12">
           {children}
         </main>
         <PublicFooter />

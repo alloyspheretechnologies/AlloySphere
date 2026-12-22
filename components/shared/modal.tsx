@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useRef, type ReactNode } from "react";
 
 interface ModalProps {
@@ -60,7 +61,7 @@ export function Modal({
 
       {/* Content */}
       <div
-        className={`relative z-10 w-full ${sizeMap[size]} max-h-[90vh] overflow-y-auto glass-panel rounded-2xl border border-white/10 shadow-2xl animate-in fade-in zoom-in-95 duration-200`}
+        className={`relative z-10 w-full ${sizeMap[size]} max-h-[90vh] overflow-y-auto glass-panel stands rounded-2xl border border-white/10 shadow-2xl animate-in fade-in zoom-in-95 duration-200`}
       >
         {(title || description) && (
           <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-0">
@@ -76,9 +77,7 @@ export function Modal({
                 aria-label="Close modal"
                 className="text-on-surface-variant hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors ml-auto shrink-0"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                  close
-                </span>
+                <Icon name="close" className="text-[20px]" />
               </button>
             </div>
             {description && (

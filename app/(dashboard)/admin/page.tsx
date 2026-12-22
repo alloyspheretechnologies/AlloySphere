@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -63,10 +64,10 @@ export default async function AdminDashboardPage() {
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total Users', value: usersCount || 0, icon: 'group' },
-          { label: 'Startups', value: startupsCount || 0, icon: 'rocket_launch' },
-          { label: 'Investors', value: investorsCount || 0, icon: 'account_balance' },
-          { label: 'Talent', value: talentCount || 0, icon: 'psychology' },
+          { label: 'Total Users', value: usersCount || 0, icon: 'group' as const },
+          { label: 'Startups', value: startupsCount || 0, icon: 'rocket_launch' as const },
+          { label: 'Investors', value: investorsCount || 0, icon: 'account_balance' as const },
+          { label: 'Talent', value: talentCount || 0, icon: 'psychology' as const },
         ].map((metric) => (
           <div key={metric.label} className="bg-surface border border-white/5 p-6 rounded-2xl flex items-center justify-between">
             <div>
@@ -74,7 +75,7 @@ export default async function AdminDashboardPage() {
               <h2 className="text-3xl font-bold text-white">{metric.value}</h2>
             </div>
             <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center text-white/50">
-              <span aria-hidden="true" className="material-symbols-outlined text-2xl">{metric.icon}</span>
+              <Icon name={metric.icon} className="text-2xl" />
             </div>
           </div>
         ))}
@@ -141,7 +142,7 @@ export default async function AdminDashboardPage() {
       {/* Beta Waitlist */}
       <div className="bg-surface border border-white/5 rounded-2xl overflow-hidden">
         <div className="p-6 border-b border-white/5">
-          <h2 className="text-xl font-bold text-white">Beta Waitlist</h2>
+          <h2 className="text-xl font-bold text-white">Beta waitlist</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-sm text-on-surface-variant">
@@ -164,9 +165,9 @@ export default async function AdminDashboardPage() {
                         {req.email}
                       </a>
                     </td>
-                    <td className="px-6 py-4 capitalize">{req.role}</td>
+                    <td className="px-6 py-4 first-letter:uppercase">{req.role}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-bold  ${req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold ${req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-emerald-500/10 text-white'}`}>
                         {req.status}
                       </span>
                     </td>
@@ -186,7 +187,7 @@ export default async function AdminDashboardPage() {
       {/* Platform Feedback */}
       <div className="bg-surface border border-white/5 rounded-2xl overflow-hidden">
         <div className="p-6 border-b border-white/5">
-          <h2 className="text-xl font-bold text-white">Platform Feedback</h2>
+          <h2 className="text-xl font-bold text-white">Platform feedback</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-sm text-on-surface-variant">
@@ -203,7 +204,7 @@ export default async function AdminDashboardPage() {
               ) : (
                 feedback?.map((fb: any) => (
                   <tr key={fb.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 capitalize font-medium text-white">{fb.type.replace('_', ' ')}</td>
+                    <td className="px-6 py-4 first-letter:uppercase font-medium text-white">{fb.type.replace('_', ' ')}</td>
                     <td className="px-6 py-4 max-w-md truncate">{fb.message}</td>
                     <td className="px-6 py-4">
                       <span className="px-2 py-1 rounded-full text-xs font-bold bg-white/10 text-white/70">

@@ -105,7 +105,7 @@ export function ConnectCard({ role }: { role: string }) {
                 aria-pressed={app === a.id}
                 onClick={() => setApp(a.id)}
                 className={`px-4 py-2 rounded-xl text-sm font-medium border ${
-                  app === a.id ? "bg-primary text-on-primary border-primary" : "border-white/10 bg-white/5 text-on-surface-variant hover:text-white"
+                  app === a.id ? "bg-graphite text-cloud border-graphite" : "border-white/10 bg-white/5 text-on-surface-variant hover:text-white"
                 }`}
               >
                 {a.label}

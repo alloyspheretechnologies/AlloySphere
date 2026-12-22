@@ -1,3 +1,4 @@
+import { stageName } from "@/lib/stage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -38,7 +39,7 @@ export async function generateMetadata({
   }
 
   const stageLabel = startup.stage
-    ? startup.stage.replace("_", " ").toUpperCase()
+    ? stageName(startup.stage)
     : "Active";
   const industryLabel = startup.industry || "Startup";
   const title = `${startup.name} – ${industryLabel} (${stageLabel})`;

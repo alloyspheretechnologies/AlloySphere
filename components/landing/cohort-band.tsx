@@ -39,7 +39,7 @@ export function CohortBand({ cohort }: { cohort: PublicCohort | null }) {
     <section aria-labelledby="cohort-heading" className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
       <div className="grid overflow-hidden rounded-3xl bg-graphite text-cloud lg:grid-cols-[1.1fr_1fr]">
         <div className="p-7 sm:p-10 lg:p-14">
-          <h2 id="cohort-heading" className="text-3xl font-bold sm:text-4xl">
+          <h2 id="cohort-heading" className="display text-[clamp(2rem,4vw,3.4rem)]">
             {cohort.name}
           </h2>
           {cohort.summary && <p className="mt-4 max-w-[34rem] text-[#b9bdc5]">{cohort.summary}</p>}
@@ -58,7 +58,7 @@ export function CohortBand({ cohort }: { cohort: PublicCohort | null }) {
                 className="flex items-baseline justify-between gap-6 border-b border-cloud/15 px-7 py-5 last:border-b-0 sm:px-10 lg:items-center"
               >
                 <dt className="text-[#b9bdc5]">{d.label}</dt>
-                <dd className="text-3xl font-semibold tabular-nums tracking-tight sm:text-4xl">{shortDate(d.value)}</dd>
+                <dd className="text-3xl font-bold tabular-nums tracking-tight [font-stretch:116%] sm:text-5xl">{shortDate(d.value)}</dd>
               </div>
             ))}
           </dl>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
@@ -17,7 +18,7 @@ export default function GlobalError({
 
   return (
     <div className="min-h-screen bg-black text-on-surface flex flex-col items-center justify-center p-6 text-center animate-in fade-in">
-      <span className="material-symbols-outlined text-[64px] text-red-500 mb-6">error</span>
+      <Icon name="error" className="text-[64px] text-red-500 mb-6" />
       <h1 className="text-3xl font-bold text-white mb-2">Something went wrong!</h1>
       <p className="text-on-surface-variant max-w-md mb-8">
         We apologize for the inconvenience. An unexpected error occurred.

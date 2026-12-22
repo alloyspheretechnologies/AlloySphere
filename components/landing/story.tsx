@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -131,12 +132,15 @@ export function Story({ cohort }: { cohort: ReactNode }) {
         <AlloyCanvas getPose={getPose} onStatus={setStatus} paused={paused} className={styles.canvas} />
       </div>
 
-      <section data-scene="hero" className={`${styles.scene} ${styles.graphite}`}>
+      <section data-scene="hero" className={`${styles.scene} ${styles.graphite} ${styles.hero}`}>
         <div className={styles.inner}>
           <Still scene="hero" priority />
           <div className={styles.words} data-words>
-            <h1 className="display text-[clamp(2.6rem,6.4vw,5.6rem)]">Real progress. The right people.</h1>
-            <p className={`mt-5 max-w-[34rem] text-base sm:text-lg ${styles.soft}`}>
+            <h1 className={`display ${styles.headline}`}>
+              <span>Real progress. </span>
+              <span>The right people.</span>
+            </h1>
+            <p className={`mt-6 max-w-[30rem] text-lg leading-relaxed sm:text-xl ${styles.soft}`}>
               AlloySphere is where early-stage startups show their work, hire their first team and meet investors.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -182,11 +186,9 @@ export function Story({ cohort }: { cohort: ReactNode }) {
             type="button"
             onClick={togglePaused}
             aria-pressed={paused}
-            className="absolute right-4 top-20 z-[2] inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs bg-graphite/70 text-white/80 hover:bg-graphite hover:text-white"
+            className="absolute right-4 top-20 z-[2] inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm bg-graphite/70 text-white/80 hover:bg-graphite hover:text-white"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-              {paused ? "play_arrow" : "pause"}
-            </span>
+            <Icon name={paused ? "play_arrow" : "pause"} className="text-[18px]" />
             {paused ? "Play motion" : "Pause motion"}
           </button>
         )}

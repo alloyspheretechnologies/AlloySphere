@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { notificationService } from "@/lib/services/notification.service";
@@ -79,9 +80,7 @@ export function NotificationCenter() {
         onClick={toggleDropdown}
         className="relative p-2 hover:bg-white/5 rounded-full transition-all duration-300 border border-transparent hover:border-white/10 min-h-0"
       >
-        <span className="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors text-[22px] md:text-[24px]" style={{ fontVariationSettings: unreadCount > 0 ? "'FILL' 1" : "'FILL' 0" }}>
-          notifications
-        </span>
+        <Icon name="notifications" filled={unreadCount > 0} className="text-on-surface-variant hover:text-white transition-colors text-[22px] md:text-[24px]" />
         {unreadCount > 0 && (
           <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-surface-container "></span>
         )}
@@ -106,7 +105,7 @@ export function NotificationCenter() {
                   </button>
                 )}
                 <button onClick={() => setIsOpen(false)} className="md:hidden p-1 hover:bg-white/10 rounded-lg transition-colors min-h-0">
-                  <span className="material-symbols-outlined text-on-surface-variant text-[18px]">close</span>
+                  <Icon name="close" className="text-on-surface-variant text-[18px]" />
                 </button>
               </div>
             </div>
@@ -126,13 +125,13 @@ export function NotificationCenter() {
                             {notif.title}
                           </p>
                           <span className="text-xs text-on-surface-variant whitespace-nowrap shrink-0">
-                            {new Date(notif.created_at).toLocaleDateString()}
+                            {new Date(notif.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                           </span>
                         </div>
                         <p className="text-xs text-on-surface-variant line-clamp-2">{notif.body}</p>
                         {(notif.data as any)?.link && (
                           <Link href={(notif.data as any).link} className="inline-block mt-2 text-xs text-primary hover:underline">
-                            View Details
+                            View details
                           </Link>
                         )}
                       </div>
@@ -144,7 +143,7 @@ export function NotificationCenter() {
                 </div>
               ) : (
                 <div className="p-8 text-center">
-                  <span className="material-symbols-outlined text-4xl text-on-surface-variant/50 mb-2 block">notifications_off</span>
+                  <Icon name="notifications_off" className="text-4xl text-on-surface-variant/50 mb-2 block" />
                   <p className="text-sm text-on-surface-variant">You&apos;re all caught up!</p>
                 </div>
               )}
@@ -152,7 +151,7 @@ export function NotificationCenter() {
             
             <div className="p-3 border-t border-white/10 bg-surface-container-high/50 text-center">
               <Link href="/settings?tab=notifications" onClick={() => setIsOpen(false)} className="text-xs text-on-surface-variant hover:text-white transition-colors">
-                Notification Settings
+                Notification settings
               </Link>
             </div>
           </div>

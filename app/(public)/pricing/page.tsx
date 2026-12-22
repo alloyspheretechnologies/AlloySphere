@@ -60,14 +60,15 @@ function Check({ children, soon }: { children: ReactNode; soon?: boolean }) {
 
 function Price({ children, per }: { children: ReactNode; per?: string }) {
   return (
-    <p className="mt-3 text-4xl font-bold tracking-tight [font-stretch:112%]">
+    <p className="mt-2 text-5xl font-bold tracking-tight [font-stretch:116%]">
       {children}
       {per && <span className="text-base font-normal tracking-normal opacity-75"> {per}</span>}
     </p>
   );
 }
 
-const card = 'flex flex-col gap-6 rounded-3xl p-6 sm:p-8';
+/** One plan per row: what it costs, what you get, what to do. */
+const plan = 'grid gap-x-10 gap-y-6 py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.6fr)_13.5rem]';
 
 export default function PricingPage() {
   const billingEnabled = isBillingEnabled();
@@ -87,28 +88,28 @@ export default function PricingPage() {
       )}
 
       <section aria-labelledby="founders-heading">
-        <h2 id="founders-heading" className="text-2xl font-bold sm:text-3xl">For founders</h2>
-        <div className="mt-6 grid gap-5 lg:grid-cols-3">
-          <article className={`${card} glass-panel`}>
+        <h2 id="founders-heading" className="text-3xl font-bold sm:text-4xl">For founders</h2>
+        <div className="mt-6 border-t-2 border-white">
+          <article className={plan}>
             <div>
-              <h3 className="text-xl font-semibold">Free</h3>
+              <h3 className="text-2xl font-semibold">Free</h3>
               <Price>₹0</Price>
               <p className="mt-2 text-sm text-on-surface-variant">For as long as you like</p>
             </div>
-            <ul className="flex-1 space-y-3">
+            <ul className="space-y-3">
               <Check>Startup profile and team page</Check>
               <Check>{FREE_FOUNDER_LIMITS.startups} startup with its own data room</Check>
               <Check>Unlimited job posts</Check>
               <Check>Request intros to investors and receive their pitch requests</Check>
             </ul>
-            <Link href="/role-selection" className={`${outlineButton} w-full`}>
+            <Link href="/role-selection" className={`${outlineButton} w-full self-start md:col-start-2 md:w-auto md:justify-self-start lg:col-start-3 lg:w-full`}>
               Create your startup
             </Link>
           </article>
 
-          <article className={`${card} bg-graphite text-cloud`}>
+          <article className={`${plan} -mx-5 rounded-[28px] bg-graphite px-5 text-cloud sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10`}>
             <div>
-              <h3 className="text-xl font-semibold">Founder Pro</h3>
+              <h3 className="text-2xl font-semibold">Founder Pro</h3>
               <Price per="a month">{formatInr(PLANS.founder_pro_monthly.amountPaise)}</Price>
               <p className="mt-2 text-sm text-[#b9bdc5]">
                 Or {formatInr(PLANS.founder_pro_yearly.amountPaise)} a year.{' '}
@@ -118,13 +119,13 @@ export default function PricingPage() {
                 </span>
               </p>
             </div>
-            <ul className="flex-1 space-y-3">
+            <ul className="space-y-3">
               <Check>Everything in Free</Check>
               <Check>More than one startup and data room</Check>
               <Check>See which investors viewed your profile and data room</Check>
               <Check soon>Featured placement in Discover</Check>
             </ul>
-            <div className="space-y-2">
+            <div className="space-y-2 md:col-start-2 lg:col-start-3">
               <CheckoutButton
                 planCode="founder_pro_monthly"
                 label="Get Founder Pro monthly"
@@ -142,15 +143,15 @@ export default function PricingPage() {
             </div>
           </article>
 
-          <article className={`${card} glass-panel`}>
+          <article className={plan}>
             <div>
-              <h3 className="text-xl font-semibold">Investor-Ready Cohort</h3>
+              <h3 className="text-2xl font-semibold">Investor-Ready Cohort</h3>
               <Price per="a cohort">{formatInr(PLANS.cohort_seat.amountPaise)}</Price>
               <p className="mt-2 text-sm font-semibold">
                 <span className="rounded bg-sunshine px-1.5 py-0.5 text-graphite">Cohort 1 (January 2027) is free</span>
               </p>
             </div>
-            <ul className="flex-1 space-y-3">
+            <ul className="space-y-3">
               <Check>4 weeks of structured investor prep</Check>
               <Check>Feedback on your pitch deck from the AlloySphere team</Check>
               <Check>A slot at the online demo day with invited investors</Check>
@@ -160,7 +161,7 @@ export default function PricingPage() {
               planCode="cohort_seat"
               label="Reserve a cohort seat"
               billingEnabled={billingEnabled}
-              className={`${outlineButton} w-full`}
+              className={`${outlineButton} w-full self-start md:col-start-2 md:w-auto md:justify-self-start lg:col-start-3 lg:w-full`}
             />
           </article>
         </div>
@@ -172,7 +173,7 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="others-heading" className="mt-20">
-        <h2 id="others-heading" className="text-2xl font-bold sm:text-3xl">For talent and investors</h2>
+        <h2 id="others-heading" className="text-3xl font-bold sm:text-4xl">For talent and investors</h2>
         <div className="mt-6 grid border-y border-white/20 md:grid-cols-2 md:divide-x md:divide-white/20">
           <article className="flex flex-col gap-5 py-8 md:pr-10">
             <div>
@@ -211,7 +212,7 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="faq-heading" className="mt-20">
-        <h2 id="faq-heading" className="text-2xl font-bold sm:text-3xl">Questions about paying</h2>
+        <h2 id="faq-heading" className="text-3xl font-bold sm:text-4xl">Questions about paying</h2>
         <Faq items={FAQS} />
         <p className="mt-6 text-sm text-on-surface-variant">
           Prices are in Indian rupees. Taxes are added where applicable. See our{' '}

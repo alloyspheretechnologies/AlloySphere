@@ -73,7 +73,7 @@ export function PublicFooter() {
             </li>
             <li>
               <Link href="/privacy" className="hover:text-white transition-colors">
-                Privacy Policy
+                Privacy policy
               </Link>
             </li>
             <li>

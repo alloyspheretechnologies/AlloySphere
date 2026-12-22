@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { Art } from "@/components/alloy/art";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -221,12 +222,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
       {/* Search & Filter */}
       <div className="flex flex-col md:flex-row gap-4 mb-8">
         <div className="relative flex-1">
-          <span
-            aria-hidden="true"
-            className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]"
-          >
-            search
-          </span>
+          <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" />
           <input
             type="text"
             value={search}
@@ -242,13 +238,13 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
               <button
                 key={c}
                 onClick={() => setFilterCommit(c)}
-                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all capitalize ${
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all first-letter:uppercase ${
                   filterCommit === c
-                    ? "bg-primary text-on-primary border-primary"
+                    ? "bg-graphite text-cloud border-graphite"
                     : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
                 }`}
               >
-                {c === "all" ? "All Types" : c.replace("_", " ")}
+                {c === "all" ? "All types" : c.replace("_", " ")}
               </button>
             )
           )}
@@ -258,11 +254,11 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
             aria-pressed={savedOnly}
             className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-1 ${
               savedOnly
-                ? "bg-primary text-on-primary border-primary"
+                ? "bg-graphite text-cloud border-graphite"
                 : "bg-surface-container-high border-white/10 text-on-surface-variant hover:border-white/20"
             }`}
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">bookmark</span>
+            <Icon name="bookmark" className="text-[14px]" />
             Saved ({savedIds.size})
           </button>
         </div>
@@ -298,14 +294,14 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="border-t-2 border-white">
         {filtered.length > 0 ? (
           filtered.map((opp: any) => (
             <article
               key={opp.id}
-              className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-white/20 transition-all holographic-lift flex flex-col md:flex-row justify-between md:items-center gap-4"
+              className="flex flex-col justify-between gap-x-10 gap-y-4 border-b border-white/15 py-6 md:flex-row md:items-center"
             >
-              <div className="flex gap-4 items-center flex-1 min-w-0">
+              <div className="flex min-w-0 flex-1 items-start gap-4">
                 {opp.startup_logo ? (
                   <Image
                     src={opp.startup_logo}
@@ -315,12 +311,12 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                     className="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xl font-bold text-white shrink-0">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-graphite text-xl font-bold text-cloud">
                     {(opp.startup_name || "S").charAt(0)}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h2 className="text-lg font-bold text-white">
+                  <h2 className="text-xl font-semibold text-white">
                     <Link
                       href={`/opportunities/${opp.id}`}
                       className="hover:underline"
@@ -328,7 +324,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       {opp.title}
                     </Link>
                   </h2>
-                  <div className="text-sm text-on-surface-variant">
+                  <div className="text-base text-on-surface-variant">
                     {opp.startup_slug ? (
                       <Link
                         href={`/startup/${opp.startup_slug}`}
@@ -342,18 +338,18 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                     {opp.startup_name ? ", " : ""}
                     {[opp.location, opp.commitment?.replace("_", " ")].filter(Boolean).join(", ")}
                   </div>
-                  <p className="text-xs mt-1">
+                  <p className="mt-0.5 text-[15px]">
                     {(() => {
                       const c = compensationSummary(opp);
                       return c.pay || c.equity ? (
                         <span className="text-primary font-semibold">{c.label}</span>
                       ) : (
-                        <span className="text-on-surface-variant/70">{c.label}</span>
+                        <span className="text-on-surface-variant">{c.label}</span>
                       );
                     })()}
                   </p>
                   {(matches.get(opp.id)?.matchedSkills.length ?? 0) > 0 && (
-                    <p className="text-xs text-emerald-300 mt-1">
+                    <p className="mt-0.5 text-[15px] text-on-surface">
                       Matches your skills: {matches.get(opp.id)!.matchedSkills.slice(0, 3).join(", ")}
                     </p>
                   )}
@@ -362,7 +358,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       {opp.required_skills.slice(0, 4).map((s: string) => (
                         <span
                           key={s}
-                          className="bg-white/5 text-on-surface-variant text-xs px-2 py-0.5 rounded font-medium"
+                          className="rounded border border-white/15 px-2 py-0.5 text-xs text-on-surface-variant"
                         >
                           {s}
                         </span>
@@ -385,17 +381,11 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       : "border-white/10 text-on-surface-variant hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-[18px]"
-                    style={savedIds.has(opp.id) ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                  >
-                    bookmark
-                  </span>
+                  <Icon name="bookmark" filled={savedIds.has(opp.id)} className="text-[18px]" />
                 </button>
                 <Link
                   href={`/opportunities/${opp.id}`}
-                  className="px-4 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-white/10 transition-colors"
+                  className="rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white"
                 >
                   Details
                 </Link>
@@ -403,17 +393,17 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                   <span
                     className={`px-4 py-2 rounded-xl text-xs font-bold ${
                       appliedStatuses.get(opp.id) === "accepted"
-                        ? "bg-emerald-500/20 text-emerald-400"
+                        ? "bg-graphite text-cloud"
                         : appliedStatuses.get(opp.id) === "rejected"
                         ? "bg-red-500/20 text-red-400"
                         : appliedStatuses.get(opp.id) === "interview"
-                        ? "bg-amber-500/20 text-amber-400"
+                        ? "bg-sunshine text-graphite"
                         : appliedStatuses.get(opp.id) === "reviewing"
-                        ? "bg-blue-500/20 text-blue-400"
+                        ? "bg-white/15 text-white"
                         : appliedStatuses.get(opp.id) === "withdrawn"
                         ? "bg-white/5 text-on-surface-variant"
-                        : "bg-emerald-500/20 text-emerald-400"
-                    } capitalize`}
+                        : "bg-graphite text-cloud"
+                    } first-letter:uppercase`}
                   >
                     {appliedStatuses.get(opp.id) === "applied"
                       ? "Applied"
@@ -479,14 +469,14 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
             <div className="text-sm font-medium text-white">
               {applyOpp?.startup_name}
             </div>
-            <div className="text-xs text-on-surface-variant capitalize">
+            <div className="text-xs text-on-surface-variant first-letter:uppercase">
               {applyOpp?.commitment?.replace("_", " ")},{" "}
               {applyOpp?.location}
             </div>
           </div>
           <div className="space-y-2">
             <label className="text-sm text-on-surface-variant font-medium">
-              Cover Letter
+              Cover letter
             </label>
             <textarea
               value={coverLetter}
@@ -507,7 +497,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
               disabled={applying}
               className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
-              {applying ? "Submitting..." : "Submit Application"}
+              {applying ? "Submitting..." : "Submit application"}
             </button>
           </div>
         </div>
