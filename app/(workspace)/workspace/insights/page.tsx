@@ -98,7 +98,7 @@ export default function WhoViewedPage() {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-white truncate">
           {v.name || "Member"}
-          {v.firm_name ? <span className="text-on-surface-variant font-normal"> · {v.firm_name}</span> : null}
+          {v.firm_name ? <span className="text-on-surface-variant font-normal">, {v.firm_name}</span> : null}
         </p>
         <p className="text-xs text-on-surface-variant truncate">{v.headline || v.role}</p>
       </div>
@@ -113,7 +113,7 @@ export default function WhoViewedPage() {
   );
 
   return (
-    <div className="w-full max-w-[900px] mx-auto animate-in fade-in pb-12 space-y-6">
+    <div className="w-full max-w-[900px] animate-in fade-in pb-12 space-y-6">
       <AppHeader
         title={`Who viewed ${startup.name}`}
         lead="Signed-in people who opened your startup page. Your own team isn't counted."
@@ -135,18 +135,13 @@ export default function WhoViewedPage() {
         </div>
       </AppHeader>
 
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { label: "Investors", value: investors.length },
-          { label: "Other visitors", value: others.length },
-          { label: "Data room viewers", value: room.filter((r) => r.views > 0).length },
-        ].map((m) => (
-          <div key={m.label} className="glass-panel rounded-2xl border border-white/10 p-4">
-            <p className="text-xs text-on-surface-variant">{m.label}</p>
-            <p className="text-2xl font-bold text-white mt-1">{m.value}</p>
-          </div>
-        ))}
-      </div>
+      <p className="text-[clamp(1.1rem,1.9vw,1.45rem)] leading-[1.55] text-on-surface-variant">
+        In the last {days} days,{" "}
+        <strong className="font-semibold text-white">
+          {investors.length || "no"} {investors.length === 1 ? "investor" : "investors"}
+        </strong>{" "}
+        and {others.length || "no"} other {others.length === 1 ? "visitor" : "visitors"} opened your page.
+      </p>
 
       <section className="glass-panel rounded-2xl border border-white/10">
         <h2 className="px-4 pt-4 text-base font-bold text-white">Investors</h2>

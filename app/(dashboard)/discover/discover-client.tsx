@@ -411,13 +411,13 @@ export function DiscoverClient({
                 return f?.is_raising || top.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     {f?.is_raising && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
                         Raising{f.ask_amount ? ` ${formatMoney(f.ask_amount, f.currency)}` : ""}
-                        {f.round_type ? ` • ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
+                        {f.round_type ? `, ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
                       </span>
                     )}
                     {top.map((m) => (
-                      <span key={m.label} className="px-2 py-0.5 rounded-full text-[11px] bg-white/5 text-on-surface-variant border border-white/10">
+                      <span key={m.label} className="px-2 py-0.5 rounded-full text-xs bg-white/5 text-on-surface-variant border border-white/10">
                         {m.value} {m.label.toLowerCase()}
                       </span>
                     ))}

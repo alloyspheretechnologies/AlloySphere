@@ -36,7 +36,7 @@ export function ReadinessCard({ score, items }: ReturnType<typeof investorReadin
         </span>
       </div>
       <div className="h-2 rounded-full bg-white/5 overflow-hidden mb-4" aria-hidden="true">
-        <div className="h-full bg-emerald-500 transition-all" style={{ width: `${score}%` }} />
+        <div className="h-full bg-white transition-all" style={{ width: `${score}%` }} />
       </div>
       {todo.length === 0 ? (
         <p className="text-sm text-on-surface-variant">Your profile has everything investors look for first. Keep metrics fresh every month.</p>
@@ -215,14 +215,14 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                     </span>
                   )}
                   {f.round_type && <span className="text-xs text-on-surface-variant">{labelFor(ROUND_TYPES, f.round_type)}</span>}
-                  {f.instrument && <span className="text-xs text-on-surface-variant">• {labelFor(INSTRUMENTS, f.instrument)}</span>}
+                  {f.instrument && <span className="text-xs text-on-surface-variant">{labelFor(INSTRUMENTS, f.instrument)}</span>}
                 </div>
                 {f.one_liner && <p className="text-base text-white font-medium max-w-2xl">{f.one_liner}</p>}
                 <p className="text-xs text-on-surface-variant mt-2">
-                  {[f.location, f.founded_year ? `Founded ${f.founded_year}` : null].filter(Boolean).join(" • ")}
+                  {[f.location, f.founded_year ? `Founded ${f.founded_year}` : null].filter(Boolean).join(", ")}
                   {isOwner && (
                     <span className="ml-2">
-                      • Visible to {f.visibility === "investors" ? "investors only" : "all signed-in members"}
+                     , Visible to {f.visibility === "investors" ? "investors only" : "all signed-in members"}
                     </span>
                   )}
                 </p>
@@ -248,7 +248,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                     <div className="text-xl font-bold text-white">{formatMoney(f.committed_amount, f.currency)}</div>
                     {progress > 0 && (
                       <div className="h-1.5 rounded-full bg-white/5 overflow-hidden mt-2" aria-label={`${progress}% committed`}>
-                        <div className="h-full bg-emerald-500" style={{ width: `${progress}%` }} />
+                        <div className="h-full bg-white" style={{ width: `${progress}%` }} />
                       </div>
                     )}
                   </div>
@@ -275,8 +275,8 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                 ))}
               </div>
               {f.updated_at && (
-                <p className="text-[11px] text-on-surface-variant mt-3">
-                  Reported by the founder • updated {new Date(f.updated_at).toLocaleDateString()}
+                <p className="text-xs text-on-surface-variant mt-3">
+                  Reported by the founder, updated {new Date(f.updated_at).toLocaleDateString()}
                 </p>
               )}
             </section>
@@ -310,7 +310,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                   {members.slice(0, 8).map((m: any) => (
                     <span key={m.id} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white">
                       {m.profile?.name || "Member"}
-                      <span className="text-on-surface-variant capitalize"> • {m.role}</span>
+                      <span className="text-on-surface-variant capitalize">, {m.role}</span>
                     </span>
                   ))}
                 </div>
@@ -351,7 +351,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
             ) : (
               <button
                 onClick={() => setShowRequest(true)}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-black hover:bg-emerald-400 shrink-0"
+                className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:bg-primary/90 shrink-0"
               >
                 {access?.status === "expired" ? "Ask for access again" : "Request data room access"}
               </button>
@@ -371,8 +371,8 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                     <div className="text-sm font-medium text-white truncate">{doc.name}</div>
                     <div className="text-xs text-on-surface-variant">
                       {labelFor(DOCUMENT_TYPES, doc.document_type)}
-                      {isMember && doc.category === "internal" && " • Internal"}
-                      {doc.is_public && " • Visible to signed-in members"}
+                      {isMember && doc.category === "internal" && ", Internal"}
+                      {doc.is_public && ", Visible to signed-in members"}
                     </div>
                   </div>
                 </div>
@@ -415,7 +415,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
             <button
               onClick={sendRequest}
               disabled={sending}
-              className="px-6 py-2 bg-emerald-500 text-black rounded-xl text-sm font-semibold hover:bg-emerald-400 disabled:opacity-50"
+              className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {sending ? "Sending..." : "Send request"}
             </button>

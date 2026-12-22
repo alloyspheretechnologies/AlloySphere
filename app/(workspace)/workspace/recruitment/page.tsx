@@ -254,7 +254,7 @@ export default function RecruitmentPage() {
   }
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto animate-in fade-in space-y-8 pb-12">
+    <div className="w-full animate-in fade-in space-y-8 pb-12">
       <AppHeader title="Hiring" lead={`Post roles and review applicants for ${startup.name}.`} art="work" className="">
         <button
           type="button"
@@ -288,44 +288,44 @@ export default function RecruitmentPage() {
 
       {/* Open Roles */}
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-white">
+        <h2 className="border-b-2 border-white pb-3 text-xl font-bold text-white !mb-0">
           Roles ({opportunities.filter((o) => o.status === "open").length} open)
         </h2>
         {opportunities.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="!mt-0">
             {opportunities.map((opp: any) => (
               <div
                 key={opp.id}
-                className="glass-panel p-5 rounded-2xl border border-white/10 flex flex-col justify-between gap-4"
+                className="flex flex-col justify-between gap-3 border-b border-white/15 py-5 md:flex-row md:items-center md:gap-8"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <h3 className="text-base font-bold text-white">{opp.title}</h3>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${
+                  <div className="flex items-center gap-3 mb-1">
+                    <h3 className="text-[17px] font-semibold text-white">{opp.title}</h3>
+                    <span className={`px-2 py-0.5 rounded text-xs font-semibold capitalize shrink-0 ${
                       opp.status === "open" ? "bg-emerald-500/20 text-emerald-400" : "bg-white/10 text-on-surface-variant"
                     }`}>
                       {opp.status}
                     </span>
                   </div>
-                  <p className="text-xs text-on-surface-variant capitalize">
-                    {opp.commitment?.replace("_", " ")} &bull; {opp.location}
-                    {` • ${compensationSummary(opp).label}`}
-                    {` • ${applications.filter((a) => a.opportunity_id === opp.id).length} applicants`}
+                  <p className="text-[15px] text-on-surface-variant first-letter:capitalize">
+                    {opp.commitment?.replace("_", " ")}, {opp.location}
+                    {`, ${compensationSummary(opp).label}`}
+                    {((n) => `, ${n || "no"} ${n === 1 ? "applicant" : "applicants"}`)(applications.filter((a) => a.opportunity_id === opp.id).length)}
                   </p>
                   {opp.description && (
-                    <p className="text-xs text-on-surface-variant mt-2 line-clamp-2">
+                    <p className="text-[15px] text-on-surface-variant mt-1 line-clamp-2 max-w-[44rem]">
                       {opp.description}
                     </p>
                   )}
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-white/5 text-xs">
+                <div className="flex shrink-0 items-center gap-5 text-[15px]">
                   <Link
                     href={`/opportunities/${opp.id}`}
                     className="text-white hover:underline"
                   >
                     View listing
                   </Link>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-5">
                   {opp.status === "open" ? (
                     <button type="button" onClick={() => handleRoleStatus(opp, "closed")} className="text-on-surface-variant hover:text-white font-medium">
                       Close
@@ -366,9 +366,9 @@ export default function RecruitmentPage() {
       </section>
 
       {/* Applications */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-white">
+      <section>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-white pb-3">
+          <h2 className="text-xl font-bold text-white">
             Applications ({applications.length})
           </h2>
           <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter applications">
@@ -393,7 +393,7 @@ export default function RecruitmentPage() {
           </div>
         </div>
         {visibleApplications.length > 0 ? (
-          <div className="space-y-3">
+          <div>
             {visibleApplications.map((app: any) => {
               const applicant = app.applicant || {};
               const busy = updatingAppId === app.id;
@@ -401,55 +401,55 @@ export default function RecruitmentPage() {
               return (
               <div
                 key={app.id}
-                className="glass-panel p-5 rounded-2xl border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="flex flex-col justify-between gap-4 border-b border-white/15 py-5 lg:flex-row lg:items-center lg:gap-8"
               >
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-0.5">
                     <ProfileLink
                       profileId={app.applicant_id}
                       role="talent"
-                      className="text-sm font-bold text-white hover:underline"
+                      className="text-[17px] font-semibold text-white hover:underline"
                     >
                       {applicant.name || "Applicant"}
                     </ProfileLink>
-                    <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${STATUS_STYLE[app.status] || "bg-white/10 text-white"}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded font-semibold ${STATUS_STYLE[app.status] || "bg-white/10 text-white"}`}>
                       {STATUS_COPY[app.status as AppStatus]?.label || app.status}
                     </span>
                     {(app.metadata?.source === "autopilot" || app.metadata?.source === "ai_draft") && (
                       <span
-                        className="text-[10px] uppercase px-2 py-0.5 rounded font-bold bg-white/10 text-on-surface-variant"
+                        className="text-xs px-2 py-0.5 rounded font-semibold bg-white/10 text-on-surface-variant"
                         title={app.metadata.source === "autopilot" ? "Sent by the applicant's auto-apply rules" : "Written with AI and approved by the applicant"}
                       >
                         {app.metadata.source === "autopilot" ? "Auto-applied" : "AI-assisted"}
-                        {typeof app.metadata.match_score === "number" ? ` • ${app.metadata.match_score}% match` : ""}
+                        {typeof app.metadata.match_score === "number" ? `, ${app.metadata.match_score}% match` : ""}
                       </span>
                     )}
                     {needsNudge(app) && (
-                      <span className="text-[10px] uppercase px-2 py-0.5 rounded font-bold bg-primary/15 text-primary">
+                      <span className="text-xs px-2 py-0.5 rounded font-semibold bg-sunshine text-graphite">
                         Waiting {daysSince(app.reviewed_at || app.applied_at)} days
                       </span>
                     )}
                   </div>
                   {applicant.headline && (
-                    <p className="text-xs text-on-surface-variant">{applicant.headline}</p>
+                    <p className="max-w-[44rem] text-[15px] text-on-surface-variant">{applicant.headline}</p>
                   )}
-                  <p className="text-xs text-on-surface-variant">
-                    Applied for {app.opportunity?.title || "a role"} &bull; {waitingLabel(daysSince(app.applied_at))}
+                  <p className="max-w-[44rem] text-[15px] text-on-surface-variant">
+                    Applied for {app.opportunity?.title || "a role"}, {waitingLabel(daysSince(app.applied_at))}
                   </p>
                   {Array.isArray(applicant.skills) && applicant.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {applicant.skills.slice(0, 6).map((sk: string) => (
-                        <span key={sk} className="px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] text-on-surface-variant">{sk}</span>
+                        <span key={sk} className="px-2 py-0.5 rounded bg-white/5 border border-white/5 text-xs text-on-surface-variant">{sk}</span>
                       ))}
                     </div>
                   )}
                   {app.cover_letter && (
-                    <p className="text-xs text-on-surface-variant mt-2 whitespace-pre-wrap">
+                    <p className="max-w-[44rem] text-[15px] text-on-surface-variant mt-2 whitespace-pre-wrap">
                       &ldquo;{app.cover_letter}&rdquo;
                     </p>
                   )}
                   {app.founder_note && (
-                    <p className="text-xs text-on-surface-variant mt-2">
+                    <p className="max-w-[44rem] text-[15px] text-on-surface-variant mt-2">
                       <span className="text-primary font-semibold">Your note:</span> {app.founder_note}
                     </p>
                   )}
@@ -460,33 +460,33 @@ export default function RecruitmentPage() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     href={`/messages?to=${app.applicant_id}`}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-white hover:bg-white/10"
+                    className="inline-flex min-h-10 items-center px-3.5 rounded-lg text-sm font-semibold border border-white/25 text-white hover:border-white"
                   >
                     Message
                   </Link>
                   {app.status === "applied" && (
                     <button type="button" disabled={busy} onClick={() => openAction(app, "reviewing")}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 disabled:opacity-50">
+                      className="min-h-10 px-3.5 rounded-lg text-sm font-semibold border border-white/25 text-white hover:border-white disabled:opacity-50">
                       Start review
                     </button>
                   )}
                   {(app.status === "applied" || app.status === "reviewing") && (
                     <button type="button" disabled={busy} onClick={() => openAction(app, "interview")}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 disabled:opacity-50">
+                      className="min-h-10 px-3.5 rounded-lg text-sm font-semibold border border-white/25 text-white hover:border-white disabled:opacity-50">
                       Interview
                     </button>
                   )}
                   {open && (
                     <>
                       <button type="button" disabled={busy} onClick={() => openAction(app, "accepted")}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50">
+                        className="min-h-10 px-3.5 rounded-lg text-sm font-semibold bg-primary text-on-primary disabled:opacity-50">
                         Accept
                       </button>
                       <button type="button" disabled={busy} onClick={() => openAction(app, "rejected")}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-300 hover:bg-red-500/25 disabled:opacity-50">
+                        className="min-h-10 px-2 text-sm font-semibold text-red-400 hover:underline disabled:opacity-50">
                         Decline
                       </button>
                     </>
@@ -497,7 +497,7 @@ export default function RecruitmentPage() {
             })}
           </div>
         ) : (
-          <div className="glass-panel p-8 rounded-2xl border border-white/10 text-center">
+          <div className="py-5">
             <p className="text-sm text-on-surface-variant">
               {applications.length === 0 ? "No applications received yet." : "No applications in this view."}
             </p>

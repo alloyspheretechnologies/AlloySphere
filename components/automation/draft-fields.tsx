@@ -30,7 +30,7 @@ export function DraftFields({ id, kind, payload, onChange }: Props) {
     <div>
       <label htmlFor={fid(name)} className={LABEL}>{label}</label>
       <textarea id={fid(name)} className={`${FIELD} resize-y`} rows={rows} maxLength={max} value={str(payload[name])} onChange={(e) => set({ [name]: e.target.value })} />
-      <p className="text-[11px] text-on-surface-variant text-right mt-1">{str(payload[name]).length}/{max}</p>
+      <p className="text-xs text-on-surface-variant text-right mt-1">{str(payload[name]).length}/{max}</p>
     </div>
   );
   const select = (name: string, label: string, options: readonly { value: string; label: string }[]) => (

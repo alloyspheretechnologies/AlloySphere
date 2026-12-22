@@ -73,7 +73,7 @@ export default function WorkspaceSettingsPage() {
   }
 
   return (
-    <div className="w-full max-w-[800px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full max-w-[800px] animate-in fade-in pb-12">
       <AppHeader title="Workspace settings" lead="Your startup's profile and preferences." art="settings" />
 
       <div className="glass-panel p-5 sm:p-8 rounded-2xl border border-white/10 space-y-8">

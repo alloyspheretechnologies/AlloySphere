@@ -210,7 +210,7 @@ export default function InvestorsDirectoryPage() {
   }
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       {/* Header */}
       <AppHeader
         title="Investors"
@@ -269,7 +269,7 @@ export default function InvestorsDirectoryPage() {
                 onClick={() => setSelectedStage(selectedStage === stg ? null : stg)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all border min-h-0 ${
                   selectedStage === stg
-                    ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-400"
+                    ? "bg-white/15 border-white/30 text-white"
                     : "bg-white/[0.03] border-white/10 text-on-surface-variant hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -316,8 +316,6 @@ export default function InvestorsDirectoryPage() {
               key={inv.user_id}
               className="glass-panel rounded-2xl border border-white/10 hover:border-white/25 transition-all group relative overflow-hidden"
             >
-              {/* Subtle gradient accent */}
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500/40 via-emerald-400/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
               <div className="p-5">
                 {/* Top row: avatar + name + firm */}
@@ -331,14 +329,14 @@ export default function InvestorsDirectoryPage() {
                       className="w-12 h-12 rounded-xl object-cover border-2 border-white/10 shrink-0"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border-2 border-emerald-500/10 flex items-center justify-center text-lg font-bold text-emerald-400 shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-graphite flex items-center justify-center text-lg font-bold text-cloud shrink-0">
                       {inv.name?.charAt(0)}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
                     <h3 className="font-bold text-white text-base truncate">{inv.name}</h3>
                     {inv.firm_name && (
-                      <p className="text-xs text-emerald-400 font-semibold truncate">{inv.firm_name}</p>
+                      <p className="text-sm text-white font-medium truncate">{inv.firm_name}</p>
                     )}
                     {inv.headline && (
                       <p className="text-xs text-on-surface-variant truncate mt-0.5">{inv.headline}</p>
@@ -370,13 +368,13 @@ export default function InvestorsDirectoryPage() {
                     {inv.preferred_industries.slice(0, 3).map((ind) => (
                       <span
                         key={ind}
-                        className="px-2 py-0.5 bg-white/5 border border-white/10 rounded text-[10px] text-on-surface-variant font-medium"
+                        className="px-2 py-0.5 bg-white/5 border border-white/10 rounded text-xs text-on-surface-variant font-medium"
                       >
                         {ind}
                       </span>
                     ))}
                     {inv.preferred_industries.length > 3 && (
-                      <span className="px-2 py-0.5 text-[10px] text-on-surface-variant font-medium">
+                      <span className="px-2 py-0.5 text-xs text-on-surface-variant font-medium">
                         +{inv.preferred_industries.length - 3}
                       </span>
                     )}
@@ -389,7 +387,7 @@ export default function InvestorsDirectoryPage() {
                     {inv.preferred_stages.map((stg) => (
                       <span
                         key={stg}
-                        className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/10 rounded text-[10px] text-emerald-400 font-medium capitalize"
+                        className="px-2 py-0.5 bg-white/5 border border-white/10 rounded text-xs text-on-surface-variant font-medium capitalize"
                       >
                         {STAGE_LABELS[stg] || stg.replace("_", " ")}
                       </span>

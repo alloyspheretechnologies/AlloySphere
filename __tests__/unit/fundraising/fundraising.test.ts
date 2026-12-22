@@ -9,7 +9,7 @@ import {
   type StartupFundraising,
 } from '@/lib/fundraising';
 import { planNotificationEmail } from '@/lib/email/catalog';
-import { getNavSections } from '@/lib/navigation';
+import { getNavGroups, navHrefs } from '@/lib/navigation';
 
 const base: StartupFundraising = {
   startup_id: 's1',
@@ -134,9 +134,14 @@ describe('notification emails', () => {
 
 describe('navigation', () => {
   it('gives founders a fundraising section and investors a shortlist', () => {
-    const founder = getNavSections('founder').flatMap((s) => s.items.map((i) => i.href));
+    const founder = navHrefs(getNavGroups('founder'));
     expect(founder).toEqual(expect.arrayContaining(['/workspace/fundraising', '/workspace/data-room', '/investments']));
-    const investor = getNavSections('investor').flatMap((s) => s.items.map((i) => i.href));
+    const investor = navHrefs(getNavGroups('investor'));
     expect(investor).toContain('/shortlist');
+  });
+
+  it('shows workspace management only to team members who manage the startup', () => {
+    expect(navHrefs(getNavGroups('talent'))).not.toContain('/workspace/recruitment');
+    expect(navHrefs(getNavGroups('talent', true))).toContain('/workspace/recruitment');
   });
 });

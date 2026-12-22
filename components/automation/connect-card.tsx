@@ -205,7 +205,7 @@ export function ConnectCard({ role }: { role: string }) {
               <li key={c.id} className="flex items-center justify-between gap-3 text-sm">
                 <span className="min-w-0">
                   <span className="text-white break-words">{c.name}</span>
-                  <span className="text-on-surface-variant"> • {c.last_used_at ? `last used ${day(c.last_used_at)}` : `added ${day(c.created_at)}`}</span>
+                  <span className="text-on-surface-variant">, {c.last_used_at ? `last used ${day(c.last_used_at)}` : `added ${day(c.created_at)}`}</span>
                 </span>
                 <button type="button" onClick={() => disconnect(c)} className="shrink-0 px-3 py-1.5 rounded-lg border border-white/10 text-xs font-semibold text-on-surface-variant hover:text-red-300">
                   Disconnect

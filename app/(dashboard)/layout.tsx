@@ -1,7 +1,4 @@
-import { TopNav } from "@/components/workspace/top-nav";
-import { SideNav } from "@/components/workspace/side-nav";
-import { MobileBottomNav } from "@/components/workspace/mobile-bottom-nav";
-import { MobileDrawer } from "@/components/workspace/mobile-drawer";
+import { AppShell } from "@/components/workspace/app-shell";
 import { PublicNavbar, PublicFooter } from "@/components/layout/public-shell";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -44,19 +41,5 @@ export default async function DashboardLayout({
     );
   }
 
-  return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <TopNav />
-      <div className="flex flex-1 pt-16 md:pt-[72px] pb-20 md:pb-0">
-        <SideNav profile={profile} />
-        <main className="flex-1 min-w-0 w-full p-3 sm:p-4 md:ml-[96px] md:pr-5 min-[68.75rem]:ml-[264px] lg:pb-12">
-          {children}
-        </main>
-      </div>
-
-      {/* Mobile only components */}
-      <MobileBottomNav role={profile?.role || null} profile={profile} />
-      <MobileDrawer profile={profile} />
-    </div>
-  );
+  return <AppShell profile={profile}>{children}</AppShell>;
 }

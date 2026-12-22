@@ -66,7 +66,7 @@ export default function TeamPage() {
   const sorted = [...members].sort((a, b) => (roleOrder[a.role] ?? 9) - (roleOrder[b.role] ?? 9));
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto animate-in fade-in">
+    <div className="w-full animate-in fade-in">
       <AppHeader
         title="Team"
         lead={`${members.length} member${members.length !== 1 ? "s" : ""} in ${startup?.name || "your startup"}`}

@@ -8,6 +8,7 @@ interface SlideOverProps {
   title?: string;
   children: ReactNode;
   width?: "sm" | "md" | "lg";
+  side?: "left" | "right";
 }
 
 const widthMap = {
@@ -22,6 +23,7 @@ export function SlideOver({
   title,
   children,
   width = "md",
+  side = "right",
 }: SlideOverProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -47,17 +49,17 @@ export function SlideOver({
       role="dialog"
       aria-modal="true"
       aria-label={title || "Navigation drawer"}
-      className="fixed inset-0 z-[100] flex justify-end"
+      className={`fixed inset-0 z-[100] flex ${side === "left" ? "justify-start" : "justify-end"}`}
       onClick={(e) => {
         if (e.target === overlayRef.current) onClose();
       }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200" />
+      <div className="absolute inset-0 bg-graphite/60 backdrop-blur-sm animate-in fade-in duration-200" />
 
       {/* Panel — full width on mobile, constrained on desktop */}
       <div
-        className={`relative z-10 w-full ${widthMap[width]} h-full bg-surface-container border-l border-white/10 shadow-2xl animate-in slide-in-from-right duration-300 flex flex-col`}
+        className={`relative z-10 w-full ${widthMap[width]} h-full bg-surface-container ${side === "left" ? "border-r slide-in-from-left" : "border-l slide-in-from-right"} border-white/10 shadow-2xl animate-in duration-300 flex flex-col`}
       >
         {title && (
           <div className="h-14 md:h-16 border-b border-white/5 flex items-center justify-between px-4 md:px-6 shrink-0">

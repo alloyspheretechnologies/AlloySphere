@@ -56,7 +56,7 @@ export function StartupBadgeRow({
         <span
           key={i.key}
           title={i.title}
-          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${i.tone}`}
+          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${i.tone}`}
         >
           <span aria-hidden="true" className="material-symbols-outlined text-[13px] leading-none">{i.icon}</span>
           {i.label}

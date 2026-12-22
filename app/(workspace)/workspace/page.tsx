@@ -8,6 +8,7 @@ import { startupService } from "@/lib/services/startup.service";
 import { workflowService } from "@/lib/services/workflow.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
+import { Ledger, Standing } from "@/components/home/ledger";
 import { NoWorkspace } from "@/components/workspace/no-workspace";
 
 interface Pipeline {
@@ -71,17 +72,8 @@ export default function WorkspacePage() {
 
   if (!startup) return <NoWorkspace />;
 
-  const stats = pipeline
-    ? [
-        { label: "Open roles", value: pipeline.openRoles, href: "/workspace/recruitment" },
-        { label: "Applications to review", value: pipeline.newApplications, href: "/workspace/recruitment" },
-        { label: "In interview", value: pipeline.inInterview, href: "/workspace/recruitment" },
-        { label: "Pitch requests waiting", value: pipeline.pendingPitches, href: "/pitch-requests" },
-      ]
-    : [];
-
   return (
-    <div className="flex-1 flex flex-col gap-8 w-full max-w-[1600px] mx-auto pb-12 animate-in fade-in">
+    <div className="flex-1 flex flex-col gap-8 w-full pb-12 animate-in fade-in">
       <AppHeader
         title={startup.name}
         lead={[
@@ -94,8 +86,8 @@ export default function WorkspacePage() {
         className=""
       >
         <div className="flex flex-wrap gap-3">
-          <Link href={`/startup/${startup.slug}`} className="glass-panel px-4 py-2 rounded-lg flex items-center gap-2 text-sm text-on-surface hover:bg-white/5 transition-colors border border-white/10">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">visibility</span> Public profile
+          <Link href={`/startup/${startup.slug}`} className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-semibold text-on-surface border border-white/25 hover:border-white">
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">visibility</span> Public page
           </Link>
           {canManage && (
             <Link href="/workspace/recruitment" className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm bg-primary text-on-primary font-semibold hover:bg-primary/90 transition-colors">
@@ -105,29 +97,26 @@ export default function WorkspacePage() {
         </div>
       </AppHeader>
 
-      {stats.length > 0 && (
-        <section aria-label="Pipeline" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {stats.map((s) => (
-            <Link key={s.label} href={s.href} className="glass-panel p-4 rounded-2xl border border-white/10 hover:border-white/20 transition-colors">
-              <div className="text-xs text-on-surface-variant mb-1">{s.label}</div>
-              <div className="text-2xl font-bold text-white">{s.value}</div>
-            </Link>
-          ))}
-        </section>
+      {pipeline && (
+        <Standing
+          facts={[
+            { count: pipeline.openRoles, one: "open role", many: "open roles", href: "/workspace/recruitment" },
+            { count: pipeline.newApplications, one: "application to review", many: "applications to review", href: "/workspace/recruitment" },
+            { count: pipeline.inInterview, one: "person in interview", many: "people in interview", href: "/workspace/recruitment" },
+            { count: pipeline.pendingPitches, one: "pitch request waiting", many: "pitch requests waiting", href: "/pitch-requests" },
+          ]}
+        />
       )}
 
-      <div className="grid grid-cols-1 gap-6">
-        <div className="glass-panel rounded-2xl p-6 border border-white/10 max-w-2xl">
-          <h3 className="text-base font-bold text-on-surface mb-4 flex items-center gap-2">
-            <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant">group</span> Team Members
-          </h3>
-          <div className="space-y-3">
+      <div className="max-w-3xl">
+        <Ledger title="Team" action={{ label: canManage ? "Manage team" : "View team", href: "/workspace/team" }}>
+          <ul>
             {members.map((m: any, i: number) => (
-              <div key={m.id || i} className="flex items-center gap-3">
+              <li key={m.id || i} className="flex items-center gap-3 border-b border-white/15 py-3.5">
                 {m.profile?.avatar_url ? (
-                  <OptimizedImage src={m.profile.avatar_url} alt={`${m.profile?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-lg object-cover border border-white/10" />
+                  <OptimizedImage src={m.profile.avatar_url} alt={`${m.profile?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-full object-cover border border-white/10" />
                 ) : (
-                  <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white">
+                  <div className="w-10 h-10 rounded-full bg-graphite flex items-center justify-center text-sm font-bold text-cloud">
                     {(m.profile?.name || "U").substring(0, 2).toUpperCase()}
                   </div>
                 )}
@@ -140,13 +129,10 @@ export default function WorkspacePage() {
                     <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
                   </Link>
                 )}
-              </div>
+              </li>
             ))}
-          </div>
-          <Link href="/workspace/team" className="mt-6 w-full py-2 border border-white/10 rounded-lg text-sm text-white hover:bg-white/5 transition-colors text-center block font-semibold">
-            {canManage ? "Manage Team" : "View Team"}
-          </Link>
-        </div>
+          </ul>
+        </Ledger>
       </div>
     </div>
   );

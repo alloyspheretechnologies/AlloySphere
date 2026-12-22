@@ -108,7 +108,7 @@ export default function ShortlistPage() {
   }
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <AppHeader
         title="Shortlist"
         lead="Startups you saved, with your own pipeline stage and private notes. Founders never see this page."
@@ -170,21 +170,21 @@ export default function ShortlistPage() {
                         <Link href={`/startup/${s.slug}?tab=fundraising`} className="hover:underline">{s.name || "Startup"}</Link>
                       </h2>
                       <p className="text-xs text-on-surface-variant capitalize">
-                        {[s.industry, s.stage?.replace("_", " ")].filter(Boolean).join(" • ")}
+                        {[s.industry, s.stage?.replace("_", " ")].filter(Boolean).join(", ")}
                       </p>
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {f?.is_raising && (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
                             Raising{f.ask_amount ? ` ${formatMoney(f.ask_amount, f.currency)}` : ""}
-                            {f.round_type ? ` • ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
+                            {f.round_type ? `, ${labelFor(ROUND_TYPES, f.round_type)}` : ""}
                           </span>
                         )}
                         {metrics.map((m) => (
-                          <span key={m.label} className="px-2 py-0.5 rounded-full text-[11px] bg-white/5 text-on-surface-variant border border-white/10">
+                          <span key={m.label} className="px-2 py-0.5 rounded-full text-xs bg-white/5 text-on-surface-variant border border-white/10">
                             {m.value} {m.label.toLowerCase()}
                           </span>
                         ))}
-                        {!f && <span className="text-[11px] text-on-surface-variant">No investor profile shared yet</span>}
+                        {!f && <span className="text-xs text-on-surface-variant">No investor profile shared yet</span>}
                       </div>
                     </div>
                   </div>
@@ -216,8 +216,8 @@ export default function ShortlistPage() {
                     className="mt-1 w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[70px] resize-y"
                     placeholder="Thesis fit, questions for the founders, next step..."
                   />
-                  <div className="text-[11px] text-on-surface-variant mt-1">
-                    {savingNote === row.id ? "Saving..." : `Saved ${new Date(row.created_at).toLocaleDateString()} • notes save when you click away`}
+                  <div className="text-xs text-on-surface-variant mt-1">
+                    {savingNote === row.id ? "Saving..." : `Saved ${new Date(row.created_at).toLocaleDateString()}, notes save when you click away`}
                   </div>
                 </div>
               </article>

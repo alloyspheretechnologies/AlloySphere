@@ -39,7 +39,7 @@ function DraftCard({ action, onDone }: { action: AiAction; onDone: (status: "app
         <div className="min-w-0">
           <h3 className="text-sm font-bold text-white break-words">{action.summary}</h3>
           <p className="text-xs text-on-surface-variant mt-0.5">
-            {meta.label} • drafted by {action.source === "autopilot" ? "auto-apply" : action.client_name || "your AI"} •{" "}
+            {meta.label}, drafted by {action.source === "autopilot" ? "auto-apply" : action.client_name || "your AI"} •{" "}
             {new Date(action.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
           </p>
         </div>

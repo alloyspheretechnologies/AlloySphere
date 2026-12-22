@@ -250,7 +250,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                           <span className={`text-sm truncate ${unread ? "font-bold text-white" : "font-medium text-on-surface"}`}>
                             {conv.name || other?.name || "Conversation"}
                           </span>
-                          <span className="text-[10px] text-on-surface-variant shrink-0">
+                          <span className="text-xs text-on-surface-variant shrink-0">
                             {formatTime(conv.last_message_at)}
                           </span>
                         </div>
@@ -312,7 +312,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                           }`}
                         >
                           {m.content}
-                          <div className={`mt-1 text-[10px] ${mine ? "text-black/50" : "text-on-surface-variant"}`}>
+                          <div className={`mt-1 text-xs ${mine ? "text-black/50" : "text-on-surface-variant"}`}>
                             {formatTime(m.created_at)}
                           </div>
                         </div>

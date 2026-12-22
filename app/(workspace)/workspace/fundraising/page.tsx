@@ -230,7 +230,7 @@ export default function FundraisingSettingsPage() {
   const askPreview = num(form.ask_amount);
 
   return (
-    <div className="w-full max-w-[900px] mx-auto animate-in fade-in pb-12 space-y-6">
+    <div className="w-full max-w-[900px] animate-in fade-in pb-12 space-y-6">
       <AppHeader
         title="Investor profile"
         lead="What investors see on the Fundraising tab of your startup page: your round, key metrics, traction and team."

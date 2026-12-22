@@ -77,7 +77,7 @@ export default function CreateStartupPage() {
   const canProceed = () => startupName.trim().length > 0;
 
   return (
-    <div className="w-full max-w-3xl mx-auto animate-in fade-in pb-12">
+    <div className="w-full max-w-3xl animate-in fade-in pb-12">
       <AppHeader
         title="Launch your startup"
         lead="A few details to create your startup page and workspace. You can change all of it later."

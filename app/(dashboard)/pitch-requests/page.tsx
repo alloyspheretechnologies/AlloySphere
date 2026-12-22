@@ -164,7 +164,7 @@ export default function PitchRequestsPage() {
   const isInvestor = role === "investor";
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <AppHeader
         title={isInvestor ? "Pitches and intros" : "Investor requests"}
         lead={
@@ -198,7 +198,7 @@ export default function PitchRequestsPage() {
           >
             {t === "incoming" ? (isInvestor ? "Intro requests" : "Pitch requests") : isInvestor ? "Pitches I requested" : "Intros I requested"}
             {t === "incoming" && incomingPending > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 text-[10px] font-bold">{incomingPending}</span>
+              <span className="ml-2 px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 text-xs font-bold">{incomingPending}</span>
             )}
           </button>
         ))}
@@ -249,10 +249,10 @@ export default function PitchRequestsPage() {
                       <div>
                         <h3 className="text-base font-bold text-white flex items-center gap-2 flex-wrap">
                           <Link href={`/startup/${startup.slug}?tab=fundraising`} className="hover:underline">{startup.name || "Startup"}</Link>
-                          <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-bold ${cfg.bg} ${cfg.text}`}>{req.status}</span>
+                          <span className={`text-xs px-2 py-0.5 rounded font-semibold capitalize ${cfg.bg} ${cfg.text}`}>{req.status}</span>
                         </h3>
                         <p className="text-sm text-on-surface-variant capitalize">
-                          {[startup.industry, startup.stage?.replace("_", " ")].filter(Boolean).join(" • ") || "Startup"}
+                          {[startup.industry, startup.stage?.replace("_", " ")].filter(Boolean).join(", ") || "Startup"}
                         </p>
                         <div className="text-xs text-on-surface-variant mt-1">
                           {isIntro ? (
@@ -262,7 +262,7 @@ export default function PitchRequestsPage() {
                           ) : (
                             "You requested a pitch"
                           )}{" "}
-                          • {new Date(req.created_at).toLocaleDateString()}
+                         , {new Date(req.created_at).toLocaleDateString()}
                         </div>
                       </div>
                     </div>
@@ -280,7 +280,7 @@ export default function PitchRequestsPage() {
                       <div>
                         <h3 className="text-base font-bold text-white flex items-center gap-2 flex-wrap">
                           <ProfileLink profileId={investor.id} role="investor" className="hover:underline">{investor.name || "Investor"}</ProfileLink>
-                          <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-bold ${cfg.bg} ${cfg.text}`}>{req.status}</span>
+                          <span className={`text-xs px-2 py-0.5 rounded font-semibold capitalize ${cfg.bg} ${cfg.text}`}>{req.status}</span>
                         </h3>
                         <p className="text-sm text-on-surface-variant">{investor.headline || "Investor"}</p>
                         <div className="text-xs text-on-surface-variant mt-1">
@@ -311,7 +311,7 @@ export default function PitchRequestsPage() {
                         </button>
                         <button
                           onClick={() => handleOpenModal(req, "accepted")}
-                          className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500 text-black hover:bg-emerald-400 transition-colors"
+                          className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-primary text-on-primary hover:bg-primary/90 transition-colors"
                         >
                           Accept
                         </button>
@@ -330,7 +330,7 @@ export default function PitchRequestsPage() {
 
                 {req.message && (
                   <div className="mt-2 bg-surface-container-high rounded-xl p-4 border border-white/5">
-                    <div className="text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">
+                    <div className="text-xs font-semibold text-on-surface-variant mb-1">
                       {direction === "sent" ? "Your message" : isInvestor ? "Message from the founder" : "Message from the investor"}
                     </div>
                     <p className="text-sm text-white whitespace-pre-wrap break-words">&ldquo;{req.message}&rdquo;</p>
@@ -339,7 +339,7 @@ export default function PitchRequestsPage() {
 
                 {req.response && (
                   <div className="mt-3 bg-white/5 rounded-xl p-4 border border-white/5">
-                    <div className="text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">
+                    <div className="text-xs font-semibold text-on-surface-variant mb-1">
                       {direction === "incoming" ? "Your response" : isInvestor ? "Founder's response" : "Investor's response"}
                     </div>
                     <p className="text-sm text-white whitespace-pre-wrap break-words">
@@ -443,7 +443,7 @@ export default function PitchRequestsPage() {
               onClick={handleSubmitResponse}
               disabled={submitting || (actionType === "accepted" && isFounderAnsweringPitch && !responseText.trim())}
               className={`px-6 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 transition-all ${
-                actionType === "accepted" ? "bg-emerald-500 text-black hover:bg-emerald-400" : "bg-red-500 text-white hover:bg-red-400"
+                actionType === "accepted" ? "bg-primary text-on-primary hover:bg-primary/90" : "bg-red-500 text-white hover:bg-red-400"
               }`}
             >
               {submitting ? "Sending..." : actionType === "accepted" ? "Accept" : "Decline"}

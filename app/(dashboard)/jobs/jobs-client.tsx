@@ -328,7 +328,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       {opp.title}
                     </Link>
                   </h2>
-                  <div className="text-sm text-on-surface-variant flex flex-wrap gap-x-2">
+                  <div className="text-sm text-on-surface-variant">
                     {opp.startup_slug ? (
                       <Link
                         href={`/startup/${opp.startup_slug}`}
@@ -339,12 +339,8 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                     ) : (
                       <span>{opp.startup_name}</span>
                     )}
-                    <span>&bull;</span>
-                    <span>{opp.location}</span>
-                    <span>&bull;</span>
-                    <span className="capitalize">
-                      {opp.commitment?.replace("_", " ")}
-                    </span>
+                    {opp.startup_name ? ", " : ""}
+                    {[opp.location, opp.commitment?.replace("_", " ")].filter(Boolean).join(", ")}
                   </div>
                   <p className="text-xs mt-1">
                     {(() => {
@@ -357,7 +353,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                     })()}
                   </p>
                   {(matches.get(opp.id)?.matchedSkills.length ?? 0) > 0 && (
-                    <p className="text-[11px] text-emerald-300 mt-1">
+                    <p className="text-xs text-emerald-300 mt-1">
                       Matches your skills: {matches.get(opp.id)!.matchedSkills.slice(0, 3).join(", ")}
                     </p>
                   )}
@@ -366,7 +362,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       {opp.required_skills.slice(0, 4).map((s: string) => (
                         <span
                           key={s}
-                          className="bg-white/5 text-on-surface-variant text-[10px] px-2 py-0.5 rounded font-medium"
+                          className="bg-white/5 text-on-surface-variant text-xs px-2 py-0.5 rounded font-medium"
                         >
                           {s}
                         </span>
@@ -484,7 +480,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
               {applyOpp?.startup_name}
             </div>
             <div className="text-xs text-on-surface-variant capitalize">
-              {applyOpp?.commitment?.replace("_", " ")} &bull;{" "}
+              {applyOpp?.commitment?.replace("_", " ")},{" "}
               {applyOpp?.location}
             </div>
           </div>

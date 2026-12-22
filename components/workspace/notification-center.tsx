@@ -72,22 +72,25 @@ export function NotificationCenter() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button 
+      <button
+        type="button"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+        aria-expanded={isOpen}
         onClick={toggleDropdown}
-        className="relative p-2 hover:bg-white/5 rounded-full transition-all duration-300 border border-transparent hover:border-white/10 holographic-lift focus:outline-none min-h-0"
+        className="relative p-2 hover:bg-white/5 rounded-full transition-all duration-300 border border-transparent hover:border-white/10 min-h-0"
       >
         <span className="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors text-[22px] md:text-[24px]" style={{ fontVariationSettings: unreadCount > 0 ? "'FILL' 1" : "'FILL' 0" }}>
           notifications
         </span>
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-surface-container animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
+          <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-surface-container "></span>
         )}
       </button>
 
       {isOpen && (
         <>
           {/* Mobile backdrop */}
-          <div className="fixed inset-0 bg-black/40 z-40 md:hidden" onClick={() => setIsOpen(false)} />
+          <div className="fixed inset-0 bg-graphite/40 z-40 md:hidden" onClick={() => setIsOpen(false)} />
           
           {/* Dropdown — full-width on mobile, positioned on desktop */}
           <div className="fixed left-2 right-2 top-14 z-50 md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:w-96 glass-panel rounded-2xl border border-white/10 shadow-2xl overflow-hidden animate-in slide-in-from-top-2 fade-in duration-200">
@@ -122,7 +125,7 @@ export function NotificationCenter() {
                           <p className={`text-sm ${!notif.is_read ? 'font-bold text-white' : 'font-medium text-on-surface'}`}>
                             {notif.title}
                           </p>
-                          <span className="text-[10px] text-on-surface-variant whitespace-nowrap shrink-0">
+                          <span className="text-xs text-on-surface-variant whitespace-nowrap shrink-0">
                             {new Date(notif.created_at).toLocaleDateString()}
                           </span>
                         </div>
@@ -134,7 +137,7 @@ export function NotificationCenter() {
                         )}
                       </div>
                       {!notif.is_read && (
-                        <div className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0 shadow-[0_0_8px_rgba(255,210,63,0.8)]"></div>
+                        <div className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0"></div>
                       )}
                     </div>
                   ))}

@@ -15,8 +15,6 @@ export default function ProfilePage() {
   const [applications, setApplications] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
   const [startups, setStartups] = useState<any[]>([]);
-  const [applicationCount, setApplicationCount] = useState(0);
-  const [stats, setStats] = useState({ followers: 0, following: 0, contributions: 0 });
 
   const loadData = async () => {
     try {
@@ -27,9 +25,8 @@ export default function ProfilePage() {
       const supabase = getSupabaseBrowserClient();
 
       // Load applications
-      const { data: apps, count: appCount } = await applicationService.getMyApplications(prof.id, { pageSize: 5 });
+      const { data: apps } = await applicationService.getMyApplications(prof.id, { pageSize: 5 });
       setApplications(apps || []);
-      setApplicationCount(appCount ?? apps?.length ?? 0);
 
       // Load recent posts
       const { data: userPosts } = await supabase
@@ -48,24 +45,6 @@ export default function ProfilePage() {
         .eq("status", "active");
       setStartups(memberOf?.map((m: any) => m.startup).filter(Boolean) || []);
 
-      // Load follower/following counts
-      const { count: followerCount } = await supabase
-        .from("connections")
-        .select("*", { count: "exact", head: true })
-        .eq("user_b_id", prof.id);
-      const { count: followingCount } = await supabase
-        .from("connections")
-        .select("*", { count: "exact", head: true })
-        .eq("user_a_id", prof.id);
-
-      // Contribution score (completed tasks) feature removed
-      const taskCount = 0;
-
-      setStats({
-        followers: followerCount || 0,
-        following: followingCount || 0,
-        contributions: taskCount || 0,
-      });
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
 
@@ -95,7 +74,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       {/* Banner + Profile Header */}
       <div className="glass-panel rounded-3xl border border-white/10 relative overflow-hidden">
         {/* Banner */}
@@ -111,10 +90,10 @@ export default function ProfilePage() {
                 alt={`${profile.name || "User"} avatar`}
                 width={112}
                 height={112}
-                className="w-20 h-20 md:w-28 md:h-28 rounded-2xl border-4 border-surface-container object-cover shadow-[0_0_30px_rgba(255,255,255,0.1)] avatar-glow"
+                className="w-20 h-20 md:w-28 md:h-28 rounded-2xl border-4 border-surface-container object-cover"
               />
             ) : (
-              <div className="w-20 h-20 md:w-28 md:h-28 rounded-2xl border-4 border-surface-container bg-surface-container-high flex items-center justify-center text-2xl md:text-3xl font-bold text-white shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+              <div className="w-20 h-20 md:w-28 md:h-28 rounded-2xl border-4 border-surface-container bg-sunshine flex items-center justify-center text-2xl md:text-3xl font-bold text-graphite">
                 {(profile.name || "U").substring(0, 2).toUpperCase()}
               </div>
             )}
@@ -125,7 +104,7 @@ export default function ProfilePage() {
                 <p className="text-base text-on-surface-variant mt-1">{profile.headline}</p>
               )}
               <div className="flex flex-wrap gap-2 mt-3">
-                <span className="bg-white/10 px-3 py-1 rounded-full text-xs font-bold text-white">
+                <span className="bg-white/10 px-3 py-1 rounded-full text-xs font-bold text-white capitalize">
                   {profile.role}
                 </span>
                 {profile.location && (
@@ -152,25 +131,6 @@ export default function ProfilePage() {
             </p>
           )}
 
-          {/* Stats Row */}
-          <div className="flex flex-wrap gap-4 md:gap-6 mt-6 pt-6 border-t border-white/5">
-            <div className="text-center min-w-[60px]">
-              <div className="text-lg md:text-xl font-bold text-white">{stats.contributions}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant">Contributions</div>
-            </div>
-            <div className="text-center min-w-[60px]">
-              <div className="text-lg md:text-xl font-bold text-white">{applicationCount}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant">Applications</div>
-            </div>
-            <div className="text-center min-w-[60px]">
-              <div className="text-lg md:text-xl font-bold text-white">{startups.length}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant">Startups</div>
-            </div>
-            <div className="text-center min-w-[60px]">
-              <div className="text-lg md:text-xl font-bold text-white">{stats.followers}</div>
-              <div className="text-[10px] md:text-xs text-on-surface-variant">Connections</div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -211,10 +171,10 @@ export default function ProfilePage() {
                 {posts.map((post: any) => (
                   <div key={post.id} className="p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-xs font-bold text-primary">
                         {post.type?.replace("_", " ")}
                       </span>
-                      <span className="text-[10px] text-on-surface-variant">
+                      <span className="text-xs text-on-surface-variant">
                         {new Date(post.created_at).toLocaleDateString()}
                       </span>
                     </div>
@@ -259,9 +219,9 @@ export default function ProfilePage() {
                     <div key={app.id} className="flex items-center justify-between p-3 bg-white/[0.02] border border-white/5 rounded-xl">
                       <div>
                         <div className="text-sm font-medium text-white">{app.opportunity_title}</div>
-                        <div className="text-xs text-on-surface-variant">{app.startup_name} • {new Date(app.applied_at || app.created_at).toLocaleDateString()}</div>
+                        <div className="text-xs text-on-surface-variant">{app.startup_name}, {new Date(app.applied_at || app.created_at).toLocaleDateString()}</div>
                       </div>
-                      <span className={`text-[10px]  px-2 py-0.5 rounded font-bold ${cfg.bg} ${cfg.text}`}>
+                      <span className={`text-xs  px-2 py-0.5 rounded font-bold ${cfg.bg} ${cfg.text}`}>
                         {app.status}
                       </span>
                     </div>
@@ -335,7 +295,7 @@ export default function ProfilePage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-white truncate">{s.name}</div>
-                      <div className="text-[10px] text-on-surface-variant">{s.industry} • {s.stage?.replace("_", " ")}</div>
+                      <div className="text-xs text-on-surface-variant">{s.industry}, {s.stage?.replace("_", " ")}</div>
                     </div>
                   </Link>
                 ))}

@@ -180,7 +180,7 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="w-full max-w-[1100px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <AppHeader title="Settings" lead="Your account, profile and preferences." art="settings" />
 
       {/* Message */}
@@ -377,7 +377,7 @@ export default function SettingsPage() {
                         <div className="text-xs text-on-surface-variant">{user?.email || "Not set"}</div>
                       </div>
                     </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
                   </div>
                 </div>
 
@@ -406,7 +406,7 @@ export default function SettingsPage() {
                           <div className="text-xs text-on-surface-variant">{user?.email}</div>
                         </div>
                       </div>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Connected</span>
+                      <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">Connected</span>
                     </div>
                   </div>
                 </div>

@@ -166,7 +166,7 @@ export default async function AdminDashboardPage() {
                     </td>
                     <td className="px-6 py-4 capitalize">{req.role}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-bold  ${req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold  ${req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
                         {req.status}
                       </span>
                     </td>
@@ -206,7 +206,7 @@ export default async function AdminDashboardPage() {
                     <td className="px-6 py-4 capitalize font-medium text-white">{fb.type.replace('_', ' ')}</td>
                     <td className="px-6 py-4 max-w-md truncate">{fb.message}</td>
                     <td className="px-6 py-4">
-                      <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/10 text-white/70">
+                      <span className="px-2 py-1 rounded-full text-xs font-bold bg-white/10 text-white/70">
                         {fb.status}
                       </span>
                     </td>

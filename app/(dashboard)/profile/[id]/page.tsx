@@ -61,7 +61,7 @@ export default function PublicProfilePage() {
   }
 
   return (
-    <div className="w-full max-w-[800px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full max-w-[800px] animate-in fade-in pb-12">
       <Link href="/discover" className="text-sm text-on-surface-variant hover:text-white mb-4 inline-flex items-center gap-1 transition-colors">
         <span className="material-symbols-outlined text-[16px]">arrow_back</span> Back
       </Link>

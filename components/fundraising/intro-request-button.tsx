@@ -100,7 +100,7 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
         disabled={preparing}
         className={
           className ??
-          "px-4 py-1.5 text-xs font-semibold text-black bg-emerald-500 rounded-lg hover:bg-emerald-400 transition-all disabled:opacity-50"
+          "px-4 py-1.5 text-xs font-semibold text-on-primary bg-primary rounded-lg hover:bg-primary/90 transition-all disabled:opacity-50"
         }
       >
         {preparing ? "Loading..." : "Request intro"}
@@ -148,7 +148,7 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[140px] resize-none"
                 placeholder="What you build, the traction so far, what you're raising, and why this investor is a fit..."
               />
-              <div className="text-[11px] text-on-surface-variant text-right">{message.length}/1000</div>
+              <div className="text-xs text-on-surface-variant text-right">{message.length}/1000</div>
             </div>
             <label className="flex items-start gap-3 text-sm text-on-surface-variant cursor-pointer">
               <input
@@ -172,7 +172,7 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
                 <button
                   onClick={send}
                   disabled={sending || message.trim().length < 20}
-                  className="px-6 py-2 bg-emerald-500 text-black rounded-xl text-sm font-semibold hover:bg-emerald-400 disabled:opacity-50"
+                  className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
                 >
                   {sending ? "Sending..." : "Send request"}
                 </button>

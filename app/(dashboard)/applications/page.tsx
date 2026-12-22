@@ -73,7 +73,7 @@ export default function ApplicationsPage() {
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" /></div>;
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto animate-in fade-in">
+    <div className="w-full animate-in fade-in">
       <AppHeader title="My applications" lead="See where each application stands and what to do next." art="applications" />
 
       {nudgeCount > 0 && (
@@ -122,7 +122,7 @@ export default function ApplicationsPage() {
                         ) : (
                           app.startup_name || "Startup"
                         )}{" "}
-                        • Applied {waitingLabel(daysSince(app.applied_at))}
+                       , Applied {waitingLabel(daysSince(app.applied_at))}
                       </p>
                     </div>
                   </div>
@@ -164,9 +164,9 @@ export default function ApplicationsPage() {
                   </p>
                   {app.founder_note && (
                     <div className="rounded-lg bg-primary/5 border border-primary/20 p-3">
-                      <div className="text-[10px] text-primary font-semibold mb-1">
+                      <div className="text-xs text-primary font-semibold mb-1">
                         Message from {app.startup_name || "the startup"}
-                        {app.founder_note_at ? ` • ${waitingLabel(daysSince(app.founder_note_at))}` : ""}
+                        {app.founder_note_at ? `, ${waitingLabel(daysSince(app.founder_note_at))}` : ""}
                       </div>
                       <p className="text-sm text-white whitespace-pre-wrap">{app.founder_note}</p>
                     </div>
@@ -186,7 +186,7 @@ export default function ApplicationsPage() {
                     return (
                       <div key={step} className="flex items-center gap-2 sm:flex-1 min-w-0">
                         <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-white/10"}`} />
-                        <span className={`text-[10px]  truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{STATUS_COPY[step as AppStatus].label}</span>
+                        <span className={`text-xs  truncate ${isActive ? "text-white" : "text-on-surface-variant/50"}`}>{STATUS_COPY[step as AppStatus].label}</span>
                         {i < 3 && <div className={`hidden sm:block flex-1 h-px ${isActive && i < currentIdx ? "bg-white/30" : "bg-white/5"}`} />}
                       </div>
                     );

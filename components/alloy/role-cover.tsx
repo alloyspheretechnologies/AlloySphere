@@ -5,7 +5,7 @@ const STILL: Record<string, string> = { founder: "founders", talent: "talent", i
 /** Profile cover: the member's own piece of the AlloySphere, close up. */
 export function RoleCover({ role, className }: { role: string | null | undefined; className: string }) {
   return (
-    <div aria-hidden="true" className={`overflow-hidden bg-surface-container-high ${className}`}>
+    <div aria-hidden="true" className={`overflow-hidden bg-graphite ${className}`}>
       <Image
         src={`/alloy/${STILL[role ?? ""] ?? "hero"}.webp`}
         alt=""

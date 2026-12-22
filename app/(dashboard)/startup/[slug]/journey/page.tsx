@@ -98,7 +98,7 @@ export default async function StartupJourneyPage({
                 className="glass-panel p-6 rounded-2xl border border-white/10"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-white">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-white">
                     {upd.update_type || "update"}
                   </span>
                   <time

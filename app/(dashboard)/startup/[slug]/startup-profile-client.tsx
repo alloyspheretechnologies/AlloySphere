@@ -345,11 +345,11 @@ export function StartupProfileClient({
                   {startup.name}
                 </h1>
                 <p className="text-sm text-on-surface-variant">
-                  {startup.industry || "Technology"} &bull;{" "}
+                  {startup.industry || "Technology"},{" "}
                   <span className="capitalize">
                     {startup.stage?.replace("_", " ")}
-                  </span>{" "}
-                  &bull; {teamSize === 1 ? "1 person" : `${teamSize} people`}
+                  </span>
+                  , {teamSize === 1 ? "1 person" : `${teamSize} people`}
                   {fundraising?.is_raising && (
                     <button
                       type="button"
@@ -357,7 +357,7 @@ export function StartupProfileClient({
                       className="ml-2 px-2 py-0.5 bg-emerald-500/15 text-emerald-400 rounded-full text-xs font-bold border border-emerald-500/20 hover:bg-emerald-500/25"
                     >
                       Raising{fundraising.ask_amount ? ` ${formatMoney(fundraising.ask_amount, fundraising.currency)}` : ""}
-                      {fundraising.round_type ? ` • ${labelFor(ROUND_TYPES, fundraising.round_type)}` : ""}
+                      {fundraising.round_type ? `, ${labelFor(ROUND_TYPES, fundraising.round_type)}` : ""}
                     </button>
                   )}
                   {rankScore > 0 && (
@@ -433,7 +433,7 @@ export function StartupProfileClient({
                 (pitchRequested ? null : (
                   <button
                     onClick={() => setShowPitchModal(true)}
-                    className="px-5 py-2 bg-emerald-500 text-black rounded-xl text-sm font-semibold hover:bg-emerald-400 transition-all flex items-center gap-2"
+                    className="px-5 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all flex items-center gap-2"
                   >
                     <span
                       aria-hidden="true"
@@ -553,7 +553,7 @@ export function StartupProfileClient({
                         </Link>
                       </h3>
                       <p className="text-xs text-on-surface-variant capitalize mt-0.5">
-                        {opp.commitment?.replace("_", " ")} &bull;{" "}
+                        {opp.commitment?.replace("_", " ")},{" "}
                         {opp.location || "Remote"}
                       </p>
                     </div>
@@ -614,7 +614,7 @@ export function StartupProfileClient({
                   <div className="text-xs text-on-surface-variant">
                     {m.profile?.headline || ""}
                   </div>
-                  <span className="text-[10px] font-bold text-on-surface-variant capitalize">
+                  <span className="text-xs font-bold text-on-surface-variant capitalize">
                     {m.role}
                   </span>
                 </div>
@@ -657,7 +657,7 @@ export function StartupProfileClient({
                   </h3>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[10px] px-2 py-1 rounded font-bold ${
+                      className={`text-xs px-2 py-1 rounded font-bold ${
                         opp.status === "open"
                           ? "bg-emerald-500/20 text-emerald-400"
                           : "bg-white/5 text-on-surface-variant"
@@ -844,7 +844,7 @@ export function StartupProfileClient({
           <div className="glass-panel p-4 rounded-xl border border-white/5">
             <div className="text-sm font-medium text-white">{startup?.name}</div>
             <div className="text-xs text-on-surface-variant capitalize">
-              {startup?.industry} &bull; {startup?.stage?.replace("_", " ")}
+              {startup?.industry}, {startup?.stage?.replace("_", " ")}
             </div>
           </div>
           <div className="space-y-2">
@@ -904,7 +904,7 @@ export function StartupProfileClient({
                 }
               }}
               disabled={sendingPitch}
-              className="px-6 py-2 bg-emerald-500 text-black rounded-xl text-sm font-semibold hover:bg-emerald-400 disabled:opacity-50 transition-all"
+              className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all"
             >
               {sendingPitch ? "Sending..." : "Send Pitch Request"}
             </button>

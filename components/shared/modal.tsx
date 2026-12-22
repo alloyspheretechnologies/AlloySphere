@@ -56,7 +56,7 @@ export function Modal({
       }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200" />
+      <div className="absolute inset-0 bg-graphite/70 backdrop-blur-sm animate-in fade-in duration-200" />
 
       {/* Content */}
       <div

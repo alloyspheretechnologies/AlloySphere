@@ -249,8 +249,8 @@ export default function DataRoomPage() {
                   {doc.name}
                 </button>
                 <div className="text-xs text-on-surface-variant">
-                  {labelFor(DOCUMENT_TYPES, doc.document_type)} • {formatSize(doc.file_size)} • {new Date(doc.created_at).toLocaleDateString()}
-                  {doc.is_public && <span className="text-emerald-400"> • Visible to all signed-in members</span>}
+                  {labelFor(DOCUMENT_TYPES, doc.document_type)}, {formatSize(doc.file_size)}, {new Date(doc.created_at).toLocaleDateString()}
+                  {doc.is_public && <span className="text-emerald-400">, Visible to all signed-in members</span>}
                 </div>
               </div>
             </div>
@@ -282,7 +282,7 @@ export default function DataRoomPage() {
     );
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto animate-in fade-in pb-12 space-y-6">
+    <div className="w-full animate-in fade-in pb-12 space-y-6">
       <AppHeader
         title="Data room"
         lead={<>Your pitch deck and diligence documents. Investor documents open only for investors you approve; internal documents stay with your team.</>}
@@ -306,7 +306,7 @@ export default function DataRoomPage() {
                   <ProfileLink profileId={req.investor_id} role="investor" className="text-sm font-semibold text-white hover:underline">
                     {req.investor?.name || "Investor"}
                   </ProfileLink>
-                  <div className="text-xs text-on-surface-variant">{req.investor?.headline || "Investor"} • {new Date(req.created_at).toLocaleDateString()}</div>
+                  <div className="text-xs text-on-surface-variant">{req.investor?.headline || "Investor"}, {new Date(req.created_at).toLocaleDateString()}</div>
                   {req.message && <p className="text-sm text-on-surface mt-2 whitespace-pre-wrap">&ldquo;{req.message}&rdquo;</p>}
                 </div>
                 <div className="flex gap-2 shrink-0">
@@ -318,7 +318,7 @@ export default function DataRoomPage() {
                       setExpiry("30");
                       setApproving(req);
                     }}
-                    className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500 text-black hover:bg-emerald-400"
+                    className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-primary text-on-primary hover:bg-primary/90"
                   >
                     Share data room
                   </button>
@@ -361,8 +361,8 @@ export default function DataRoomPage() {
                       <span className={row.status === "active" ? "text-emerald-400" : row.status === "expired" ? "text-amber-400" : "text-red-400"}>
                         {row.status === "active" ? "Active" : row.status === "expired" ? "Expired" : "Revoked"}
                       </span>
-                      {row.status === "active" && (row.expires_at ? ` until ${new Date(row.expires_at).toLocaleDateString()}` : " • no end date")}
-                      {" • "}
+                      {row.status === "active" && (row.expires_at ? ` until ${new Date(row.expires_at).toLocaleDateString()}` : ", no end date")}
+                      {", "}
                       {Number(row.views) > 0
                         ? `${row.views} file ${Number(row.views) === 1 ? "open" : "opens"}, last ${new Date(row.last_viewed_at!).toLocaleDateString()}`
                         : "Not opened yet"}
@@ -478,7 +478,7 @@ export default function DataRoomPage() {
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
             <button onClick={() => setApproving(null)} className="px-4 py-2 text-sm text-on-surface-variant hover:text-white">Cancel</button>
-            <button onClick={approve} disabled={busy} className="px-6 py-2 bg-emerald-500 text-black rounded-xl text-sm font-semibold hover:bg-emerald-400 disabled:opacity-50">
+            <button onClick={approve} disabled={busy} className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50">
               {busy ? "Sharing..." : "Share"}
             </button>
           </div>

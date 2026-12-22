@@ -117,7 +117,7 @@ export function PublicFooter() {
             &copy; {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.
           </p>
           {(COMPANY.cin || COMPANY.registeredAddress.length > 0) && (
-            <p className="text-[11px] text-on-surface-variant/80">
+            <p className="text-xs text-on-surface-variant/80">
               {COMPANY.cin && <>CIN: {COMPANY.cin}</>}
               {COMPANY.cin && COMPANY.registeredAddress.length > 0 && ". "}
               {COMPANY.registeredAddress.length > 0 && (

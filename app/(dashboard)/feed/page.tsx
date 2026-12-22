@@ -313,7 +313,7 @@ export default function FeedPage() {
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" /></div>;
 
   return (
-    <div className="w-full max-w-[1100px] mx-auto animate-in fade-in pb-12">
+    <div className="w-full animate-in fade-in pb-12">
       <AppHeader title="Community" lead="Progress, milestones and news from startups on AlloySphere." art="community">
         <button onClick={() => setShowCreate(true)}
           className="px-5 py-2 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all flex items-center gap-2">
@@ -352,12 +352,12 @@ export default function FeedPage() {
                           </Link>
                         )}
                       </div>
-                      <div className="text-xs text-on-surface-variant">{post.author?.headline} • {new Date(post.created_at).toLocaleDateString()}</div>
+                      <div className="text-xs text-on-surface-variant">{post.author?.headline}, {new Date(post.created_at).toLocaleDateString()}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] font-bold text-primary mb-3">
+                <div className="inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-primary mb-3">
                   {post.type.replace('_', ' ')}
                 </div>
                 
@@ -437,7 +437,7 @@ export default function FeedPage() {
                               <Link href={`/${comment.author?.role === 'investor' ? 'investor' : comment.author?.role === 'talent' ? 'talent' : 'profile'}/${comment.author?.id}`} className="text-sm font-bold text-white hover:underline">
                                 {comment.author?.name}
                               </Link>
-                              <span className="text-[10px] text-on-surface-variant">{new Date(comment.created_at).toLocaleDateString()}</span>
+                              <span className="text-xs text-on-surface-variant">{new Date(comment.created_at).toLocaleDateString()}</span>
                             </div>
                             <p className="text-sm text-on-surface-variant whitespace-pre-wrap">{comment.content}</p>
                           </div>
