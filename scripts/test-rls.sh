@@ -98,3 +98,9 @@ echo "== AI automation (00044) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261222000045_investor_saved_only.sql" >/dev/null
 echo "== Workflow sync (00045) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/80_workflow_sync_tests.sql" | tail -n 1
+
+# Team size follows the members (00046): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261222000046_team_size_follows_members.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261222000046_team_size_follows_members.sql" >/dev/null
+echo "== Team size (00046) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/90_team_size_tests.sql" | tail -n 1
