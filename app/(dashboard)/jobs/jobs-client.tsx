@@ -78,7 +78,9 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
       ]);
       if (oppsRes.error) {
         toast.error("Couldn't refresh opportunities. Showing the last saved list.");
-      } else {
+      } else if (profileRes.data || oppsRes.data.length > 0) {
+        // Signed-out visitors can't read roles from the browser and get an empty
+        // list with no error, so they keep the one the server sent.
         setOpportunities(oppsRes.data);
         setPage(1);
         setTotalPages(oppsRes.totalPages);

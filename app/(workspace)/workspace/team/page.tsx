@@ -81,16 +81,16 @@ export default function TeamPage() {
         )}
       </AppHeader>
 
-      <div className="glass-panel rounded-2xl border border-white/10 overflow-x-auto">
-        <div className="min-w-[520px]">
-          <div className="grid grid-cols-[1fr_7rem_7rem_4rem] gap-4 py-3 border-b border-white/5 text-xs text-on-surface-variant font-semibold">
+      <div className="glass-panel rounded-2xl border border-white/10">
+        <div>
+          <div className="grid grid-cols-[minmax(0,1fr)_5rem_4rem] gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_4rem] sm:gap-4 py-3 border-b border-white/5 text-xs text-on-surface-variant font-semibold">
             <span>Member</span>
             <span>Role</span>
-            <span>Status</span>
+            <span className="hidden sm:block">Status</span>
             <span></span>
           </div>
           {sorted.map((m: any) => (
-            <div key={m.id} className="grid grid-cols-[1fr_7rem_7rem_4rem] gap-4 py-4 border-b border-white/5 last:border-0 items-center transition-colors">
+            <div key={m.id} className="grid grid-cols-[minmax(0,1fr)_5rem_4rem] gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_4rem] sm:gap-4 py-4 border-b border-white/5 last:border-0 items-center transition-colors">
               <div className="flex items-center gap-3 min-w-0">
                 {m.profile?.avatar_url ? (
                   <OptimizedImage src={m.profile.avatar_url} alt={`${m.profile?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-full object-cover shrink-0" />
@@ -109,7 +109,7 @@ export default function TeamPage() {
                 m.role === "admin" ? "bg-sunshine text-graphite" :
                 "bg-white/5 text-on-surface-variant"
               }`}>{m.role}</span>
-              <span className="flex items-center gap-1.5">
+              <span className="hidden items-center gap-1.5 sm:flex">
                 <div className={`w-2 h-2 rounded-full ${m.status === "active" ? "bg-white" : "bg-white/30"}`} />
                 <span className="text-xs text-on-surface-variant first-letter:uppercase">{m.status}</span>
               </span>

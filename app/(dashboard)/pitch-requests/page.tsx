@@ -266,8 +266,8 @@ export default function PitchRequestsPage() {
                             </>
                           ) : (
                             "You requested a pitch"
-                          )}{" "}
-                         , {new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                          )}
+                          , {new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                         </div>
                       </div>
                     </div>
@@ -289,8 +289,7 @@ export default function PitchRequestsPage() {
                         </h3>
                         <p className="text-sm text-on-surface-variant">{investor.headline || "Investor"}</p>
                         <div className="text-xs text-on-surface-variant mt-1">
-                          {kindLabel} for <span className="font-semibold text-white">{startup.name || "your startup"}</span> •{" "}
-                          {new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                          {kindLabel} for <span className="font-semibold text-white">{startup.name || "your startup"}</span>, {new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                         </div>
                       </div>
                     </div>

@@ -335,7 +335,7 @@ export default function InvestorsDirectoryPage() {
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-xl font-semibold text-white">{inv.name}</h3>
+                    <h3 className="line-clamp-2 break-words text-xl font-semibold text-white">{inv.name}</h3>
                     {inv.firm_name && (
                       <p className="text-sm text-white font-medium truncate">{inv.firm_name}</p>
                     )}

@@ -20,6 +20,7 @@ export function TalentProfileClient({
   const [profile, setProfile] = useState<any>(initialProfile);
   const [loading, setLoading] = useState(!initialProfile);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
+  const [isFounder, setIsFounder] = useState(false);
   const router = useRouter();
 
   const loadData = async () => {
@@ -27,6 +28,7 @@ export function TalentProfileClient({
       const { data: myProf } = await profileService.getCurrentProfile();
       if (myProf) {
         setMyProfileId(myProf.id);
+        setIsFounder(myProf.role === "founder");
         const { data } = await profileService.getProfile(id);
         if (data) setProfile(data);
       }
@@ -61,14 +63,20 @@ export function TalentProfileClient({
   return (
     <>
       <ProfileTop role="talent" name={profile.name} avatarUrl={profile.avatar_url} headline={profile.headline || "Talent"} meta={profile.location}>
-        {myProfileId ? (
+        {myProfileId === id ? (
+          <Link href="/settings" className={quietButton}>
+            Edit profile
+          </Link>
+        ) : myProfileId ? (
           <>
             <button type="button" onClick={() => router.push(`/messages?to=${id}`)} className={actionButton}>
               Message
             </button>
-            <button type="button" onClick={() => router.push("/workspace/recruitment")} className={quietButton}>
-              Open your roles
-            </button>
+            {isFounder && (
+              <button type="button" onClick={() => router.push("/workspace/recruitment")} className={quietButton}>
+                Open your roles
+              </button>
+            )}
           </>
         ) : (
           <Link href="/login" className={actionButton}>

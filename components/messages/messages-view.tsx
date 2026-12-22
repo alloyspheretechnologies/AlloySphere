@@ -327,7 +327,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                           }`}
                         >
                           {m.content}
-                          <div className={`mt-1 text-xs ${mine ? "text-black/50" : "text-on-surface-variant"}`}>
+                          <div className={`mt-1 text-xs ${mine ? "text-graphite/70" : "text-on-surface-variant"}`}>
                             {formatTime(m.created_at)}
                           </div>
                         </div>
@@ -366,6 +366,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                 <button
                   type="submit"
                   disabled={!draft.trim() || sending}
+                  aria-label={sending ? "Sending" : "Send"}
                   className="px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 flex items-center gap-1"
                 >
                   <Icon name="send" className="text-[18px]" />
