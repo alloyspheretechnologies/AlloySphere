@@ -1,8 +1,14 @@
 import Link from "next/link";
 import { compensationSummary } from "@/lib/talent/compensation";
+import { ShareButtons } from "@/components/share/share-buttons";
+import { absoluteUrl } from "@/lib/share";
 import { Ledger, LedgerEmpty, LedgerRow, type Fact } from "./ledger";
 
 export interface FounderBoard {
+  /** Null when the startup page is not public, so there is nothing to share. */
+  publicPage: { slug: string; name: string } | null;
+  /** The founder has started on fundraising. */
+  raising: boolean;
   roles: any[];
   applications: any[];
   /** Investor-readiness score, 0-100. */
@@ -19,6 +25,8 @@ export interface TalentBoard {
   /** True when the roles are ranked on the person's skills, false when they are the newest. */
   personalised: boolean;
   matches: any[];
+  /** Every open role, before leaving out the ones applied to. */
+  openRoles: number;
 }
 export interface InvestorBoard {
   shortlisted: number;
@@ -36,7 +44,7 @@ export function founderFacts(b: FounderBoard): Fact[] {
   return [
     { count: b.roles.length, one: "open role", many: "open roles", href: "/workspace/recruitment" },
     { count: b.applications.filter(waiting).length, one: "application to review", many: "applications to review", href: "/workspace/recruitment" },
-    { count: b.investorRequests, one: "investor request to answer", many: "investor requests to answer", href: "/pitch-requests" },
+    ...(b.raising || b.investorRequests ? [{ count: b.investorRequests, one: "investor request to answer", many: "investor requests to answer", href: "/pitch-requests" }] : []),
     ...(b.dataRoomRequests ? [{ count: b.dataRoomRequests, one: "data room request", many: "data room requests", href: "/workspace/data-room" }] : []),
   ];
 }
@@ -77,7 +85,7 @@ export function FounderLists({ board: b }: { board: FounderBoard }) {
             })}
           </ul>
         ) : (
-          <LedgerEmpty>No roles are open. Post one with pay and it is matched to talent by skill.</LedgerEmpty>
+          <LedgerEmpty>No roles are open. Say who you need, and people with those skills see it.</LedgerEmpty>
         )}
       </Ledger>
       <div className="space-y-12">
@@ -90,18 +98,28 @@ export function FounderLists({ board: b }: { board: FounderBoard }) {
             </ul>
           ) : (
             <LedgerEmpty>
-              Nobody has applied yet. <Link href="/workspace/recruitment">Add pay to your roles</Link> so people know what they are applying for.
+              {b.roles.length ? "Nobody has applied yet. Send your page to classmates and groups who know this kind of work." : "Applicants show up here once you post a role."}
             </LedgerEmpty>
           )}
         </Ledger>
-        <Ledger title="Investors" action={{ label: "Find investors", href: "/investments" }}>
+        {b.publicPage && (
+          <Ledger title="Your public page" action={{ label: "Open it", href: `/startup/${b.publicPage.slug}` }}>
+            <ShareButtons
+              className="py-4"
+              url={absoluteUrl(`/startup/${b.publicPage.slug}`)}
+              text={b.roles.length ? `${b.publicPage.name} is looking for: ${b.roles.slice(0, 3).map((r) => r.title).join(", ")}` : `See what we are building at ${b.publicPage.name}`}
+              subject={b.publicPage.name}
+            />
+          </Ledger>
+        )}
+        {b.raising && <Ledger title="Investors" action={{ label: "Find investors", href: "/investments" }}>
           <Link href="/workspace/fundraising" className="group block py-4">
             <span className="block text-[17px] font-semibold leading-snug underline-offset-4 group-hover:underline">Your investor profile is {b.readiness}% complete</span>
             <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/12">
               <span className="block h-full rounded-full bg-white" style={{ width: `${b.readiness}%` }} />
             </span>
           </Link>
-        </Ledger>
+        </Ledger>}
       </div>
     </div>
   );
@@ -124,7 +142,9 @@ export function TalentLists({ board: b }: { board: TalentBoard }) {
             ))}
           </ul>
         ) : (
-          <LedgerEmpty>You have applied to every open role. New ones show up here as startups post them.</LedgerEmpty>
+          <LedgerEmpty>
+            {b.openRoles === 0 ? "No roles are open right now." : "You have applied to every open role."} New ones show up here as startups post them.
+          </LedgerEmpty>
         )}
         {!b.hasSkills && (
           <LedgerEmpty>

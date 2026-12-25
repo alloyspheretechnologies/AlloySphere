@@ -117,6 +117,8 @@ export default function HomePage() {
         });
 
         setFounder({
+          publicPage: myStartup.visibility === "public" && myStartup.status === "active" ? { slug: myStartup.slug, name: myStartup.name } : null,
+          raising: !!frRes.data || (docsRes.data?.length ?? 0) > 0,
           roles: oppsRes.data || [],
           applications: apps,
           readiness: score,
@@ -146,6 +148,7 @@ export default function HomePage() {
         accepted: (apps || []).filter((a: any) => a.status === "accepted").length,
         inProgress: (apps || []).filter((a: any) => ["applied", "reviewing", "interview"].includes(a.status)).length,
         saved: savedIds.size,
+        openRoles: opps?.length ?? 0,
         hasSkills: (prof.skills || []).length > 0,
         personalised,
         matches: matches.map((m) => ({ ...m.role, matchedSkills: m.matchedSkills })),

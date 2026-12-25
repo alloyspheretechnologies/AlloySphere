@@ -36,29 +36,15 @@ export function useSetupSteps(role: string, profile: any) {
           .limit(1)
           .maybeSingle();
         const id = startup?.id;
-        const [fr, docs, roles, members, verif, cohort] = id
+        const [roles, updates, members] = id
           ? await Promise.all([
-              count(supabase.from("startup_fundraising").select("startup_id", { count: "exact", head: true }).eq("startup_id", id)),
-              count(supabase.from("startup_documents").select("id", { count: "exact", head: true }).eq("startup_id", id)),
               count(supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("startup_id", id)),
+              count(supabase.from("startup_updates").select("id", { count: "exact", head: true }).eq("startup_id", id)),
               count(supabase.from("startup_members").select("id", { count: "exact", head: true }).eq("startup_id", id).eq("status", "active")),
-              count(supabase.from("startup_verifications").select("startup_id", { count: "exact", head: true }).eq("startup_id", id)),
-              count(supabase.from("cohort_applications").select("id", { count: "exact", head: true }).eq("startup_id", id)),
             ])
-          : [0, 0, 0, 0, 0, 0];
+          : [0, 0, 0];
         if (cancelled) return;
-        setSteps(
-          founderSteps({
-            hasBio: !!profile.bio,
-            hasStartup: !!id,
-            hasFundraising: fr > 0,
-            documents: docs,
-            roles,
-            teamSize: Math.max(members, startup?.team_size ?? 0),
-            verificationRequested: verif > 0,
-            cohortApplied: cohort > 0,
-          })
-        );
+        setSteps(founderSteps({ hasStartup: !!id, roles, updates, teamSize: Math.max(members, startup?.team_size ?? 0) }));
       } else if (role === "investor") {
         const [{ data: ip }, shortlisted, rsvped] = await Promise.all([
           supabase.from("investor_profiles").select("investment_thesis, preferred_industries, preferred_stages").eq("user_id", profile.id).maybeSingle(),

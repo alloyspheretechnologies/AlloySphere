@@ -152,7 +152,7 @@ export default async function OpportunityDetailPage({
               {[
                 { label: "Commitment", value: (opp.commitment?.replace("_", " ") || "Open").replace(/^./, (c) => c.toUpperCase()) },
                 { label: "Location", value: opp.location },
-                { label: "Pay", value: comp.pay || (opp.commitment === "equity_only" ? "Equity only" : "Not listed yet") },
+                { label: "Pay", value: comp.pay || (opp.commitment === "equity_only" ? "Equity only" : opp.pay_unpaid ? "Unpaid" : "Not listed yet") },
                 { label: "Equity", value: comp.equity?.replace(/\s*equity$/i, "") || "None listed" },
                 ...(opp.experience_level ? [{ label: "Experience", value: opp.experience_level }] : []),
               ].map((d) => (
@@ -162,7 +162,7 @@ export default async function OpportunityDetailPage({
                 </div>
               ))}
             </dl>
-            {!comp.pay && (
+            {!comp.pay && !opp.pay_unpaid && opp.commitment !== "equity_only" && (
               <p className="mt-4 text-[15px] leading-relaxed text-on-surface-variant">
                 {opp.startup_name} hasn&apos;t listed pay for this role yet. It&apos;s fair to ask about pay before an interview.
               </p>

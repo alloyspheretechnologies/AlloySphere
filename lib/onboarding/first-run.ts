@@ -13,14 +13,11 @@ export interface ChecklistStep {
 }
 
 export interface FounderFacts {
-  hasBio: boolean;
   hasStartup: boolean;
-  hasFundraising: boolean;
-  documents: number;
   roles: number;
+  /** Updates on the public page. */
+  updates: number;
   teamSize: number;
-  verificationRequested: boolean;
-  cohortApplied: boolean;
 }
 
 export interface TalentFacts {
@@ -39,15 +36,13 @@ export interface InvestorFacts {
   rsvped: boolean;
 }
 
+/** The shortest way to a first teammate. Fundraising, the data room and the cohort keep their own pages. */
 export function founderSteps(f: FounderFacts): ChecklistStep[] {
   return [
-    { key: "startup", label: "Create your startup profile", hint: "Name, one line on what you do, stage and sector.", action: "Create it", href: "/startup/create", done: f.hasStartup },
-    { key: "fundraising", label: "Fill in your investor profile", hint: "Your ask, traction and 3 to 5 key numbers.", action: "Add your numbers", href: "/workspace/fundraising", done: f.hasFundraising },
-    { key: "deck", label: "Upload your pitch deck", hint: "Only investors you approve can open it.", action: "Upload the deck", href: "/workspace/data-room", done: f.documents > 0 },
-    { key: "team", label: "Invite a co-founder or teammate", hint: "Investors look at the team first.", action: "Invite someone", href: "/workspace/team", done: f.teamSize > 1 },
-    { key: "role", label: "Post your first role with pay", hint: "Roles that show pay get more serious applicants.", action: "Post a role", href: "/workspace/recruitment", done: f.roles > 0 },
-    { key: "verify", label: "Get verified", hint: "Website, LinkedIn and DPIIT number, checked by our team.", action: "Request verification", href: "/workspace/settings", done: f.verificationRequested },
-    { key: "cohort", label: "Apply to the Investor-Ready Cohort", hint: "Free. Ends with an online demo day.", action: "Apply to the cohort", href: "/cohort", done: f.cohortApplied },
+    { key: "startup", label: "Put your project up", hint: "A name and one line on what it does. It gets its own public page.", action: "Create the page", href: "/startup/create", done: f.hasStartup },
+    { key: "role", label: "Say who you need", hint: "One role is enough. Say if it is paid, for equity or unpaid.", action: "Post a role", href: "/workspace/recruitment?new=1", done: f.roles > 0 },
+    { key: "update", label: "Show what works so far", hint: "Two lines on your prototype. People join work they can see.", action: "Post an update", href: "/feed?write=1", done: f.updates > 0 },
+    { key: "team", label: "Bring in your first teammate", hint: "Share your page, or invite someone you already know.", action: "Invite someone", href: "/workspace/team", done: f.teamSize > 1 },
   ];
 }
 

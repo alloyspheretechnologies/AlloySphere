@@ -15,6 +15,9 @@ import { toast } from "@/components/shared/toast";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { validateRoleTitle, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
 import { compensationSummary } from "@/lib/talent/compensation";
+import { ShareButtons } from "@/components/share/share-buttons";
+import { absoluteUrl } from "@/lib/share";
+import { refreshPublicPage } from "@/lib/startup/public-update";
 import { STATUS_COPY, daysSince, needsNudge, waitingLabel, type AppStatus } from "@/lib/talent/application-status";
 
 type ReviewStatus = "reviewing" | "interview" | "accepted" | "rejected";
@@ -64,7 +67,7 @@ export default function RecruitmentPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [commitment, setCommitment] = useState("full_time");
+  const [commitment, setCommitment] = useState("part_time");
   const [location, setLocation] = useState("Remote");
   const [equityRange, setEquityRange] = useState("");
   const [payMin, setPayMin] = useState("");
@@ -76,6 +79,8 @@ export default function RecruitmentPage() {
   const [actionNote, setActionNote] = useState("");
   const [skillsInput, setSkillsInput] = useState("");
   const [creating, setCreating] = useState(false);
+  /** The role just published, to share. */
+  const [published, setPublished] = useState<{ id: string; title: string; commitment: string | null } | null>(null);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
   const [appFilter, setAppFilter] = useState<string>("active");
 
@@ -111,6 +116,11 @@ export default function RecruitmentPage() {
   }, []);
   useLiveRefresh(loadData);
 
+  // The home page links straight to an empty role form.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("new")) setShowCreate(true);
+  }, []);
+
   const titleCheck = validateRoleTitle(title);
   const payCheck = parsePayRange({ min: payMin, max: payMax });
   const hasPay = payCheck.ok && (payCheck.min !== null || payCheck.max !== null);
@@ -138,7 +148,7 @@ export default function RecruitmentPage() {
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const { error } = await opportunityService.createOpportunity({
+      const { data: created, error } = await opportunityService.createOpportunity({
         startup_id: startup.id,
         title: cleanTitle,
         description: description.trim() || null,
@@ -161,7 +171,9 @@ export default function RecruitmentPage() {
         return;
       }
 
-      toast.success(`Published role "${cleanTitle}".`);
+      await refreshPublicPage(startup.slug);
+      if (created && startup.visibility === "public" && startup.status === "active") setPublished(created);
+      else toast.success(`Published role "${cleanTitle}".`);
       setShowCreate(false);
       setTitle("");
       setTitleTouched(false);
@@ -189,6 +201,7 @@ export default function RecruitmentPage() {
       status === "open" ? `"${opp.title}" is open for applications.` : `"${opp.title}" is ${status}. It no longer accepts applications.`
     );
     setOpportunities((prev) => prev.map((o) => (o.id === opp.id ? { ...o, status } : o)));
+    void refreshPublicPage(startup.slug);
   };
 
   const openAction = (app: any, status: ReviewStatus) => {
@@ -347,6 +360,7 @@ export default function RecruitmentPage() {
                         toast.error("Failed to delete role.");
                       } else {
                         toast.success(`Deleted role "${opp.title}".`);
+                        void refreshPublicPage(startup.slug);
                         setOpportunities((prev) => prev.filter((o) => o.id !== opp.id));
                         setApplications((prev) => prev.filter((a) => a.opportunity_id !== opp.id));
                       }
@@ -518,7 +532,7 @@ export default function RecruitmentPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               onBlur={() => setTitleTouched(true)}
-              placeholder="e.g. Founding Full-Stack Engineer"
+              placeholder="e.g. Backend Developer"
               maxLength={100}
               aria-invalid={titleTouched && !titleCheck.ok}
               aria-describedby="role-title-help"
@@ -561,7 +575,7 @@ export default function RecruitmentPage() {
             </div>
           </div>
           <fieldset className="space-y-2">
-            <legend className="text-sm text-on-surface-variant font-medium">Pay in ₹ (required)</legend>
+            <legend className="text-sm text-on-surface-variant font-medium">Pay in ₹ (or mark it unpaid below)</legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
                 type="text"
@@ -661,6 +675,24 @@ export default function RecruitmentPage() {
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal open={!!published} onClose={() => setPublished(null)} title="Your role is live" size="md">
+        {published && (
+          <div className="space-y-5">
+            <p className="text-on-surface-variant">
+              Most first teammates come from people you can already reach. Send the link to your class, club or hackathon group. They can read it without an account.
+            </p>
+            <ShareButtons
+              url={absoluteUrl(`/opportunities/${published.id}`)}
+              text={`${startup.name} is looking for a ${published.title} (${compensationSummary(published).label}).`}
+              subject={`${published.title} at ${startup.name}`}
+            />
+            <Link href="/feed?write=1" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+              Next, show what works so far
+            </Link>
+          </div>
+        )}
       </Modal>
 
       <Modal

@@ -7,7 +7,7 @@ import { progress, type ChecklistStep } from "@/lib/onboarding/first-run";
 const PIECE = { founder: 0, talent: 1, investor: 2 } as const;
 
 const READY: Record<string, { title: string; text: string; label: string; href: string }> = {
-  founder: { title: "Show investors what moved this week", text: "Startups that post progress give investors a reason to come back.", label: "Post an update", href: "/feed" },
+  founder: { title: "What moved this week?", text: "A short update keeps your page worth sharing and gives people a reason to join.", label: "Post an update", href: "/feed?write=1" },
   talent: { title: "Find your next role", text: "New roles are matched to your skills as startups post them.", label: "Browse roles", href: "/jobs" },
   investor: { title: "See who is raising now", text: "Follow a startup to see its progress as it happens.", label: "Browse startups", href: "/discover" },
 };

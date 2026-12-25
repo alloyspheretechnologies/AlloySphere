@@ -98,6 +98,12 @@ export function StartupProfileClient({
     if (profile?.role === "investor" && startup) return loadPitch(profile.id, startup.id);
   });
 
+  // The public copy of a startup has no owner_id, so check that someone is signed in first.
+  const isOwner = !!profile && profile.id === startup?.owner_id;
+
+  // Investors come to ask for a pitch and the founder is already on the team.
+  const hiring = opportunities.length > 0 && profile?.role !== "investor" && !isOwner;
+
   // A post that is also on the public page is listed once, as the update.
   const otherPosts = posts.filter((post) => !updates.some((u) => isSameUpdate(u, post.content)));
 
@@ -448,11 +454,22 @@ export function StartupProfileClient({
                     Request pitch
                   </button>
                 ))}
+              {hiring && (
+                <Link
+                  href={opportunities.length === 1 ? `/opportunities/${opportunities[0].id}` : "#open-roles"}
+                  onClick={() => setActiveTab("overview")}
+                  className="inline-flex items-center rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-on-primary"
+                >
+                  Join the team
+                </Link>
+              )}
               <button
                 onClick={handleFollow}
                 className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
                   isFollowing
                     ? "bg-white/10 text-white border border-white/10"
+                    : hiring
+                    ? "border border-white/30 text-white hover:border-white"
                     : "bg-primary text-on-primary hover:bg-primary/90"
                 }`}
               >
@@ -542,7 +559,7 @@ export function StartupProfileClient({
           )}
 
           {opportunities.length > 0 && (
-            <section className="glass-panel p-6 rounded-2xl border border-white/10">
+            <section id="open-roles" className="scroll-mt-24 glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold text-white">
                   Open roles
@@ -675,7 +692,7 @@ export function StartupProfileClient({
                     >
                       {opp.status}
                     </span>
-                    {profile?.id === startup.owner_id && (
+                    {isOwner && (
                       <button
                         onClick={async () => {
                           if (
@@ -772,7 +789,7 @@ export function StartupProfileClient({
                     {upd.content}
                   </p>
                 )}
-                {profile?.id === startup.owner_id && (
+                {isOwner && (
                   <button
                     type="button"
                     onClick={() => removeUpdate(upd)}

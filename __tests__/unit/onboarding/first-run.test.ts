@@ -3,11 +3,10 @@ import { founderSteps, investorSteps, progress, talentSteps } from '@/lib/onboar
 describe('first-run checklist', () => {
   it('marks founder steps from facts', () => {
     const steps = founderSteps({
-      hasBio: true, hasStartup: true, hasFundraising: true, documents: 1, roles: 0,
-      teamSize: 1, verificationRequested: false, cohortApplied: false,
+      hasStartup: true, roles: 0, updates: 0, teamSize: 1,
     });
-    expect(progress(steps)).toEqual({ done: 3, total: 7, percent: 43 });
-    expect(steps.find((s) => !s.done)?.key).toBe('team');
+    expect(progress(steps)).toEqual({ done: 1, total: 4, percent: 25 });
+    expect(steps.find((s) => !s.done)?.key).toBe('role');
   });
 
   it('talent needs 3 skills', () => {

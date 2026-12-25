@@ -12,7 +12,7 @@ import { AlloyStage } from "@/components/alloy/alloy-stage";
 import { BrandMark } from "@/components/layout/brand-mark";
 
 const ROLES = [
-  { id: "founder", title: "I’m building a startup", body: "Show progress, hire a team and reach investors.", colour: "#ffd23f" },
+  { id: "founder", title: "I’m building a startup", body: "Put your project up and find people to build it with.", colour: "#ffd23f" },
   { id: "talent", title: "I want to join a startup", body: "Find roles that match your skills and apply.", colour: "#ffffff" },
   { id: "investor", title: "I invest in startups", body: "Follow early-stage startups and request pitches.", colour: "#1c1e22" },
 ] as const;
