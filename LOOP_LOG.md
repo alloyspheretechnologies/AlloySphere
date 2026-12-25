@@ -60,7 +60,7 @@ Fixes are compared as impact x confidence / effort, each 1-5. These are judgemen
 
 ## Regression checks after loop 4
 
-44 of 44 existing founder, talent and investor flows, 263 of 263 unit tests, type check, lint and production build all pass. Three of the 44 scripts were updated for wording that changed on purpose. The repository's own browser smoke tests were not run.
+44 of 44 existing founder, talent and investor flows, 263 of 263 unit tests, type check, lint and production build all pass. Three of the 44 scripts were updated for wording that changed on purpose. So do the repository's 20 browser smoke and sign-in page tests.
 
 ## Why the loop stopped
 
