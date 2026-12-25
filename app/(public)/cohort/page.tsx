@@ -52,6 +52,8 @@ export default async function CohortPage() {
   }
 
   const applyClosed = !cohort.applications_open || (cohort.apply_by && new Date(`${cohort.apply_by}T23:59:59+05:30`) < new Date());
+  // Closed with no start date means it was put off, not that founders missed it.
+  const postponed = !cohort.applications_open && !cohort.starts_on;
   const seatsLeft = cohort.seats ? Math.max(cohort.seats - stats.accepted, 0) : null;
 
   return (
@@ -62,6 +64,12 @@ export default async function CohortPage() {
           text={`${cohort.name}: a free 4-week program to get investor-ready, ending in an online demo day.`}
         />
       </PageHeader>
+
+      {postponed && (
+        <p className="mb-6 text-lg font-semibold">
+          {cohort.name} is postponed. New dates will be announced on this page.
+        </p>
+      )}
 
       <dl className="grid grid-cols-2 overflow-hidden rounded-3xl bg-graphite text-cloud lg:grid-cols-4">
         {[
@@ -107,7 +115,7 @@ export default async function CohortPage() {
         </section>
 
         <aside className="space-y-4 self-start lg:sticky lg:top-24">
-          <CohortActions cohortId={cohort.id} cohortName={cohort.name} applicationsOpen={!applyClosed} />
+          <CohortActions cohortId={cohort.id} cohortName={cohort.name} applicationsOpen={!applyClosed} postponed={postponed} />
           <p className="text-sm text-on-surface-variant">
             AlloySphere introduces founders to investors. It does not promise funding.
           </p>

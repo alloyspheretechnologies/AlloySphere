@@ -148,7 +148,7 @@ export default function PricingPage() {
               <h3 className="text-2xl font-semibold">Investor-Ready Cohort</h3>
               <Price per="a cohort">{formatInr(PLANS.cohort_seat.amountPaise)}</Price>
               <p className="mt-2 text-sm font-semibold">
-                <span className="rounded bg-sunshine px-1.5 py-0.5 text-graphite">Cohort 1 (January 2027) is free</span>
+                <span className="rounded bg-sunshine px-1.5 py-0.5 text-graphite">Cohort 1 is free, dates to be announced</span>
               </p>
             </div>
             <ul className="space-y-3">

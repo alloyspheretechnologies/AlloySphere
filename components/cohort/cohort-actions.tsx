@@ -11,6 +11,7 @@ interface Props {
   cohortId: string;
   cohortName: string;
   applicationsOpen: boolean;
+  postponed?: boolean;
 }
 
 type Viewer =
@@ -29,7 +30,7 @@ const STATUS_COPY: Record<string, string> = {
 };
 
 /** Apply (founders) or RSVP (investors) for a cohort. */
-export function CohortActions({ cohortId, cohortName, applicationsOpen }: Props) {
+export function CohortActions({ cohortId, cohortName, applicationsOpen, postponed = false }: Props) {
   const [viewer, setViewer] = useState<Viewer>({ kind: "loading" });
   const [application, setApplication] = useState<{ id: string; status: string; why_now: string; biggest_gap: string | null } | null>(null);
   const [rsvp, setRsvp] = useState(false);
@@ -130,6 +131,22 @@ export function CohortActions({ cohortId, cohortName, applicationsOpen }: Props)
     "inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold bg-primary text-on-primary min-h-12 hover:opacity-90 disabled:opacity-60";
 
   if (viewer.kind === "loading") return <div className={box}><p className="text-sm text-on-surface-variant">Loading…</p></div>;
+
+  if (postponed && !application && viewer.kind !== "talent") {
+    return (
+      <div className={box}>
+        <h2 className="text-lg font-semibold text-white">Not open yet</h2>
+        <p className="text-sm text-on-surface-variant">
+          Applications and demo day RSVPs will open here once the new dates are set.
+        </p>
+        {rsvp && (
+          <button type="button" onClick={toggleRsvp} disabled={busy} className={button}>
+            {busy ? "Saving…" : "Cancel my RSVP"}
+          </button>
+        )}
+      </div>
+    );
+  }
 
   if (viewer.kind === "anon") {
     return (
