@@ -1,5 +1,6 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
+import { toPublicUpdate } from '@/lib/startup/public-update';
 import type { PostType } from '@/lib/types';
 
 export const postService = {
@@ -62,6 +63,25 @@ export const postService = {
       .single();
 
     return { data, error };
+  },
+
+  /**
+   * Put a post on the startup's public page, where people without an account
+   * can read it. `posts` stay visible to signed-in members only.
+   */
+  async publishToPublicPage(payload: { startup_id: string; author_id: string; content: string; type: PostType }) {
+    const update = toPublicUpdate(payload.content);
+    if (!update) return { error: new Error('Nothing to publish') };
+    const { error } = await getSupabaseBrowserClient()
+      .from('startup_updates')
+      .insert({ startup_id: payload.startup_id, author_id: payload.author_id, update_type: payload.type, ...update });
+    return { error };
+  },
+
+  /** Take an update off the public page. The post in the community stays. */
+  async removeFromPublicPage(updateId: string) {
+    const { data, error } = await getSupabaseBrowserClient().from('startup_updates').delete().eq('id', updateId).select('id');
+    return { error: error ?? (data?.length ? null : new Error('Update not found')) };
   },
 
   /**

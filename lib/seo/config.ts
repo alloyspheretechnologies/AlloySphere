@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 
+// NEXT_PUBLIC_SITE_URL first, as in lib/services/email.service.ts: shared links,
+// the sitemap and emails must all point at the same address.
 const RAW_SITE_URL =
-  process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://alloysphere.online";
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+  process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+  "https://alloysphere.online";
 
 /**
  * Normalized production base URL without trailing slash.

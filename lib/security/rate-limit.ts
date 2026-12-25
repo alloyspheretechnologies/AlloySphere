@@ -54,6 +54,7 @@ export const RATE_LIMITS = {
   oauthToken: { name: 'oauth:token:ip', limit: 600, windowSec: 60 },
   mcpPerConnection: { name: 'mcp:connection', limit: 120, windowSec: 60 },
   aiActionDecision: { name: 'automation:decision:user', limit: 60, windowSec: 60 * 10 },
+  publicPageRefresh: { name: 'startup:refresh:user', limit: 60, windowSec: 60 * 10 },
   autopilotRun: { name: 'automation:autopilot:user', limit: 6, windowSec: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 

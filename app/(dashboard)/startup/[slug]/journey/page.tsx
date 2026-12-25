@@ -105,7 +105,8 @@ export default async function StartupJourneyPage({
                     dateTime={upd.created_at}
                     className="text-xs text-on-surface-variant"
                   >
-                    {new Date(upd.created_at).toLocaleDateString("en-US", {
+                    {new Date(upd.created_at).toLocaleDateString("en-IN", {
+                      timeZone: "Asia/Kolkata",
                       year: "numeric",
                       month: "short",
                       day: "numeric",
@@ -116,7 +117,7 @@ export default async function StartupJourneyPage({
                   {upd.title}
                 </h3>
                 {upd.content && (
-                  <p className="text-sm text-on-surface-variant leading-relaxed">
+                  <p className="whitespace-pre-line text-sm text-on-surface-variant leading-relaxed">
                     {upd.content}
                   </p>
                 )}

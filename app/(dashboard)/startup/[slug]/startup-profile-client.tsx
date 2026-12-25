@@ -8,6 +8,8 @@ import { StartupBadgeRow } from "@/components/trust/startup-badges";
 import { useStartupBadges } from "@/lib/trust/use-startup-badges";
 import { ShareButtons } from "@/components/share/share-buttons";
 import { absoluteUrl } from "@/lib/share";
+import { isSameUpdate, refreshPublicPage } from "@/lib/startup/public-update";
+import { postService } from "@/lib/services/post.service";
 import Link from "next/link";
 import Image from "next/image";
 import { startupService } from "@/lib/services/startup.service";
@@ -52,7 +54,7 @@ export function StartupProfileClient({
   const [opportunities, setOpportunities] = useState<any[]>(initialOpportunities);
   const [members, setMembers] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
-  const [updates] = useState<PublicStartupUpdate[]>(initialUpdates);
+  const [updates, setUpdates] = useState<PublicStartupUpdate[]>(initialUpdates);
   const [loading, setLoading] = useState(!initialStartup);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -95,6 +97,21 @@ export function StartupProfileClient({
   useLiveRefresh(() => {
     if (profile?.role === "investor" && startup) return loadPitch(profile.id, startup.id);
   });
+
+  // A post that is also on the public page is listed once, as the update.
+  const otherPosts = posts.filter((post) => !updates.some((u) => isSameUpdate(u, post.content)));
+
+  const removeUpdate = async (upd: PublicStartupUpdate) => {
+    if (!confirm(`Remove "${upd.title}" from your public page? It stays in the community if you posted it there.`)) return;
+    const { error } = await postService.removeFromPublicPage(upd.id);
+    if (error) {
+      toast.error("Couldn't remove the update. Please try again.");
+      return;
+    }
+    setUpdates((prev) => prev.filter((u) => u.id !== upd.id));
+    toast.success("Removed from your public page.");
+    await refreshPublicPage(startup.slug);
+  };
 
   const loadData = async () => {
     try {
@@ -506,6 +523,24 @@ export function StartupProfileClient({
             </section>
           )}
 
+          {updates.length > 0 && (
+            <section className="glass-panel p-6 rounded-2xl border border-white/10">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-xl font-bold text-white">Latest update</h2>
+                <Link href={`/startup/${startup.slug}/journey`} className="shrink-0 text-[15px] font-medium underline underline-offset-4">
+                  All updates
+                </Link>
+              </div>
+              <h3 className="mt-3 max-w-[46rem] text-lg font-semibold">{updates[0].title}</h3>
+              {updates[0].content && (
+                <p className="mt-1 max-w-[46rem] whitespace-pre-line text-lg leading-relaxed text-on-surface">{updates[0].content}</p>
+              )}
+              <time dateTime={updates[0].created_at} className="mt-2 block text-[15px] text-on-surface-variant">
+                {new Date(updates[0].created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}
+              </time>
+            </section>
+          )}
+
           {opportunities.length > 0 && (
             <section className="glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center justify-between mb-4">
@@ -733,14 +768,23 @@ export function StartupProfileClient({
                   </span>
                 </div>
                 {upd.content && (
-                  <p className="text-sm text-on-surface-variant leading-relaxed">
+                  <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-line">
                     {upd.content}
                   </p>
                 )}
+                {profile?.id === startup.owner_id && (
+                  <button
+                    type="button"
+                    onClick={() => removeUpdate(upd)}
+                    className="mt-2 min-h-10 text-sm font-semibold text-red-400 hover:underline"
+                  >
+                    Remove from public page
+                  </button>
+                )}
               </div>
             ))}
-          {posts.length > 0 ? (
-            posts.map((post: any) => (
+          {otherPosts.length > 0 ? (
+            otherPosts.map((post: any) => (
               <div
                 key={post.id}
                 className="glass-panel p-5 rounded-xl border border-white/10"

@@ -4,6 +4,9 @@ import { Icon } from "@/components/ui/icon";
 import { Art } from "@/components/alloy/art";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
+import { ShareButtons } from "@/components/share/share-buttons";
+import { absoluteUrl } from "@/lib/share";
+import { canBePublic, refreshPublicPage, toPublicUpdate } from "@/lib/startup/public-update";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -40,6 +43,11 @@ export default function FeedPage() {
   const [newContent, setNewContent] = useState("");
   const [postType, setPostType] = useState<any>("general_update");
   const [posting, setPosting] = useState(false);
+  /** The startup this person owns, when its page is public. */
+  const [publicStartup, setPublicStartup] = useState<{ id: string; slug: string; name: string } | null>(null);
+  const [showPublicly, setShowPublicly] = useState(true);
+  /** Set after an update goes on the public page: what to share. */
+  const [justPublished, setJustPublished] = useState<string | null>(null);
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [docFiles, setDocFiles] = useState<File[]>([]);
 
@@ -75,6 +83,17 @@ export default function FeedPage() {
     try {
       const { data: prof } = await profileService.getCurrentProfile();
       setProfile(prof);
+      if (prof) {
+        const { data: owned } = await getSupabaseBrowserClient()
+          .from("startup_members")
+          .select("startup:startups!inner(id, slug, name, visibility, status)")
+          .eq("user_id", prof.id)
+          .eq("role", "owner")
+          .limit(1)
+          .maybeSingle();
+        const s = owned?.startup as any;
+        setPublicStartup(s?.visibility === "public" && s?.status === "active" ? { id: s.id, slug: s.slug, name: s.name } : null);
+      }
 
       try {
         const { page, liked } = await fetchPostsPage(0, prof);
@@ -123,6 +142,11 @@ export default function FeedPage() {
   };
 
   useEffect(() => { loadData(); }, []);
+
+  // "Post an update" links elsewhere open the form straight away.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("write")) setShowCreate(true);
+  }, []);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -191,7 +215,24 @@ export default function FeedPage() {
         return;
       }
 
-      toast.success("Post published to the community feed.");
+      // The post is saved. If the public copy fails, say so instead of claiming it is out there.
+      const goesPublic = !!publicStartup && showPublicly && canBePublic(postType) && !!newContent.trim();
+      if (goesPublic) {
+        const { error: publicErr } = await postService.publishToPublicPage({
+          startup_id: publicStartup.id,
+          author_id: profile.id,
+          content: newContent,
+          type: postType,
+        });
+        if (publicErr) {
+          toast.error("Posted to the community. Your public page didn't update.");
+        } else {
+          await refreshPublicPage(publicStartup.slug);
+          setJustPublished(toPublicUpdate(newContent)?.title ?? "");
+        }
+      } else {
+        toast.success("Posted. Only signed-in members can see it.");
+      }
       setShowCreate(false); setNewContent(""); setMediaFiles([]); setDocFiles([]); setPostType("general_update");
       await loadData();
     } catch (e) {
@@ -571,6 +612,19 @@ export default function FeedPage() {
             </div>
           )}
 
+          {publicStartup &&
+            (canBePublic(postType) ? (
+              <label className="flex items-start gap-3 text-[15px] leading-snug">
+                <input type="checkbox" checked={showPublicly} onChange={(e) => setShowPublicly(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" />
+                <span>
+                  Show the text on {publicStartup.name}&apos;s public page
+                  <span className="mt-0.5 block text-sm text-on-surface-variant">Anyone with the link can read it without an account. Files stay with signed-in members.</span>
+                </span>
+              </label>
+            ) : (
+              <p className="text-sm text-on-surface-variant">Only signed-in members can see this type of post.</p>
+            ))}
+
           <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
             <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm text-on-surface-variant hover:text-white">Cancel</button>
             <button onClick={handlePost} disabled={(!newContent.trim() && mediaFiles.length === 0 && docFiles.length === 0) || posting}
@@ -579,6 +633,24 @@ export default function FeedPage() {
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal open={justPublished !== null && !!publicStartup} onClose={() => setJustPublished(null)} title="Your update is public" size="md">
+        {publicStartup && (
+          <div className="space-y-5">
+            <p className="text-on-surface-variant">
+              Send the page to people who might help you build {publicStartup.name}. They can read it without an account.
+            </p>
+            <ShareButtons
+              url={absoluteUrl(`/startup/${publicStartup.slug}`)}
+              text={`${publicStartup.name} update: ${justPublished}`}
+              subject={`${publicStartup.name}: ${justPublished}`}
+            />
+            <Link href={`/startup/${publicStartup.slug}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+              See your page
+            </Link>
+          </div>
+        )}
       </Modal>
     </div>
   );
