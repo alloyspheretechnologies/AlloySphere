@@ -35,6 +35,9 @@ async function handle(req: Request): Promise<Response> {
 
     const handler = createMcpHandler(() => buildMcpServer(db, conn, origin), {
       maxRequestBodySize: 256 * 1024,
+      // The tools never change while an app is connected, so there is nothing to
+      // listen for. An open stream would only run until the function times out.
+      maxSubscriptions: 0,
       onerror: (err) => console.error('[mcp] request error', err.message),
     });
     return await handler.fetch(req);

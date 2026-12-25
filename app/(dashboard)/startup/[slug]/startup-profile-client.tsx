@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { StartupBadgeRow } from "@/components/trust/startup-badges";
 import { useStartupBadges } from "@/lib/trust/use-startup-badges";
 import { ShareButtons } from "@/components/share/share-buttons";
+import { StartYourOwn } from "@/components/share/start-your-own";
 import { absoluteUrl } from "@/lib/share";
 import { isSameUpdate, refreshPublicPage } from "@/lib/startup/public-update";
 import { postService } from "@/lib/services/post.service";
@@ -856,6 +857,8 @@ export function StartupProfileClient({
           ) : null}
         </section>
       )}
+
+      <StartYourOwn />
 
       {/* Pitch Request Modal */}
       <Modal

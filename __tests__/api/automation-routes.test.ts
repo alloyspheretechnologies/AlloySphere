@@ -109,4 +109,42 @@ describe('/api/mcp', () => {
     expect(await names('talent')).toEqual(['draft_application', 'find_roles', 'get_my_profile', 'list_drafts', 'read_role', 'withdraw_draft']);
     expect(await names('investor')).toEqual(['find_startups', 'get_my_thesis', 'list_pitches', 'read_document', 'read_startup', 'save_pitch_report']);
   });
+  it('does not hold a stream open for changes it never sends', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockVerify.mockResolvedValue({ id: 'c', role: 'founder', profileId: 'p-1', clientId: 'x', clientName: 'Claude' });
+    const res = await mcp(new Request('https://alloysphere.online/api/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: 'Bearer good',
+        'mcp-protocol-version': '2026-07-28',
+        'mcp-method': 'subscriptions/listen',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'subscriptions/listen',
+        params: {
+          notifications: { toolsListChanged: true },
+          _meta: {
+            'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+            'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' },
+            'io.modelcontextprotocol/clientCapabilities': {},
+          },
+        },
+      }),
+    }));
+    const reader = res.body!.getReader();
+    const read = async () => {
+      let text = '';
+      for (let part = await reader.read(); !part.done; part = await reader.read()) text += new TextDecoder().decode(part.value);
+      return text;
+    };
+    let timer: NodeJS.Timeout;
+    const body = await Promise.race([read(), new Promise<string>((r) => { timer = setTimeout(() => r('still open'), 1000); })]);
+    clearTimeout(timer!);
+    await reader.cancel();
+    expect(body).toContain('Subscription limit reached');
+  });
 });

@@ -7,6 +7,7 @@ import { createPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/config";
 import { getPublicOpportunityById, getStartupBadges } from "@/lib/seo/public-data";
 import { StartupBadgeRow } from "@/components/trust/startup-badges";
 import { ShareButtons } from "@/components/share/share-buttons";
+import { StartYourOwn } from "@/components/share/start-your-own";
 import { absoluteUrl } from "@/lib/share";
 import { buildJobPostingSchema, buildWebPageSchema } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -179,6 +180,8 @@ export default async function OpportunityDetailPage({
           </Link>
         </footer>
       </article>
+
+      <StartYourOwn />
     </div>
   );
 }
