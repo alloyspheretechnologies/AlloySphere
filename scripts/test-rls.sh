@@ -104,3 +104,9 @@ echo "== Workflow sync (00045) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261222000046_team_size_follows_members.sql" >/dev/null
 echo "== Team size (00046) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/90_team_size_tests.sql" | tail -n 1
+
+# Task rules (00047): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261226000047_task_rules.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261226000047_task_rules.sql" >/dev/null
+echo "== Task rules (00047) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/100_task_rules_tests.sql" | tail -n 1

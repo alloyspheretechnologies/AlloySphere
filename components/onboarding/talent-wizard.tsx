@@ -12,6 +12,7 @@ const SKILL_OPTIONS = [
   "UI/UX Design", "Figma", "Product Management", "Data Science",
   "Machine Learning", "DevOps", "Swift", "Kotlin", "Flutter",
   "Blockchain", "Growth Marketing", "Content Strategy", "Sales",
+  "Java", "C / C++", "Embedded Systems", "IoT", "Robotics", "CAD / SolidWorks", "Video Editing",
 ];
 
 export default function TalentWizard() {
@@ -28,6 +29,7 @@ export default function TalentWizard() {
 
   // Step 2: Skills
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [customSkill, setCustomSkill] = useState("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
 
@@ -35,6 +37,15 @@ export default function TalentWizard() {
     setSelectedSkills((prev) =>
       prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
     );
+  };
+
+  // Skills typed by hand sit in the same list as the suggested ones.
+  const addSkill = () => {
+    const typed = customSkill.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!typed) return;
+    const known = [...SKILL_OPTIONS, ...selectedSkills].find((s) => s.toLowerCase() === typed.toLowerCase());
+    setSelectedSkills((prev) => (known && prev.includes(known) ? prev : [...prev, known ?? typed]));
+    setCustomSkill("");
   };
 
   const handleComplete = async () => {
@@ -128,8 +139,10 @@ export default function TalentWizard() {
           <div>
             <label className="text-sm text-on-surface-variant font-medium block mb-3">Skills * (select at least 1)</label>
             <div className="flex flex-wrap gap-2">
-              {SKILL_OPTIONS.map((skill) => (
+              {[...SKILL_OPTIONS, ...selectedSkills.filter((s) => !SKILL_OPTIONS.includes(s))].map((skill) => (
                 <button
+                  type="button"
+                  aria-pressed={selectedSkills.includes(skill)}
                   key={skill}
                   onClick={() => toggleSkill(skill)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
@@ -141,6 +154,17 @@ export default function TalentWizard() {
                   {skill}
                 </button>
               ))}
+            </div>
+            <div className="mt-4 flex gap-2">
+              <input aria-label="Add a skill that isn't listed" type="text" value={customSkill} maxLength={40}
+                onChange={(e) => setCustomSkill(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }}
+                className="min-w-0 flex-1 bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
+                placeholder="Not listed? Type it here" />
+              <button type="button" onClick={addSkill} disabled={!customSkill.trim()}
+                className="shrink-0 rounded-lg border border-white/30 px-5 text-sm font-semibold text-white hover:border-white disabled:opacity-40">
+                Add
+              </button>
             </div>
           </div>
 

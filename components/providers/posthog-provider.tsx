@@ -5,7 +5,8 @@ import { analyticsService } from '@/lib/services/analytics.service';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuthStore();
+  const { user, role } = useAuthStore();
+  const userId = user?.id;
 
   useEffect(() => {
     // Initialize PostHog
@@ -14,16 +15,11 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Identify user when auth state changes
-    if (user) {
-      analyticsService.identify(user.id, {
-        email: user.email,
-        name: user.user_metadata?.full_name,
-      });
-    } else {
-      analyticsService.reset();
-    }
-  }, [user]);
+    // "No user" is also true while the session loads, so signing out (useAuthStore)
+    // does the reset; doing it here gave every visitor a new id on every page load.
+    if (userId) analyticsService.identify(userId, role ? { role } : undefined);
+  }, [userId, role]);
 
-  // Pageviews are captured by posthog-js itself (capture_pageview: true in analyticsService.init).
+  // Pageviews are captured by posthog-js itself (capture_pageview in analyticsService.init).
   return <>{children}</>;
 }

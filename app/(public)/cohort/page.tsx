@@ -10,13 +10,18 @@ import { absoluteUrl } from '@/lib/share';
 
 const COHORT_SLUG = 'cohort-1';
 
-export const metadata: Metadata = createPageMetadata({
-  title: 'Investor-Ready Cohort 1 – Free 4-week founder program and demo day',
-  description:
-    'A free 4-week program for early-stage Indian founders: get your profile, metrics and pitch investor-ready, then pitch at an online demo day in front of invited investors.',
+export async function generateMetadata(): Promise<Metadata> {
+  const { cohort } = await getCohortOverview(COHORT_SLUG);
+  const open = !!cohort?.applications_open;
+  return createPageMetadata({
+  title: open ? 'Investor-Ready Cohort 1 – Free 4-week founder program and demo day' : 'Investor-Ready Cohort – Dates to be announced',
+  description: open
+    ? 'A free 4-week program for early-stage Indian founders: get your profile, metrics and pitch investor-ready, then pitch at an online demo day in front of invited investors.'
+    : 'A planned free 4-week program for early-stage Indian founders, ending in an online demo day. It is not taking applications now. New dates will be posted here.',
   path: '/cohort',
   keywords: ['startup cohort India', 'demo day', 'investor ready', 'pre-seed founders', 'AlloySphere cohort'],
-});
+  });
+}
 
 function formatDate(value: string | null, withTime = false) {
   if (!value) return 'To be announced';

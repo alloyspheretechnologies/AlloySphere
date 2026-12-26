@@ -89,7 +89,11 @@ describe('return to the connector question', () => {
     expect(res.headers.get('location')).toBe('https://alloysphere.online/automation/connect?request=1');
     expect(res.headers.get('set-cookie')).toContain('after_login=;');
   });
-  it.each(['//evil.example', 'https://evil.example/automation/connect', '/admin'])('ignores %s', async (path) => {
+  it('goes back to a page opened from an email', async () => {
+    mockReturnTo = '/workspace/tasks';
+    expect((await call()).headers.get('location')).toBe('https://alloysphere.online/workspace/tasks');
+  });
+  it.each(['//evil.example', 'https://evil.example/automation/connect', '/\\evil.example'])('ignores %s', async (path) => {
     mockReturnTo = path;
     expect((await call()).headers.get('location')).toBe('https://alloysphere.online/home');
   });

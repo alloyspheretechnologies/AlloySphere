@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { analyticsService } from '@/lib/services/analytics.service';
 import { MAX_INTRO_REQUESTS_PER_30_DAYS, MAX_PENDING_INTRO_REQUESTS } from '@/lib/automation/limits';
 import type { PitchRequest, PitchRequestInsert } from '@/lib/types';
 
@@ -41,6 +42,7 @@ export const pitchRequestService = {
       .select()
       .single();
 
+    if (!error) analyticsService.track('pitch_request_sent', { from: 'investor' });
     return { data: request as PitchRequest | null, error };
   },
 
@@ -74,6 +76,7 @@ export const pitchRequestService = {
       .select()
       .single();
 
+    if (!error) analyticsService.track('pitch_request_sent', { from: 'founder' });
     return { data: request as PitchRequest | null, error };
   },
 
@@ -176,6 +179,8 @@ export const pitchRequestService = {
       .eq('id', requestId)
       .select('*')
       .single();
+
+    if (!error && status === 'accepted') analyticsService.track('connection_accepted', { from: data?.initiated_by ?? null });
 
     // The investor is notified by the database (trigger notify_pitch_response).
 

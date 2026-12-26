@@ -83,25 +83,25 @@ export default function WorkspaceSettingsPage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm text-on-surface-variant font-medium">Startup name</label>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)}
+              <label htmlFor="ws-name" className="text-sm text-on-surface-variant font-medium">Startup name</label>
+              <input id="ws-name" type="text" value={name} onChange={(e) => setName(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm text-on-surface-variant font-medium">Industry</label>
-              <input type="text" value={industry} onChange={(e) => setIndustry(e.target.value)}
+              <label htmlFor="ws-industry" className="text-sm text-on-surface-variant font-medium">Industry</label>
+              <input id="ws-industry" type="text" value={industry} onChange={(e) => setIndustry(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm text-on-surface-variant font-medium">Stage</label>
-              <select value={stage} onChange={(e) => setStage(e.target.value)}
+              <label htmlFor="ws-stage" className="text-sm text-on-surface-variant font-medium">Stage</label>
+              <select id="ws-stage" value={stage} onChange={(e) => setStage(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none appearance-none">
                 {["idea", "mvp", "seed", "series_a", "series_b", "growth"].map(s => <option key={s} value={s} >{stageName(s)}</option>)}
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm text-on-surface-variant font-medium">Visibility</label>
-              <select value={visibility} onChange={(e) => setVisibility(e.target.value)}
+              <label htmlFor="ws-visibility" className="text-sm text-on-surface-variant font-medium">Visibility</label>
+              <select id="ws-visibility" value={visibility} onChange={(e) => setVisibility(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none appearance-none">
                 <option value="public">Public (Discoverable)</option>
                 <option value="private">Private (Members Only)</option>
@@ -109,8 +109,8 @@ export default function WorkspaceSettingsPage() {
               </select>
             </div>
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm text-on-surface-variant font-medium">Description</label>
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)}
+              <label htmlFor="ws-description" className="text-sm text-on-surface-variant font-medium">Description</label>
+              <textarea id="ws-description" value={description} onChange={(e) => setDescription(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none min-h-[100px] resize-none" />
             </div>
           </div>

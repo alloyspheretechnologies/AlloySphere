@@ -1,5 +1,6 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { sanitizeSearchInput } from '@/lib/utils';
+import { analyticsService } from '@/lib/services/analytics.service';
 import { safeQuery } from '@/lib/utils/safe-query';
 import type { Startup, StartupInsert, StartupUpdate, StartupMember, StartupDashboardView } from '@/lib/types';
 
@@ -36,7 +37,10 @@ export const startupService = {
         .select()
         .single();
 
-      if (!error) return { data: startup as Startup | null, error: null };
+      if (!error) {
+        analyticsService.track('startup_created', { stage: startup?.stage ?? null });
+        return { data: startup as Startup | null, error: null };
+      }
       lastError = error;
       const slugTaken = error.code === '23505' && /slug/i.test(`${error.message} ${error.details ?? ''}`);
       if (!slugTaken) break;

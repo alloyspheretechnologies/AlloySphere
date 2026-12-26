@@ -15,6 +15,7 @@ jest.mock('next/server', () => {
       this.nextUrl = {
         pathname: parsedUrl.pathname,
         searchParams: parsedUrl.searchParams,
+        search: parsedUrl.search,
         clone: () => new URL(url),
       };
       this.cookies = {
@@ -30,6 +31,7 @@ jest.mock('next/server', () => {
     NextResponse: {
       redirect: jest.fn().mockImplementation((url: URL) => ({
         headers: { get: (key: string) => key === 'location' ? url.toString() : null },
+        cookies: { set: jest.fn() },
       })),
       next: jest.fn().mockImplementation((args) => ({
         headers: { get: () => null },
@@ -170,5 +172,29 @@ describe('System Routing & Middleware', () => {
 
     const res = await middleware(createRequest('/home'));
     expect(new URL(res.headers.get('location')!).pathname).toBe('/role-selection');
+  });
+
+  it('remembers where a signed-out visitor was going, but not background prefetches', async () => {
+    const setCookie = jest.fn();
+    const { NextResponse } = jest.requireMock('next/server');
+    const signedOut = () => ({ auth: { getClaims: jest.fn().mockResolvedValue({ data: null, error: null }) } });
+    const visit = async (path: string, headers?: Record<string, string>) => {
+      setCookie.mockClear();
+      (createServerClient as jest.Mock).mockImplementationOnce(signedOut);
+      NextResponse.redirect.mockImplementationOnce((url: URL) => ({
+        headers: { get: (k: string) => (k === 'location' ? url.toString() : null) },
+        cookies: { set: setCookie },
+      }));
+      const req = createRequest(path);
+      if (headers) Object.assign(req, { headers: { get: (k: string) => headers[k] ?? null } });
+      const res = await middleware(req);
+      expect(new URL(res.headers.get('location')!).pathname).toBe('/login');
+    };
+    await visit('/workspace/tasks');
+    expect(setCookie).toHaveBeenCalledWith('after_login', '/workspace/tasks', expect.anything());
+    await visit('/workspace/tasks', { 'next-router-prefetch': '1' });
+    expect(setCookie).not.toHaveBeenCalled();
+    await visit('/home');
+    expect(setCookie).not.toHaveBeenCalled();
   });
 });

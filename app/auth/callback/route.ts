@@ -51,7 +51,7 @@ export async function GET(request: Request) {
 
         if (profile?.onboarding_complete) {
           const returnTo = safeRelativePath(cookieStore.get('after_login')?.value);
-          redirectUrl = `${origin}${returnTo?.startsWith('/automation/connect') ? returnTo : '/home'}`;
+          redirectUrl = `${origin}${returnTo ?? '/home'}`;
         } else if (pendingRole || (profile?.role && profile.role !== 'talent')) {
           // Role was explicitly selected (either via cookie or previously saved in DB)
           redirectUrl = `${origin}/onboarding`;

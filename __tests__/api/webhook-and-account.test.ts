@@ -25,10 +25,18 @@ jest.mock('@/lib/email/recipients', () => {
   };
 });
 
+const mockList = jest.fn().mockResolvedValue({ data: [], error: null });
+const mockRemove = jest.fn().mockResolvedValue({ error: null });
 const mockDeleteUser = jest.fn().mockResolvedValue({ error: null });
 jest.mock('@/lib/supabase/server', () => ({
   createSupabaseAdminClient: async () => ({
     auth: { admin: { deleteUser: mockDeleteUser } },
+    storage: {
+      from: (bucket: string) => ({
+        list: (folder: string) => mockList(bucket, folder),
+        remove: (paths: string[]) => mockRemove(bucket, paths),
+      }),
+    },
   }),
 }));
 
@@ -77,6 +85,8 @@ beforeEach(() => {
   mockFinish.mockClear();
   mockResolve.mockReset().mockResolvedValue(recipient());
   mockDeleteUser.mockClear();
+  mockList.mockReset().mockResolvedValue({ data: [], error: null });
+  mockRemove.mockReset().mockResolvedValue({ error: null });
   jest.spyOn(console, 'error').mockImplementation(() => {});
   process.env.NEXT_PUBLIC_SITE_URL = 'https://alloysphere.online';
 });
@@ -179,8 +189,27 @@ describe('delete account', () => {
     expect(mockDeleteUser).toHaveBeenCalledWith('auth-1');
   });
 
+  it('removes the uploaded files, nested data room files included, after the account', async () => {
+    mockGetAuthContext.mockResolvedValue({ user: { id: 'auth-3' }, supabase: { auth: { signOut: jest.fn() } } });
+    mockList.mockImplementation(async (bucket: string, folder: string) => {
+      if (bucket === 'avatars') return { data: [{ name: 'me.png', id: 'f1' }], error: null };
+      if (bucket === 'startup_documents' && folder === 'auth-3') return { data: [{ name: 's-1', id: null }], error: null };
+      if (bucket === 'startup_documents') return { data: [{ name: 'deck.pdf', id: 'f2' }], error: null };
+      return { data: [], error: null };
+    });
+    mockRemove.mockImplementation(async () => {
+      expect(mockDeleteUser).toHaveBeenCalled();
+      return { error: null };
+    });
+    const res = await deleteAccount(new Request('https://alloysphere.online/api/auth/delete-account', { method: 'POST', headers: { origin: 'https://alloysphere.online' } }));
+    expect(res.status).toBe(200);
+    expect(mockRemove).toHaveBeenCalledWith('avatars', ['auth-3/me.png']);
+    expect(mockRemove).toHaveBeenCalledWith('startup_documents', ['auth-3/s-1/deck.pdf']);
+  });
+
   it('hides internal errors', async () => {
     mockGetAuthContext.mockResolvedValue({ user: { id: 'auth-2' }, supabase: { auth: { signOut: jest.fn() } } });
+    mockList.mockResolvedValue({ data: [{ name: 'a.png', id: 'f' }], error: null });
     mockDeleteUser.mockResolvedValueOnce({ error: { message: 'relation "auth.users" constraint xyz' } });
     const res = await deleteAccount(del());
     expect(res.status).toBe(500);

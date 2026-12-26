@@ -425,6 +425,14 @@ export const getPublicStartupBySlug = cache(sharedCache("public-startup-by-slug"
 export const getPublicStartupDetails = cache(sharedCache("public-startup-details", EMPTY_STARTUP_DETAILS, loadPublicStartupDetails));
 export const getPublicOpportunities = cache(sharedCache("public-opportunities", [] as PublicOpportunity[], loadPublicOpportunities));
 export const getPublicOpportunityById = cache(sharedCache("public-opportunity-by-id", null, loadPublicOpportunityById));
+async function loadStartupIdsWithUpdates(): Promise<string[]> {
+  const supabase = getPublicReadClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("startup_updates").select("startup_id").order("created_at", { ascending: false }).limit(1000);
+  if (error) throw error;
+  return [...new Set((data ?? []).map((row: { startup_id: string }) => row.startup_id))];
+}
+export const getStartupIdsWithUpdates = cache(sharedCache("startup-ids-with-updates", [] as string[], loadStartupIdsWithUpdates));
 export const getPublicOptInTalents = cache(sharedCache("public-opt-in-talents", [], loadPublicOptInTalents));
 export const getPublicTalentById = cache(sharedCache("public-talent-by-id", null, loadPublicTalentById));
 

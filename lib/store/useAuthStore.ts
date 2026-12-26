@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { profileService } from "../services/profile.service";
 import { authService } from "../services/auth.service";
+import { analyticsService } from "../services/analytics.service";
 
 type Role = "founder" | "talent" | "investor" | null;
 
@@ -41,6 +42,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     } catch (e) {
       console.error("Sign out error:", e);
     }
+    analyticsService.reset();
     
     if (typeof window !== "undefined") {
       // Remove Supabase-specific storage keys without clearing everything

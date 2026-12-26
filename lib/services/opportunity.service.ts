@@ -1,5 +1,6 @@
 import { sanitizeSearchInput } from '@/lib/utils';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { analyticsService } from '@/lib/services/analytics.service';
 import type { Opportunity, OpportunityInsert, OpportunityUpdate, OpportunityListingView } from '@/lib/types';
 
 export const opportunityService = {
@@ -10,6 +11,7 @@ export const opportunityService = {
       .insert(data)
       .select()
       .single();
+    if (!error) analyticsService.track('role_posted', { commitment: opp?.commitment ?? null });
     return { data: opp as Opportunity | null, error };
   },
 

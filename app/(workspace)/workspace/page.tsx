@@ -6,10 +6,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
+import { taskService, type TeamTask } from "@/lib/services/task.service";
+import { workspaceService } from "@/lib/services/workspace.service";
+import { dueLabel, isOverdue, TASK_STATUS_LABEL } from "@/lib/tasks";
 import { workflowService } from "@/lib/services/workflow.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
-import { Ledger, Standing } from "@/components/home/ledger";
+import { Ledger, LedgerEmpty, LedgerRow, Standing } from "@/components/home/ledger";
 import { NoWorkspace } from "@/components/workspace/no-workspace";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
 
@@ -26,6 +29,7 @@ export default function WorkspacePage() {
   const [canManage, setCanManage] = useState(false);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
   const [pipeline, setPipeline] = useState<Pipeline | null>(null);
+  const [myTasks, setMyTasks] = useState<TeamTask[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadWorkspace = async () => {
@@ -42,6 +46,9 @@ export default function WorkspacePage() {
 
       const { data: mems } = await startupService.getMembers(myStartup.id);
       setMembers(mems || []);
+
+      const { data: workspace } = await workspaceService.getWorkspaceByStartup(myStartup.id);
+      if (workspace) setMyTasks((await taskService.listMineOpen(workspace.id, profile.id)).data);
 
       if (manager) {
         const supabase = getSupabaseBrowserClient();
@@ -111,6 +118,26 @@ export default function WorkspacePage() {
           ]}
         />
       )}
+
+      <div className="max-w-3xl">
+        <Ledger title="Your tasks" action={{ label: "All tasks", href: "/workspace/tasks" }}>
+          {myTasks.length > 0 ? (
+            <ul>
+              {myTasks.map((t) => (
+                <LedgerRow
+                  key={t.id}
+                  href="/workspace/tasks"
+                  title={t.title}
+                  detail={TASK_STATUS_LABEL[t.status]}
+                  side={t.due_date ? (isOverdue(t) ? <span className="rounded bg-sunshine px-2 py-0.5 font-semibold text-graphite">Overdue</span> : `Due ${dueLabel(t.due_date)}`) : undefined}
+                />
+              ))}
+            </ul>
+          ) : (
+            <LedgerEmpty>Nothing is assigned to you. <Link href="/workspace/tasks">See or add team tasks</Link>.</LedgerEmpty>
+          )}
+        </Ledger>
+      </div>
 
       <div className="max-w-3xl">
         <Ledger title="Team" action={{ label: canManage ? "Manage team" : "View team", href: "/workspace/team" }}>

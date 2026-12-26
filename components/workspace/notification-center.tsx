@@ -8,6 +8,11 @@ import { profileService } from "@/lib/services/profile.service";
 import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import { announceActivity, useLiveRefresh } from "@/hooks/use-live-refresh";
 
+/** Task notifications are written by older database triggers that store no link. */
+function notificationLink(n: { type?: string; data?: { link?: string } | null }): string | null {
+  return n.data?.link ?? (n.type === "task_assigned" || n.type === "task_updated" ? "/workspace/tasks" : null);
+}
+
 export function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -134,8 +139,8 @@ export function NotificationCenter() {
                           </span>
                         </div>
                         <p className="text-xs text-on-surface-variant line-clamp-2">{notif.body}</p>
-                        {(notif.data as any)?.link && (
-                          <Link href={(notif.data as any).link} className="inline-block mt-2 text-xs text-primary hover:underline">
+                        {notificationLink(notif) && (
+                          <Link href={notificationLink(notif)!} onClick={() => setIsOpen(false)} className="inline-block mt-2 text-xs text-primary hover:underline">
                             View details
                           </Link>
                         )}
@@ -155,7 +160,7 @@ export function NotificationCenter() {
             </div>
             
             <div className="p-3 border-t border-white/10 bg-surface-container-high/50 text-center">
-              <Link href="/settings?tab=notifications" onClick={() => setIsOpen(false)} className="text-xs text-on-surface-variant hover:text-white transition-colors">
+              <Link href="/settings?section=notifications" onClick={() => setIsOpen(false)} className="text-xs text-on-surface-variant hover:text-white transition-colors">
                 Notification settings
               </Link>
             </div>

@@ -1,28 +1,22 @@
 import posthog from 'posthog-js';
 
-// Define strict event types based on the Event Tracking Matrix
+// Every product event the app sends. Send ids, roles and counts only: never
+// names, emails or anything a person wrote.
 export type AnalyticsEvent = 
-  // Auth
-  | 'signup_started' 
+  // Sign-up
   | 'signup_completed' 
-  | 'login' 
-  | 'logout'
+  | 'onboarding_completed'
+  // The steps that lead to a successful connection
+  | 'role_posted'
+  | 'application_sent'
+  | 'application_accepted'
+  | 'pitch_request_sent'
+  | 'connection_accepted'
+  | 'update_published'
+  | 'task_created'
+  | 'task_completed'
   // Startup
-  | 'startup_created' 
-  | 'startup_viewed' 
-  | 'startup_liked' 
-  | 'startup_followed' 
-  | 'startup_shared'
-  // Investor
-  | 'investor_profile_viewed'
-  | 'pitch_deck_viewed'
-  // Talent
-  | 'resume_uploaded' 
-  | 'portfolio_uploaded' 
-  | 'profile_viewed'
-  // Collaboration
-  | 'collaboration_request_sent' 
-  | 'collaboration_request_accepted';
+  | 'startup_created';
 
 class AnalyticsService {
   private isInitialized = false;
@@ -39,25 +33,42 @@ class AnalyticsService {
 
       posthog.init(apiKey, {
         api_host: apiHost,
-        loaded: () => {
-          this.isInitialized = true;
-        },
         autocapture: false, // We rely on explicit tracking
-        capture_pageview: true,
+        // Next.js changes pages without a reload, so `true` would count only the first one.
+        capture_pageview: 'history_change',
       });
+      this.isInitialized = true;
     }
   }
 
-  identify(userId: string, traits?: Record<string, any>) {
+  /** The auth user id and role are enough to follow a journey. Never pass a name or email. */
+  identify(userId: string, traits?: { role: string }) {
+    this.init();
     if (typeof window === 'undefined' || !this.isInitialized) return;
     posthog.identify(userId, traits);
   }
 
-  track(event: AnalyticsEvent, properties?: Record<string, any>) {
+  track(event: AnalyticsEvent, properties?: Record<string, string | number | boolean | null>) {
+    // A page's effects run before the provider's, so this may be the first call.
+    this.init();
     if (typeof window === 'undefined' || !this.isInitialized) return;
     posthog.capture(event, properties);
   }
 
+  /** `track`, at most once per browser for this key. */
+  trackOnce(key: string, event: AnalyticsEvent, properties?: Record<string, string | number | boolean | null>) {
+    if (typeof window === 'undefined') return;
+    const flag = `alloysphere:sent:${event}:${key}`;
+    try {
+      if (localStorage.getItem(flag)) return;
+      localStorage.setItem(flag, '1');
+    } catch {
+      // Storage blocked: better counted twice than not at all.
+    }
+    this.track(event, properties);
+  }
+
+  /** Only on a real sign-out: it gives the browser a new visitor id. */
   reset() {
     if (typeof window === 'undefined' || !this.isInitialized) return;
     posthog.reset();

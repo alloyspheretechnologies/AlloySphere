@@ -18,6 +18,7 @@ import { INSIGHT_ARTICLES } from "@/lib/seo/insights-data";
 import robots from "@/app/robots";
 
 jest.mock("@/lib/seo/public-data", () => ({
+  getStartupIdsWithUpdates: jest.fn().mockResolvedValue(["s-1"]),
   getPublicStartups: jest.fn().mockResolvedValue([
     {
       id: "s-1",

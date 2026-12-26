@@ -35,6 +35,7 @@ export function getNavGroups(role: string | null | undefined, manages = false): 
       HOME,
       group("startup", "Startup", [
         { label: "Workspace", href: "/workspace" },
+        { label: "Tasks", href: "/workspace/tasks" },
         { label: "Public page", href: "/startup" },
         { label: "Team", href: "/workspace/team" },
         { label: "Startup settings", href: "/workspace/settings" },
@@ -55,6 +56,7 @@ export function getNavGroups(role: string | null | undefined, manages = false): 
 
   const team = group("team", "My team", [
     { label: "Workspace", href: "/workspace" },
+    { label: "Tasks", href: "/workspace/tasks" },
     { label: "Team", href: "/workspace/team" },
     ...(manages
       ? [

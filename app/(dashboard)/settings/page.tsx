@@ -4,6 +4,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
+import { exportAccountData } from "@/lib/services/account-export.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 import AvatarUpload from "@/components/settings/avatar-upload";
 import { toast } from "@/components/shared/toast";
@@ -19,6 +20,7 @@ export default function SettingsPage() {
   const [activeSection, setActiveSection] = useState<SettingsSection>("profile");
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   // Profile form fields
   const [name, setName] = useState("");
@@ -33,7 +35,7 @@ export default function SettingsPage() {
 
   // Privacy prefs (explicit opt-in for public talent directory)
   const [profilePublic, setProfilePublic] = useState(false);
-  const [showEmail, setShowEmail] = useState(false);
+  const [savingPrivacy, setSavingPrivacy] = useState(false);
 
   const loadData = async () => {
     // Deep link from emails: /settings?section=notifications
@@ -70,17 +72,19 @@ export default function SettingsPage() {
     setSaving(true);
     setMessage(null);
     try {
-      const baseUpdates = {
-        name, username, headline, bio, location,
+      const { error } = await profileService.updateProfile(profile.user_id, {
+        name: name.trim(), headline, bio, location,
+        // Empty means "no username": storing "" would clash with the next person who leaves it blank.
+        username: username.trim() || null,
         github_url: github, linkedin_url: linkedin, portfolio_url: portfolio,
         skills: skills ? skills.split(",").map(s => s.trim()).filter(Boolean) : [],
-      };
-      const { error: withPublicErr } = await profileService.updateProfile(profile.user_id, {
-        ...baseUpdates,
-        is_public: profilePublic,
-      } as any);
-      if (withPublicErr) {
-        await profileService.updateProfile(profile.user_id, baseUpdates);
+      });
+      if (error) {
+        const taken = error.code === "23505" && /username/i.test(`${error.message} ${error.details ?? ""}`);
+        const text = taken ? "That username is already taken. Try another one." : "Failed to save settings. Please try again.";
+        setMessage({ type: "error", text });
+        toast.error(text);
+        return;
       }
       await syncSession();
       await loadData();
@@ -94,31 +98,28 @@ export default function SettingsPage() {
     } finally { setSaving(false); }
   };
 
-  const handleExportData = () => {
+  // Saved straight away, like the email switches: this section has no Save button.
+  const togglePublic = async () => {
+    if (!profile || savingPrivacy) return;
+    const next = !profilePublic;
+    setProfilePublic(next);
+    setSavingPrivacy(true);
+    const { error } = await profileService.updateProfile(profile.user_id, { is_public: next });
+    setSavingPrivacy(false);
+    if (error) {
+      setProfilePublic(!next);
+      toast.error("Couldn't change who sees your profile. Please try again.");
+      return;
+    }
+    toast.success(next ? "Your profile is public." : "Your profile is no longer public.");
+  };
+
+  const handleExportData = async () => {
+    if (!profile || exporting) return;
+    setExporting(true);
     try {
-      const exportPayload = {
-        exportedAt: new Date().toISOString(),
-        account: {
-          email: user?.email ?? null,
-          role: profile?.role ?? null,
-        },
-        profile: {
-          name: profile?.name ?? null,
-          username: profile?.username ?? null,
-          headline: profile?.headline ?? null,
-          bio: profile?.bio ?? null,
-          location: profile?.location ?? null,
-          skills: profile?.skills ?? [],
-          portfolio_url: profile?.portfolio_url ?? null,
-          linkedin_url: profile?.linkedin_url ?? null,
-          github_url: profile?.github_url ?? null,
-          is_public: profilePublic,
-        },
-      };
-      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
+      const payload = await exportAccountData(profile, user?.email ?? null);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
       const a = document.createElement("a");
       a.href = url;
       a.download = `alloysphere-data-${new Date().toISOString().slice(0, 10)}.json`;
@@ -126,9 +127,12 @@ export default function SettingsPage() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast.success("Your account data has been exported.");
-    } catch {
-      toast.error("Unable to export data. Please try again.");
+      toast.success("Your data has been exported.");
+    } catch (e) {
+      console.error(e);
+      toast.error("Unable to export your data. Please try again.");
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -144,7 +148,7 @@ export default function SettingsPage() {
   };
 
   const handleDeleteAccount = async () => {
-    if (!confirm("Are you sure you want to completely delete your account? This action CANNOT be undone.")) return;
+    if (!confirm("Delete your account? This removes your profile, files, applications and messages, and any startup you own with its team, roles and data room. It cannot be undone.")) return;
     setSigningOut(true);
     try {
       // Call our secure backend endpoint to delete the user from auth.users
@@ -285,33 +289,33 @@ export default function SettingsPage() {
                 <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Personal information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Full name</label>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)}
+                    <label htmlFor="set-name" className="text-sm text-on-surface-variant font-medium">Full name</label>
+                    <input id="set-name" type="text" value={name} onChange={(e) => setName(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none transition-all" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Username</label>
-                    <input type="text" value={username} onChange={(e) => setUsername(e.target.value)}
+                    <label htmlFor="set-username" className="text-sm text-on-surface-variant font-medium">Username</label>
+                    <input id="set-username" type="text" value={username} onChange={(e) => setUsername(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="e.g. alexmorgan" />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Headline</label>
-                    <input type="text" value={headline} onChange={(e) => setHeadline(e.target.value)}
+                    <label htmlFor="set-headline" className="text-sm text-on-surface-variant font-medium">Headline</label>
+                    <input id="set-headline" type="text" value={headline} onChange={(e) => setHeadline(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="e.g. Senior Full-Stack Engineer" />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Bio</label>
-                    <textarea value={bio} onChange={(e) => setBio(e.target.value)}
+                    <label htmlFor="set-bio" className="text-sm text-on-surface-variant font-medium">Bio</label>
+                    <textarea id="set-bio" value={bio} onChange={(e) => setBio(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none min-h-[100px] resize-none transition-all" placeholder="Tell the community about yourself..." />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Location</label>
-                    <input type="text" value={location} onChange={(e) => setLocation(e.target.value)}
+                    <label htmlFor="set-location" className="text-sm text-on-surface-variant font-medium">Location</label>
+                    <input id="set-location" type="text" value={location} onChange={(e) => setLocation(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="e.g. San Francisco, CA" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Skills</label>
-                    <input type="text" value={skills} onChange={(e) => setSkills(e.target.value)}
+                    <label htmlFor="set-skills" className="text-sm text-on-surface-variant font-medium">Skills</label>
+                    <input id="set-skills" type="text" value={skills} onChange={(e) => setSkills(e.target.value)}
                       className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="React, UI Design, Marketing (comma separated)" />
                   </div>
                 </div>
@@ -322,26 +326,26 @@ export default function SettingsPage() {
                 <h3 className="text-sm font-semibold text-on-surface-variant mb-4">Social links</h3>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">Portfolio or website</label>
+                    <label htmlFor="set-portfolio" className="text-sm text-on-surface-variant font-medium">Portfolio or website</label>
                     <div className="relative">
                       <Icon name="language" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
-                      <input type="url" value={portfolio} onChange={(e) => setPortfolio(e.target.value)}
+                      <input id="set-portfolio" type="url" value={portfolio} onChange={(e) => setPortfolio(e.target.value)}
                         className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 pl-10 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="https://..." />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">LinkedIn URL</label>
+                    <label htmlFor="set-linkedin" className="text-sm text-on-surface-variant font-medium">LinkedIn URL</label>
                     <div className="relative">
                       <Icon name="link" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
-                      <input type="url" value={linkedin} onChange={(e) => setLinkedin(e.target.value)}
+                      <input id="set-linkedin" type="url" value={linkedin} onChange={(e) => setLinkedin(e.target.value)}
                         className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 pl-10 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="https://linkedin.com/in/..." />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm text-on-surface-variant font-medium">GitHub URL</label>
+                    <label htmlFor="set-github" className="text-sm text-on-surface-variant font-medium">GitHub URL</label>
                     <div className="relative">
                       <Icon name="code" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
-                      <input type="url" value={github} onChange={(e) => setGithub(e.target.value)}
+                      <input id="set-github" type="url" value={github} onChange={(e) => setGithub(e.target.value)}
                         className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 pl-10 text-sm text-white focus:border-white/30 focus:outline-none transition-all" placeholder="https://github.com/..." />
                     </div>
                   </div>
@@ -423,7 +427,7 @@ export default function SettingsPage() {
                     <Icon name="logout" className="text-[20px]" />
                     {signingOut ? "Signing out..." : "Sign Out of AlloySphere"}
                   </button>
-                  <p className="text-xs text-on-surface-variant mt-2">This will end your session and redirect you to the landing page.</p>
+                  <p className="text-xs text-on-surface-variant mt-2">This ends your session on this device.</p>
                 </div>
               </div>
             </div>
@@ -453,28 +457,19 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
                   <div>
                     <div className="text-sm font-medium text-white">Public profile</div>
-                    <div className="text-xs text-on-surface-variant">Allow others to find and view your profile</div>
+                    <div className="text-xs text-on-surface-variant">People without an account can open your profile. Members can always see it.</div>
                   </div>
                   <button
-                    onClick={() => setProfilePublic(!profilePublic)}
-                    className={`w-11 h-6 rounded-full transition-all relative ${profilePublic ? "bg-primary" : "bg-white/10"}`}
+                    type="button"
+                    role="switch"
+                    aria-checked={profilePublic}
+                    aria-label="Public profile"
+                    disabled={savingPrivacy}
+                    onClick={togglePublic}
+                    className={`w-11 h-6 rounded-full transition-all relative shrink-0 ${profilePublic ? "bg-primary" : "bg-white/10"}`}
                   >
                     <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${
                       profilePublic ? "left-[22px] bg-black" : "left-0.5 bg-white/40"
-                    }`} />
-                  </button>
-                </div>
-                <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
-                  <div>
-                    <div className="text-sm font-medium text-white">Show email on profile</div>
-                    <div className="text-xs text-on-surface-variant">Display your email address to other users</div>
-                  </div>
-                  <button
-                    onClick={() => setShowEmail(!showEmail)}
-                    className={`w-11 h-6 rounded-full transition-all relative ${showEmail ? "bg-primary" : "bg-white/10"}`}
-                  >
-                    <div className={`w-5 h-5 rounded-full transition-all absolute top-0.5 ${
-                      showEmail ? "left-[22px] bg-black" : "left-0.5 bg-white/40"
                     }`} />
                   </button>
                 </div>
@@ -496,13 +491,14 @@ export default function SettingsPage() {
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
                       <div className="text-sm font-medium text-white">Export my data</div>
-                      <div className="text-xs text-on-surface-variant">Download all your data as a JSON file</div>
+                      <div className="text-xs text-on-surface-variant">Your profile, startups, roles, applications, posts, messages and requests, as a JSON file</div>
                     </div>
                     <button
                       type="button"
                       onClick={handleExportData}
+                      disabled={exporting}
                       className="px-4 py-2 text-xs font-semibold border border-white/10 rounded-lg text-white hover:bg-white/5 transition-colors w-full sm:w-auto min-h-0">
-                      Export
+                      {exporting ? "Exporting..." : "Export"}
                     </button>
                   </div>
                 </div>

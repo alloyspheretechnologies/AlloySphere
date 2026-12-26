@@ -1,5 +1,6 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
+import { analyticsService } from '@/lib/services/analytics.service';
 import { toPublicUpdate } from '@/lib/startup/public-update';
 import type { PostType } from '@/lib/types';
 
@@ -75,6 +76,7 @@ export const postService = {
     const { error } = await getSupabaseBrowserClient()
       .from('startup_updates')
       .insert({ startup_id: payload.startup_id, author_id: payload.author_id, update_type: payload.type, ...update });
+    if (!error) analyticsService.track('update_published', { type: payload.type });
     return { error };
   },
 

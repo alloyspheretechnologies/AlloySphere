@@ -1,5 +1,6 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { Application, ApplicationInsert, ApplicationStatus, ApplicationPipelineView } from '@/lib/types';
+import { analyticsService } from '@/lib/services/analytics.service';
 import { realtimeService } from './realtime.service';
 
 /** PostgREST / Postgres error for a column that doesn't exist yet. */
@@ -16,6 +17,7 @@ export const applicationService = {
       .insert(data)
       .select()
       .single();
+    if (!error) analyticsService.track('application_sent');
     return { data: app as Application | null, error };
   },
 
@@ -126,6 +128,8 @@ export const applicationService = {
       ({ data, error } = await save(rest));
       noteDropped = !error;
     }
+
+    if (!error && status === 'accepted') analyticsService.track('application_accepted');
 
     // Notifications and the "accepted applicant joins the team" step run in the
     // database (trigger notify_application_status) so they happen atomically and

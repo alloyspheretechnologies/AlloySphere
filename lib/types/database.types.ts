@@ -24,6 +24,8 @@ export interface Profile {
   role: UserRole;
   name: string;
   username: string | null;
+  /** People without an account can open the profile. */
+  is_public?: boolean;
   bio: string | null;
   headline: string | null;
   avatar_url: string | null;

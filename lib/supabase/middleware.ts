@@ -6,6 +6,9 @@ import { supabaseCookieOptions } from './cookie-options';
 /** Where to go after signing in. Holds an in-app path only. */
 export const RETURN_COOKIE = 'after_login';
 
+/** Where sign-in leads anyway, so there is nothing to remember. */
+const NO_RETURN = ['/home', '/dashboard', '/onboarding'];
+
 const PROTECTED_PREFIXES = [
   '/home',
   '/dashboard',
@@ -143,9 +146,11 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     const response = NextResponse.redirect(url);
-    // Connecting Claude or Codex starts in that app, so come back to the
-    // question it asked after signing in (read in app/auth/callback).
-    if (pathname === '/automation/connect') {
+    // Links in emails, and connecting Claude or Codex, start on a page that needs
+    // an account: come back to it after signing in (read in app/auth/callback).
+    // Background prefetches of links are not visits.
+    const prefetch = request.headers?.get('next-router-prefetch') || /prefetch/.test(request.headers?.get('sec-purpose') ?? request.headers?.get('purpose') ?? '');
+    if (!prefetch && !NO_RETURN.some((p) => pathname.startsWith(p))) {
       response.cookies.set(RETURN_COOKIE, `${pathname}${request.nextUrl.search}`, {
         path: '/',
         maxAge: 30 * 60,

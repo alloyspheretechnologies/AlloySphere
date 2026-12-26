@@ -10,9 +10,9 @@ import { DiscoverClient } from "./discover-client";
 export const revalidate = 300;
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Discover Startups – Browse Active Ventures",
+  title: "Discover Startups and Student Projects",
   description:
-    "Explore verified startups across AI, SaaS, Fintech, HealthTech, and emerging sectors on AlloySphere. View public startup profiles, journeys, and open team roles.",
+    "Browse early-stage startups and student projects on AlloySphere. See what each team is building, follow its progress and find open roles.",
   path: "/discover",
   keywords: [
     "discover startups",

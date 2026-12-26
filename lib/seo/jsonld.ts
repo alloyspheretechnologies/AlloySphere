@@ -106,7 +106,6 @@ export interface PublicStartupSchemaInput {
   logo_url?: string | null;
   industry?: string | null;
   team_size?: number | null;
-  created_at?: string | null;
 }
 
 export function buildStartupOrganizationSchema(
@@ -138,9 +137,6 @@ export function buildStartupOrganizationSchema(
       "@type": "QuantitativeValue",
       value: startup.team_size,
     };
-  }
-  if (startup.created_at) {
-    schema.foundingDate = startup.created_at.slice(0, 10);
   }
 
   return schema;
@@ -197,6 +193,10 @@ export function buildJobPostingSchema(job: PublicJobSchemaInput): Record<string,
 
   if (isRemote) {
     schema.jobLocationType = "TELECOMMUTE";
+    // Google wants to know who may apply to a remote role. Say it only when the role does.
+    if (/\bindia\b/i.test(job.location ?? "")) {
+      schema.applicantLocationRequirements = { "@type": "Country", name: "India" };
+    }
   } else if (job.location) {
     schema.jobLocation = {
       "@type": "Place",

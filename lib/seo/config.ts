@@ -15,10 +15,10 @@ export const SITE_URL = RAW_SITE_URL.replace(/\/+$/, "");
 export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME?.trim() || "AlloySphere";
 
 export const DEFAULT_TITLE =
-  "AlloySphere – Discover Startups, Find Talent & Connect with Investors";
+  "AlloySphere – Find Teammates for Your Startup or Student Project";
 
 export const DEFAULT_DESCRIPTION =
-  "AlloySphere connects startup founders, talented professionals, and investors through one collaborative ecosystem. Discover startups, explore opportunities, build teams, and accelerate innovation.";
+  "Put your prototype or startup on a public page, post the roles you need and find teammates. Free to start, made for students and early founders in India.";
 
 export const DEFAULT_KEYWORDS = [
   "AlloySphere",

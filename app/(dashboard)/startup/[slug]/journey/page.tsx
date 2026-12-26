@@ -30,11 +30,15 @@ export async function generateMetadata({
     };
   }
 
+  const { updates } = await getPublicStartupDetails(startup.id);
+
   return createPageMetadata({
     title: `${startup.name} Journey & Milestones`,
     description: `Follow ${startup.name}'s public startup journey, product milestones, and ecosystem updates on AlloySphere.`,
     path: `/startup/${startup.slug}/journey`,
     images: startup.logo_url ? [startup.logo_url] : undefined,
+    // Nothing to read yet: keep the empty page out of search results.
+    noIndex: updates.length === 0,
   });
 }
 

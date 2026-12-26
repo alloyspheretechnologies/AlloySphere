@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/layout/brand-mark";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/store/useAuthStore";
+import { analyticsService } from "@/lib/services/analytics.service";
 import FounderWizard from "@/components/onboarding/founder-wizard";
 import TalentWizard from "@/components/onboarding/talent-wizard";
 import InvestorWizard from "@/components/onboarding/investor-wizard";
@@ -19,7 +20,7 @@ const TITLE = {
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { isAuthenticated, role, onboardingComplete, loading } = useAuthStore();
+  const { isAuthenticated, user, role, onboardingComplete, loading } = useAuthStore();
 
   useEffect(() => {
     if (loading) return; // Wait for session sync
@@ -32,6 +33,14 @@ export default function OnboardingPage() {
       router.push("/home");
     }
   }, [isAuthenticated, role, onboardingComplete, loading, router]);
+
+  // Everyone who signs up lands here once with a role, whichever way they came in.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!loading && userId && role && !onboardingComplete) {
+      analyticsService.trackOnce(userId, "signup_completed", { role });
+    }
+  }, [loading, userId, role, onboardingComplete]);
 
   if (!role || onboardingComplete) return null;
 

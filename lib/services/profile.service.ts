@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { analyticsService } from '@/lib/services/analytics.service';
 import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
 import { sanitizeSearchInput } from '@/lib/utils';
 import type { Profile, ProfileUpdate } from '@/lib/types';
@@ -109,6 +110,7 @@ export const profileService = {
       .eq('user_id', userId)
       .select()
       .single();
+    if (!error) analyticsService.track('onboarding_completed', { role: data?.role ?? null });
 
     return { data: data as Profile | null, error };
   },

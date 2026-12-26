@@ -32,6 +32,7 @@ jest.mock('next/server', () => {
     NextResponse: {
       redirect: jest.fn().mockImplementation((url: URL) => ({
         headers: { get: (key: string) => (key === 'location' ? url.toString() : null) },
+        cookies: { set: jest.fn() },
       })),
       next: jest.fn().mockImplementation(() => {
         const hdrs = new Map<string, string>();

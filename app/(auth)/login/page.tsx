@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authService } from "@/lib/services/auth.service";
@@ -8,7 +8,14 @@ import { AlloyStage } from "@/components/alloy/alloy-stage";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 
+/** Why a sign-in came back here (set by app/auth/callback). */
+const SIGN_IN_ERRORS: Record<string, string> = {
+  too_many_attempts: "Too many sign-in attempts. Wait a few minutes, then try again.",
+  auth_callback_error: "Google sign-in didn't finish. Please try again.",
+};
+
 export default function LoginPage() {
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const { isAuthenticated, role, onboardingComplete, loading } = useAuthStore();
 
@@ -28,8 +35,17 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, role, onboardingComplete, loading, router]);
 
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("error");
+    // Read after mount: the server render has no address query on this static page.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (code) setError(SIGN_IN_ERRORS[code] ?? SIGN_IN_ERRORS.auth_callback_error);
+  }, []);
+
   const handleGoogleLogin = async () => {
-    await authService.signInWithGoogle();
+    setError(null);
+    const { error: signInError } = await authService.signInWithGoogle();
+    if (signInError) setError("We couldn't open Google sign-in. Check your connection and try again.");
   };
 
   return (
@@ -46,6 +62,12 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           <h1 className="display text-4xl sm:text-5xl">Welcome back</h1>
           <p className="mt-4 text-lg text-on-surface-variant">Sign in to your startup, your applications or your shortlist.</p>
+
+          {error && (
+            <p role="alert" className="mt-6 rounded-lg border-2 border-graphite bg-sunshine px-4 py-3 text-base font-medium text-graphite">
+              {error}
+            </p>
+          )}
 
           <button
             type="button"
