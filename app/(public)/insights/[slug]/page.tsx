@@ -81,9 +81,41 @@ export default async function InsightArticlePage({ params }: ArticlePageProps) {
                   {p}
                 </p>
               ))}
+              {sec.list && (
+                <ul className="mt-5 border-b border-white/20">
+                  {sec.list.map((item) => (
+                    <li key={item} className="border-t border-white/20 py-3.5 text-lg leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {sec.copy && (
+                <blockquote className="mt-5 border border-white/20 p-5 text-lg leading-[1.7] sm:p-6">{sec.copy}</blockquote>
+              )}
             </section>
           ))}
         </div>
+
+        {article.sources && (
+          <section className="mt-12 border-t border-white/20 pt-8">
+            <h2 className="text-xl font-bold">Sources</h2>
+            <ul className="mt-4 space-y-3">
+              {article.sources.map((source) => (
+                <li key={source.href}>
+                  <a
+                    href={source.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-base underline underline-offset-4 [overflow-wrap:anywhere]"
+                  >
+                    {source.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <footer className="mt-12 border-t border-white/20 pt-8">
           <h2 className="text-xl font-bold">Where to go next</h2>
