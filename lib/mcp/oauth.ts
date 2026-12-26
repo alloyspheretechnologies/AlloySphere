@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SITE_URL } from '@/lib/seo/config';
 
@@ -20,7 +20,7 @@ export const MCP_SCOPE = 'alloysphere';
 export const ACCESS_TTL_SEC = 60 * 60;
 const REFRESH_TTL_MS = 60 * 24 * 60 * 60 * 1000;
 const CODE_TTL_MS = 2 * 60 * 1000;
-/** A client that lost our reply may retry with the old refresh token this long without being treated as a thief. */
+/** For this long, repeating a refresh gives the same new tokens again, so a lost reply or two refreshes at once don't sign the person out. */
 const ROTATION_GRACE_MS = 60 * 1000;
 
 export const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -162,9 +162,15 @@ export interface TokenResponse {
   scope: string;
 }
 
-function mint() {
-  const access = token('asa');
-  const refresh = token('asr');
+/** New tokens for a refresh token. Always the same ones for the same token, and only this server can work them out. */
+function nextTokens(refreshToken: string) {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
+  const derive = (prefix: string) => `${prefix}_${createHmac('sha256', secret).update(`mcp-refresh:${prefix}:${refreshToken}`).digest('base64url')}`;
+  return mint(derive('asa'), derive('asr'));
+}
+
+function mint(access = token('asa'), refresh = token('asr')) {
   return {
     row: {
       access_hash: sha256(access),
@@ -207,11 +213,11 @@ export async function redeemCode(
   return minted.response;
 }
 
-/** Rotates a refresh token. Reusing an old one after the grace period ends the connection. */
+/** Rotates a refresh token. Repeating it within the grace period returns the same tokens; reusing it later ends the connection. */
 export async function refreshTokens(db: SupabaseClient, input: { refreshToken: string; clientId: string }): Promise<TokenResponse | null> {
   const hash = sha256(input.refreshToken);
   const now = new Date().toISOString();
-  const minted = mint();
+  const minted = nextTokens(input.refreshToken);
   const { data, error } = await db
     .from('mcp_connections')
     .update({ ...minted.row, prev_refresh_hash: hash, rotated_at: now })
@@ -223,11 +229,26 @@ export async function refreshTokens(db: SupabaseClient, input: { refreshToken: s
   if (error) throw error;
   if (data) return minted.response;
 
+  const graceStart = new Date(Date.now() - ROTATION_GRACE_MS).toISOString();
+  const { data: repeated, error: repeatError } = await db
+    .from('mcp_connections')
+    .select('access_expires_at')
+    .eq('prev_refresh_hash', hash)
+    .eq('refresh_hash', minted.row.refresh_hash)
+    .eq('client_id', input.clientId)
+    .gte('rotated_at', graceStart)
+    .maybeSingle();
+  if (repeatError) throw repeatError;
+  if (repeated) {
+    const left = Math.floor((new Date(repeated.access_expires_at).getTime() - Date.now()) / 1000);
+    return { ...minted.response, expires_in: Math.max(1, left) };
+  }
+
   await db
     .from('mcp_connections')
     .delete()
     .eq('prev_refresh_hash', hash)
-    .lt('rotated_at', new Date(Date.now() - ROTATION_GRACE_MS).toISOString());
+    .lt('rotated_at', graceStart);
   return null;
 }
 

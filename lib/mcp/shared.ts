@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ActionKind } from '@/lib/automation/types';
+import { hasPlaceholder, type ActionKind } from '@/lib/automation/types';
 import type { McpConnection } from './oauth';
 
 /** What the connector's founder, talent and investor tools have in common. */
@@ -30,6 +30,23 @@ export const clip = (v: unknown, max: number) => {
   const s = String(v ?? '').trim();
   return s.length > max ? `${s.slice(0, max)}…` : s;
 };
+
+/** One part of a long list, so an answer never outgrows what AI apps accept. */
+export const page = <T>(name: string, items: T[], { limit, offset }: { limit: number; offset: number }) => ({
+  [name]: items.slice(offset, offset + limit),
+  next_offset: offset + limit < items.length ? offset + limit : null,
+});
+
+/** Drafts of one kind that the person can still approve. Expired ones are kept as history and never block a new draft. */
+export const waitingDrafts = ({ db, conn }: ToolContext, kind: ActionKind) =>
+  db.from('ai_actions').select('payload').eq('profile_id', conn.profileId).eq('kind', kind).eq('status', 'pending')
+    .gt('expires_at', new Date().toISOString());
+
+export function refusePlaceholders(...texts: (string | null | undefined)[]) {
+  if (texts.some((t) => t && hasPlaceholder(t))) {
+    throw new ToolError('This draft still has [placeholders]. Ask the person for the missing details, then save it again without square brackets.');
+  }
+}
 
 export async function saveDraft(ctx: ToolContext, startupId: string | null, kind: ActionKind, payload: Row, summary: string) {
   const { db, conn, origin } = ctx;

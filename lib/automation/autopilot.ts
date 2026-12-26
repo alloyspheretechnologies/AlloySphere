@@ -5,7 +5,7 @@ import { generate } from '@/lib/ai/generate';
 import { buildApplicationNotePrompt } from '@/lib/ai/prompts';
 import type { ProfileContext } from '@/lib/security/auth';
 import { scoreRole } from '@/lib/talent/matching';
-import type { AiSettings } from './types';
+import { hasPlaceholder, type AiSettings } from './types';
 
 /**
  * Talent auto-apply. Picks open roles above the person's match score, writes a
@@ -56,7 +56,7 @@ export function pickRoles(
 /** A note is only sent if it reads as finished: no [placeholders], not a stub. */
 export function usableNote(text: string | null | undefined): string | null {
   const note = (text ?? '').trim();
-  if (note.length < 20 || /\[[^\]\n]{2,60}\]/.test(note)) return null;
+  if (note.length < 20 || hasPlaceholder(note)) return null;
   return note.slice(0, 2000);
 }
 

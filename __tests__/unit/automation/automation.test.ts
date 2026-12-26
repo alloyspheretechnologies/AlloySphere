@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { investorFit } from '@/lib/automation/investor-fit';
 import { pickRoles, usableNote } from '@/lib/automation/autopilot';
-import { firstIssue, jobPostSchema } from '@/lib/automation/types';
+import { firstIssue, hasPlaceholder, jobPostSchema } from '@/lib/automation/types';
 import { isAllowedRedirect, redirectMatches, redirectWith, verifyPkce } from '@/lib/mcp/oauth';
 import { planNotificationEmail } from '@/lib/email/catalog';
 
@@ -45,6 +45,11 @@ describe('auto-apply rules', () => {
     expect(usableNote('Hi')).toBeNull();
     expect(usableNote('  I built two React apps last year.  ')).toBe('I built two React apps last year.');
   });
+});
+
+it('spots text left for someone to fill in, but not links', () => {
+  expect(hasPlaceholder('We raised [amount] this week')).toBe(true);
+  expect(hasPlaceholder('Read [our launch post](https://example.com)')).toBe(false);
 });
 
 describe('role drafts', () => {
