@@ -8,16 +8,16 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Insights & Startup Playbooks",
+  title: "Guides for student founders and first teams",
   description:
-    "Research and practical playbooks for startup founders, early builders, and seed investors on execution, hiring, and transparent growth.",
+    "Short guides for students building a startup in India: finding teammates, splitting equity, who owns a college project, prototype grants and first users.",
   path: "/insights",
   keywords: [
-    "startup insights",
-    "startup playbooks",
-    "founding team hiring",
-    "pre-seed fundraising",
-    "AlloySphere insights",
+    "student startup guide India",
+    "find teammates for startup",
+    "co-founder equity split India",
+    "prototype grants for students",
+    "hackathon project to startup",
   ],
 });
 
@@ -26,9 +26,9 @@ export default function InsightsIndexPage() {
     <div className="w-full max-w-[74rem] mx-auto">
       <JsonLd
         data={buildWebPageSchema({
-          title: "Insights & Startup Playbooks | AlloySphere",
+          title: "Guides for student founders and first teams | AlloySphere",
           description:
-            "Editorial guides and research for founders, talent, and investors.",
+            "Short guides for students building a startup in India.",
           path: "/insights",
           type: "CollectionPage",
         })}
@@ -43,7 +43,7 @@ export default function InsightsIndexPage() {
 
       <PageHeader
         title="Guides for building early"
-        lead="Short, practical reads on building a first team, showing progress people believe, and judging an early-stage offer."
+        lead="Short, practical reads on finding teammates, sharing equity, getting first users, and judging an early-stage offer."
       />
 
       <ul className="border-b border-white/20">
