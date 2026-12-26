@@ -115,7 +115,7 @@ export function ConnectCard({ role }: { role: string }) {
           <ol className="space-y-3 text-sm text-on-surface-variant list-decimal pl-5">
             {app === "claude" && (
               <>
-                <li>In Claude, open Settings, then Connectors, and choose Add custom connector.</li>
+                <li>In Claude, open Customize, then Connectors, and choose Add custom connector. The Free plan allows one. On Team and Enterprise plans, an Owner adds it.</li>
                 <li className="space-y-2">
                   <span>Name it AlloySphere and paste this address:</span>
                   <Copyable text={url} label="connector address" />
@@ -134,12 +134,16 @@ export function ConnectCard({ role }: { role: string }) {
             )}
             {app === "chatgpt" && (
               <>
+                <li>
+                  Check your plan first. OpenAI lets ChatGPT save here only on Business, Enterprise and Edu plans. On Pro it can read but not save. If you
+                  don&apos;t see the option below, your plan doesn&apos;t have it: use another AI from this list.
+                </li>
                 <li>On chatgpt.com, open Plugins, choose the plus button, then Add custom MCP server.</li>
                 <li className="space-y-2">
                   <span>Name it AlloySphere and paste this address under Connection:</span>
                   <Copyable text={url} label="connector address" />
                 </li>
-                <li>Choose Create as a plugin, sign in, then choose Allow on the AlloySphere page that opens. On a Business or Enterprise plan, an admin may need to add it.</li>
+                <li>Choose Create as a plugin, sign in, then choose Allow on the AlloySphere page that opens. On Business, Enterprise and Edu plans, an admin may need to add it.</li>
               </>
             )}
             {app === "grok" && (

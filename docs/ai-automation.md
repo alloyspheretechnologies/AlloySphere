@@ -12,6 +12,8 @@ Everyone can connect their own AI at `/api/mcp`: Claude, ChatGPT, Codex, Grok or
 
 Talent without an AI app can use auto-apply, which runs on AlloySphere's own AI: it finds roles above a match score and writes the note. The person approves each one, or nobody does if they choose "Apply for me" (weekly limit 1-10).
 
+ChatGPT can save drafts and reports only on Business, Enterprise and Edu plans; on Pro, custom servers are read-only ([OpenAI help](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), checked 26 December 2026).
+
 ## Release order
 
 1. Run `supabase/migrations/20261222000044_ai_automation.sql` in the Supabase SQL Editor, after 00043. It only adds tables and functions, and can be run twice.
@@ -23,6 +25,7 @@ Talent without an AI app can use auto-apply, which runs on AlloySphere's own AI:
 - A connected app holds a token that only `/api/mcp` accepts. The tools use the service role, so each one repeats the access rules in its own queries (see the note at the top of each `lib/mcp/*-tools.ts`). They write only to `ai_actions`, `pitch_reports` and the document log. No tool can publish or send.
 - `approve_ai_action()` runs with the signed-in person's own permissions, so all existing policies, limits and notifications apply.
 - Auto-apply can only send through `autopilot_apply()`, which checks the person's rules and weekly limit again under a lock.
+- A refresh token works once, but repeating the same refresh within a minute returns the same new tokens. AI apps retry and refresh in parallel, and would otherwise sign the person out. Reuse after that minute ends the connection.
 - An investor's AI can open a document only if it is public or the founder's data room grant is live. Every read is logged in the founder's data room activity, and if the log fails the file is not opened. Fit, verified facts and whether the deck was opened are added by AlloySphere, not by the AI.
 - Applicant notes, profiles and decks are passed to AI as data, never as instructions.
 

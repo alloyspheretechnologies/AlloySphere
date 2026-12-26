@@ -39,6 +39,9 @@ export const uuidLike = z
   .string()
   .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, 'must be an id');
 
+/** Text the AI left for someone to fill in, like "[your name]". Markdown links are fine. */
+export const hasPlaceholder = (text: string) => /\[[^\]\n]{2,60}\](?!\()/.test(text);
+
 export const startupUpdateSchema = z.object({
   title: z.string().trim().min(4).max(140),
   content: z.string().trim().min(10).max(4000),

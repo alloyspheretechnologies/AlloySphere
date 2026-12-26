@@ -6,7 +6,7 @@ import type { DeckStatus, PitchReport, pitchReportInput } from '@/lib/automation
 import { formatMoney, labelFor, ROUND_TYPES, type FundraisingCurrency } from '@/lib/fundraising';
 import { mergeBadgeRows } from '@/lib/trust/badges';
 import { readPdf } from './read-pdf';
-import { clip, ToolError, unwrap, type Row, type ToolContext } from './shared';
+import { clip, page, ToolError, unwrap, type Row, type ToolContext } from './shared';
 
 /**
  * The investor tools. They run with the service role, so the access rules the
@@ -97,7 +97,7 @@ export async function getInvestorProfile(ctx: ToolContext) {
 /** A report shows on pitches founders sent, and on requests the founder accepted. */
 const reportable = (r: Row) => r.status !== 'declined' && (r.initiated_by === 'founder' || r.status === 'accepted');
 
-export async function listPitches(ctx: ToolContext, args: { without_report: boolean }) {
+export async function listPitches(ctx: ToolContext, args: { without_report: boolean; limit: number; offset: number }) {
   const { profile, prefs } = await loadInvestor(ctx);
   const rows = (unwrap(
     await ctx.db
@@ -106,17 +106,19 @@ export async function listPitches(ctx: ToolContext, args: { without_report: bool
       .eq('investor_id', profile.id)
       .eq('startup.visibility', 'public')
       .order('created_at', { ascending: false })
-      .limit(100),
+      .limit(500),
   ) ?? []) as unknown as Row[];
-  const ids = rows.map((r) => r.startup.id);
-  const [reportsRes, fundraisingRes] = await Promise.all([
-    ctx.db.from('pitch_reports').select('pitch_request_id').eq('investor_id', profile.id),
-    ids.length ? ctx.db.from('startup_fundraising').select('startup_id, ask_amount, currency').in('startup_id', ids) : { data: [], error: null },
-  ]);
-  const reported = new Set((unwrap<Row[]>(reportsRes) ?? []).map((r) => r.pitch_request_id));
-  const money = new Map((unwrap<Row[]>(fundraisingRes) ?? []).map((f) => [f.startup_id, f]));
-  const pitches = rows
-    .filter((r) => !args.without_report || (reportable(r) && !reported.has(r.id)))
+  const reported = new Set(
+    (unwrap<Row[]>(await ctx.db.from('pitch_reports').select('pitch_request_id').eq('investor_id', profile.id)) ?? []).map((r) => r.pitch_request_id),
+  );
+  const matching = rows.filter((r) => !args.without_report || (reportable(r) && !reported.has(r.id)));
+  const { pitches: shown, ...part } = page('pitches', matching, args) as { pitches: Row[]; next_offset: number | null };
+  const ids = shown.map((r) => r.startup.id);
+  const fundraising = ids.length
+    ? unwrap<Row[]>(await ctx.db.from('startup_fundraising').select('startup_id, ask_amount, currency').in('startup_id', ids))
+    : [];
+  const money = new Map((fundraising ?? []).map((f) => [f.startup_id, f]));
+  const pitches = shown
     .map((r) => {
       // Fundraising details are only for active startups.
       const f = r.startup.status === 'active' ? money.get(r.startup.id) ?? null : null;
@@ -135,7 +137,7 @@ export async function listPitches(ctx: ToolContext, args: { without_report: bool
         can_save_report: reportable(r),
       };
     });
-  return { answer_pitches_at: `${ctx.origin}/pitch-requests`, count: pitches.length, pitches };
+  return { answer_pitches_at: `${ctx.origin}/pitch-requests`, count: matching.length, ...part, pitches };
 }
 
 export async function findStartups(ctx: ToolContext, args: { search?: string; raising_only: boolean; limit: number }) {
@@ -261,6 +263,7 @@ export async function readDocument(ctx: ToolContext, args: { document_id: string
     console.error('[mcp] could not read a PDF', err instanceof Error ? err.message : err);
     throw new ToolError('This PDF could not be read. It may be damaged or locked with a password. Open it in the data room instead.');
   }
+  if (!text.pages.length) throw new ToolError(`This document has ${text.total_pages} pages. Use a from_page up to ${text.total_pages}.`);
   const empty = !text.pages.some((p) => p.text.length > 20);
   return {
     document: doc.name,

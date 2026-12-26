@@ -49,7 +49,15 @@ const INSTRUCTIONS: Record<ConnectorRole, string> = {
 };
 
 const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
+/** Removes or overwrites something saved earlier. */
+const replaces = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false } as const;
 const drafts = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } as const;
+
+/** For lists of long items. If next_offset in the answer is not null, there is more. */
+const paging = {
+  limit: z.number().int().min(1).max(25).default(15),
+  offset: z.number().int().min(0).max(500).default(0).describe('Use next_offset from the last answer to see more.'),
+};
 
 type ToolResult = { content: { type: 'text'; text: string }[]; isError?: boolean };
 
@@ -85,6 +93,7 @@ const registerFounder: Register = (server, ctx) => {
       inputSchema: z.object({
         role_id: uuidLike.optional().describe('Only this role. Role ids come from get_startup.'),
         status: z.enum(['open', 'applied', 'reviewing', 'interview', 'accepted', 'rejected']).default('open').describe('"open" means not decided yet.'),
+        ...paging,
       }),
       annotations: readOnly,
     },
@@ -95,7 +104,7 @@ const registerFounder: Register = (server, ctx) => {
     'find_investors',
     {
       title: 'Find matching investors',
-      description: 'Investors on AlloySphere ranked by how well their sectors, stages and ticket size fit the startup. Leaves out investors already contacted.',
+      description: 'Investors on AlloySphere ranked by how well their sectors, stages and ticket size fit the startup. Leaves out investors already contacted or with a pitch waiting for approval.',
       inputSchema: z.object({ limit: z.number().int().min(1).max(20).default(8) }),
       annotations: readOnly,
     },
@@ -213,7 +222,10 @@ const registerInvestor: Register = (server, ctx) => {
     {
       title: 'See my pitches',
       description: 'Pitches from founders and the investor\'s own requests, newest first, with the founder\'s note, fit with the thesis, and whether a report exists.',
-      inputSchema: z.object({ without_report: z.boolean().default(false).describe('Only pitches that can have a report and do not have one yet.') }),
+      inputSchema: z.object({
+        without_report: z.boolean().default(false).describe('Only pitches that can have a report and do not have one yet.'),
+        ...paging,
+      }),
       annotations: readOnly,
     },
     (args) => run('list_pitches', () => investor.listPitches(ctx, args)),
@@ -263,7 +275,7 @@ const registerInvestor: Register = (server, ctx) => {
       title: 'Save a private pitch report',
       description: 'Saves a report on one pitch to the investor\'s Pitches page, replacing any earlier one. Only the investor sees it. Use only the material you read; write "Not stated" where it is silent. Do not recommend, score or predict. Do not comment on anyone\'s name, gender, age, religion, caste or family.',
       inputSchema: pitchReportInput,
-      annotations: { ...drafts, idempotentHint: true },
+      annotations: replaces,
     },
     (args) => run('save_pitch_report', () => investor.savePitchReport(ctx, args)),
   );
@@ -287,7 +299,7 @@ const registerDrafts: Register = (server, ctx) => {
       title: 'Withdraw a draft',
       description: 'Removes a draft that is still waiting for approval, for example to replace it with a better one.',
       inputSchema: z.object({ draft_id: uuidLike }),
-      annotations: { ...drafts, idempotentHint: true },
+      annotations: replaces,
     },
     (args) => run('withdraw_draft', () => withdrawDraft(ctx, args)),
   );

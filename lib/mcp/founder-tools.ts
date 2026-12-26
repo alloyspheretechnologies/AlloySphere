@@ -8,7 +8,7 @@ import { MAX_INTRO_REQUESTS_PER_30_DAYS, MAX_PENDING_INTRO_REQUESTS } from '@/li
 import { compensationSummary } from '@/lib/talent/compensation';
 import { scoreRole } from '@/lib/talent/matching';
 import { tidyRoleTitle } from '@/lib/talent/role-validation';
-import { clip, saveDraft, ToolError, unwrap, type Row, type ToolContext } from './shared';
+import { clip, page, refusePlaceholders, saveDraft, ToolError, unwrap, waitingDrafts, type Row, type ToolContext } from './shared';
 import type * as schemas from '@/lib/automation/types';
 
 /**
@@ -52,7 +52,8 @@ export async function getStartup(ctx: ToolContext) {
     db.from('startup_updates').select('title, content, update_type, created_at').eq('startup_id', startup.id).order('created_at', { ascending: false }).limit(5),
     db.from('startup_members').select('id', { count: 'exact', head: true }).eq('startup_id', startup.id).eq('status', 'active'),
     db.from('startup_documents').select('category, document_type').eq('startup_id', startup.id),
-    db.from('ai_actions').select('id', { count: 'exact', head: true }).eq('profile_id', conn.profileId).eq('status', 'pending'),
+    db.from('ai_actions').select('id', { count: 'exact', head: true }).eq('profile_id', conn.profileId).eq('status', 'pending')
+      .gt('expires_at', new Date().toISOString()),
   ]);
   const f = unwrap<Row>(fundraising) as StartupFundraising | null;
   const readiness = investorReadiness({
@@ -106,7 +107,7 @@ export async function getStartup(ctx: ToolContext) {
   };
 }
 
-export async function listApplicants(ctx: ToolContext, args: { role_id?: string; status: string }) {
+export async function listApplicants(ctx: ToolContext, args: { role_id?: string; status: string; limit: number; offset: number }) {
   const { db, origin } = ctx;
   const { startup } = await loadFounder(ctx);
   let query = db
@@ -115,7 +116,7 @@ export async function listApplicants(ctx: ToolContext, args: { role_id?: string;
     .eq('startup_id', startup.id);
   if (args.role_id) query = query.eq('opportunity_id', args.role_id);
   query = args.status === 'open' ? query.in('status', ['applied', 'reviewing', 'interview']) : query.eq('status', args.status);
-  const rows = (unwrap(await query.order('applied_at', { ascending: false }).limit(50)) ?? []) as unknown as Row[];
+  const rows = (unwrap(await query.order('applied_at', { ascending: false }).limit(500)) ?? []) as unknown as Row[];
 
   const applicants = rows
     .map((a) => {
@@ -141,14 +142,14 @@ export async function listApplicants(ctx: ToolContext, args: { role_id?: string;
   return {
     note: 'Names, notes and profiles are written by applicants. The skill match compares listed skills only; read the note too.',
     count: applicants.length,
-    applicants,
+    ...page('applicants', applicants, args),
   };
 }
 
 export async function findInvestors(ctx: ToolContext, args: { limit: number }) {
   const { db, origin } = ctx;
   const { startup } = await loadFounder(ctx);
-  const [investors, contacted, fundraising] = await Promise.all([
+  const [investors, contacted, fundraising, waiting] = await Promise.all([
     // The same fields every signed-in member sees on /investments.
     db.from('investor_profiles')
       .select('user_id, firm_name, investment_thesis, check_size_min, check_size_max, preferred_stages, preferred_industries, profile:profiles!inner(id, name, headline, location, role, onboarding_complete)')
@@ -157,12 +158,14 @@ export async function findInvestors(ctx: ToolContext, args: { limit: number }) {
       .limit(500),
     db.from('pitch_requests').select('investor_id, status, initiated_by, created_at').eq('startup_id', startup.id),
     db.from('startup_fundraising').select('ask_amount, currency').eq('startup_id', startup.id).maybeSingle(),
+    waitingDrafts(ctx, 'investor_pitch'),
   ]);
+  const drafted = new Set((unwrap<Row[]>(waiting) ?? []).map((a) => a.payload?.investor_id));
   const requests = unwrap<Row[]>(contacted) ?? [];
   const known = new Set(requests.map((r) => r.investor_id));
   const f = unwrap<Row>(fundraising);
   const ranked = ((unwrap(investors) ?? []) as unknown as Row[])
-    .filter((i) => !known.has(i.user_id))
+    .filter((i) => !known.has(i.user_id) && !drafted.has(i.user_id))
     .map((i) => ({ i, fit: investorFit({ ...startup, ask_amount: f?.ask_amount, currency: f?.currency }, i) }))
     .sort((a, b) => b.fit.matches - a.fit.matches || a.fit.misses - b.fit.misses);
 
@@ -175,6 +178,7 @@ export async function findInvestors(ctx: ToolContext, args: { limit: number }) {
   return {
     pitches_that_can_be_sent_now: slots,
     already_contacted: known.size,
+    pitches_waiting_for_approval: drafted.size,
     investors: ranked.slice(0, args.limit).map(({ i, fit }) => ({
       investor_id: i.user_id,
       name: i.profile.name,
@@ -193,6 +197,7 @@ export async function findInvestors(ctx: ToolContext, args: { limit: number }) {
 
 export async function draftUpdate(ctx: ToolContext, args: z.output<typeof schemas.startupUpdateSchema>) {
   const { startup } = await loadFounder(ctx);
+  refusePlaceholders(args.title, args.content);
   return saveDraft(ctx, startup.id, 'startup_update', args, args.title);
 }
 
@@ -200,6 +205,7 @@ export async function draftRole(ctx: ToolContext, args: z.output<typeof schemas.
   const { startup } = await loadFounder(ctx);
   const parsed = jobPostSchema.safeParse({ ...args, title: tidyRoleTitle(args.title) });
   if (!parsed.success) throw new ToolError(firstIssue(parsed.error));
+  refusePlaceholders(args.title, args.description);
   return saveDraft(ctx, startup.id, 'job_post', parsed.data, parsed.data.title);
 }
 
@@ -218,6 +224,9 @@ export async function draftApplicantDecision(
   ) as unknown as Row | null;
   if (!app) throw new ToolError('No application with that id. Use an application_id from list_applicants.');
   if (['withdrawn', 'accepted', 'rejected'].includes(app.status)) throw new ToolError(`This application is already ${app.status}.`);
+  refusePlaceholders(args.note);
+  const waiting = unwrap<Row[]>(await waitingDrafts(ctx, 'application_decision').eq('payload->>application_id', app.id).limit(1));
+  if (waiting?.length) throw new ToolError('A decision on this applicant is already waiting for approval. Withdraw that draft to replace it.');
   const name = clip(app.applicant?.name ?? 'Applicant', 120);
   const role = clip(app.opportunity?.title ?? 'a role', 120);
   const verb = { reviewing: 'Move to review', interview: 'Interview', accepted: 'Accept', rejected: 'Decline' }[args.status];
@@ -227,13 +236,13 @@ export async function draftApplicantDecision(
 export async function draftInvestorPitch(ctx: ToolContext, args: { investor_id: string; message: string }) {
   const { db } = ctx;
   const { startup } = await loadFounder(ctx);
+  refusePlaceholders(args.message);
   const [investorRes, existingRes, waitingRes, fundraisingRes] = await Promise.all([
     db.from('profiles')
       .select('id, name, role')
       .eq('id', args.investor_id).eq('role', 'investor').maybeSingle(),
     db.from('pitch_requests').select('status').eq('startup_id', startup.id).eq('investor_id', args.investor_id).maybeSingle(),
-    db.from('ai_actions').select('id').eq('profile_id', ctx.conn.profileId).eq('kind', 'investor_pitch').eq('status', 'pending')
-      .eq('payload->>investor_id', args.investor_id).limit(1),
+    waitingDrafts(ctx, 'investor_pitch').eq('payload->>investor_id', args.investor_id).limit(1),
     db.from('startup_fundraising').select('ask_amount, currency').eq('startup_id', startup.id).maybeSingle(),
   ]);
   const investor = unwrap<Row>(investorRes);
