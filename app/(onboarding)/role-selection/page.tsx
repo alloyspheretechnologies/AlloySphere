@@ -79,6 +79,17 @@ export default function RoleSelectionPage() {
         <div className="w-full max-w-xl">
           <h1 className="display text-4xl sm:text-5xl">What brings you here?</h1>
           <p className="mt-4 text-lg text-on-surface-variant">Pick one to set up your free account. It takes a few minutes.</p>
+          <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">
+            By picking one, you confirm that you are 18 or older and agree to AlloySphere&apos;s{" "}
+            <Link href="/terms" className="underline underline-offset-4">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline underline-offset-4">
+              Privacy Policy
+            </Link>
+            .
+          </p>
 
           <div className="mt-8 space-y-3">
             {ROLES.map((role, i) => (

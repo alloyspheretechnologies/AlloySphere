@@ -53,6 +53,7 @@ const SECTIONS: LegalSection[] = [
           <li>You are responsible for all activity under your account. Tell us promptly at{" "}
             <a href={`mailto:${COMPANY.securityEmail}`}>{COMPANY.securityEmail}</a> if you
             suspect unauthorised use.</li>
+          <li>We may ask you to confirm your age or identity if we have reason to doubt it.</li>
           <li>One person may not hold multiple accounts to evade restrictions or misrepresent identity.</li>
         </ul>
       </>
@@ -75,12 +76,36 @@ const SECTIONS: LegalSection[] = [
           between the users involved.
         </p>
         <p>
+          <strong>What &ldquo;Verified&rdquo; means.</strong> A Verified badge means our team looked
+          at the website, LinkedIn profile and any Startup India (DPIIT) number the startup gave us
+          on the day we checked. It is not a check of the startup&apos;s finances, claims or legal
+          standing, and it is not a recommendation.
+        </p>
+        <p>
           <strong>No investment advice.</strong> Nothing on the Platform is an offer of
           securities, a solicitation to invest, or financial, legal or tax advice.
           AlloySphere is not a stock exchange, broker, investment adviser or crowdfunding
           portal. Do your own due diligence and take independent advice before investing in
           or joining any venture.
         </p>
+      </>
+    ),
+  },
+  {
+    id: "fundraising",
+    title: "Raising money",
+    body: (
+      <>
+        <p>
+          Founders can say they are raising and share fundraising details. The amount, minimum
+          ticket, instrument and use of funds are shown only to investors the founder approves for
+          their data room.
+        </p>
+        <ul>
+          <li><strong>Founders.</strong> You are responsible for raising money lawfully, including the private placement rules in the Companies Act, 2013 and the rules of the Securities and Exchange Board of India (SEBI). Do not use a public page, post or message on the Platform to offer shares or other securities to the public.</li>
+          <li><strong>Investors.</strong> Decide for yourself whether an investment suits you. Startups are high risk and you may lose all the money you invest.</li>
+          <li><strong>AlloySphere.</strong> We introduce people. We do not handle investment money, issue or transfer securities, negotiate deals or charge a fee on money raised.</li>
+        </ul>
       </>
     ),
   },
@@ -98,6 +123,8 @@ const SECTIONS: LegalSection[] = [
           host, store, reproduce, display and process Your Content only as needed to operate,
           secure and improve the Platform. Content you mark as public (such as public startup
           profiles, journeys and open roles) may be shown to anyone, including search engines.
+          This licence ends when you delete the content or your account, except for copies that
+          others already have, routine backups, and anything the law requires us to keep.
         </p>
         <p>
           You confirm that you have the rights to post Your Content and that it does not
@@ -115,6 +142,9 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>post false, misleading or fraudulent information about yourself, a startup, a role or an investment;</li>
           <li>host, display or share content that is unlawful, defamatory, obscene, harassing, hateful, or that infringes intellectual property or privacy rights;</li>
+          <li>share content that is harmful to children, or that knowingly spreads false information;</li>
+          <li>share content that threatens the unity, security or sovereignty of India, public order or friendly relations with other countries, or that encourages an offence;</li>
+          <li>post AI-made or edited images, audio or video that pass as real or show a person without their consent;</li>
           <li>impersonate any person or organisation, or misrepresent an affiliation;</li>
           <li>solicit money or investment through misleading claims, or run any scheme prohibited by law;</li>
           <li>send spam or unsolicited bulk messages;</li>
@@ -125,7 +155,10 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           We may remove content or restrict accounts that breach these rules, including when
-          required to do so under applicable law.
+          required to do so under applicable law. Breaking the law on the Platform can also lead to
+          penalties under the Information Technology Act, 2000 and other laws, and we report
+          offences to the authorities where the law requires it. To report content or a user, see{" "}
+          <a href="#grievance">Grievances and notices</a>.
         </p>
       </>
     ),
@@ -192,18 +225,27 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Talent and investor accounts are free. Founders can use a free plan or buy paid plans
-          (Founder Pro, Investor-Ready Cohort seats and Job Boosts) at the prices shown on our{" "}
-          <a href="/pricing" className="underline">Pricing page</a>. We show the price before you
+          Talent and investor accounts are free. Founders can use a free plan or, when paid plans
+          are open, buy Founder Pro, Investor-Ready Cohort seats and Job Boosts at the prices shown
+          on our <Link href="/pricing">Pricing page</Link>, which also says whether paid plans are
+          open yet. We show the price before you
           pay, and you are never charged without your agreement. Prices are in Indian rupees and
           taxes are added where applicable. Payments are processed by Razorpay; we do not store
           your card or bank details.
         </p>
+        <p>
+          <strong>Renewal.</strong> Founder Pro renews automatically every month or year, depending
+          on the plan you choose, until you cancel. If we change its price, we will tell you before
+          your next renewal so that you can cancel first.
+        </p>
         <p id="refunds">
-          <strong>Cancellations and refunds.</strong> You can cancel Founder Pro at any time from
-          Settings or by writing to {COMPANY.supportEmail}; you keep access until the end of the
-          period you paid for, and we do not refund part-used periods. A cohort seat is refunded in
-          full if you cancel at least 7 days before the cohort starts. A Job Boost is not
+          <strong>Cancellations and refunds.</strong> You can cancel Founder Pro at any time by
+          writing to{" "}
+          <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a> from the email
+          address on your account. There is no cancellation charge. You keep access until the end of
+          the period you paid for, and we do not refund part-used periods. A cohort seat is refunded
+          in full if you cancel at least 7 days before the cohort starts, or if we cancel the cohort
+          or move its dates and you no longer want the seat. A Job Boost is not
           refundable once it is live. If you are charged twice or charged for a failed payment,
           write to us and we will refund it to the original payment method, usually within 5 to 7
           business days.
@@ -215,13 +257,21 @@ const SECTIONS: LegalSection[] = [
     id: "termination",
     title: "Suspension and termination",
     body: (
+      <>
       <p>
         You may stop using the Platform and delete your account at any time from Settings or by
-        writing to us. We may suspend or terminate access if you breach these Terms, if
-        required by law, or to protect users or the Platform. Sections that by their nature
+        writing to us. Deleting it permanently removes your profile, files, applications and the
+        messages you sent, and any startup you own with its team, roles and data room. If you pay
+        for Founder Pro, cancel it first.
+      </p>
+      <p>
+        We may suspend or terminate access if you breach these Terms, if required by law, or to
+        protect users or the Platform. Unless the law or someone&apos;s safety prevents it, we will
+        tell you why, and you can ask our Grievance Officer to review the decision. Sections that by their nature
         should survive termination (including content licences already exercised, disclaimers,
         limitation of liability, indemnity and governing law) will survive.
       </p>
+      </>
     ),
   },
   {
@@ -247,7 +297,8 @@ const SECTIONS: LegalSection[] = [
         profits, data, goodwill or investment, arising from your use of the Platform or your
         dealings with other users. Our total liability for any claim relating to the Platform
         is limited to the greater of the amount you paid us in the 12 months before the claim
-        or INR 10,000.
+        or INR 10,000. Nothing in these Terms limits liability for fraud or any other liability, or
+        any right you have as a consumer, that cannot be limited by law.
       </p>
     ),
   },
@@ -269,7 +320,8 @@ const SECTIONS: LegalSection[] = [
       <p>
         These Terms are governed by the laws of India. Subject to the grievance process below,
         {" "}{courts} will have exclusive jurisdiction over any dispute arising out of or in
-        connection with these Terms or the Platform.
+        connection with these Terms or the Platform. This does not take away any right you have as a
+        consumer to complain to a consumer commission.
       </p>
     ),
   },
@@ -286,8 +338,16 @@ const SECTIONS: LegalSection[] = [
           <a href={`mailto:${COMPANY.grievanceOfficer.email}`}>
             {COMPANY.grievanceOfficer.email}
           </a>
-          . We will acknowledge complaints within 24 hours and aim to resolve them within 15
-          days.
+          . Include a link to the content or profile and say what is wrong.
+        </p>
+        <ul>
+          <li>We acknowledge every complaint within 24 hours and resolve it within 7 days.</li>
+          <li>Requests to remove unlawful content, such as obscene, harassing, false or impersonating content, are resolved within 36 hours. Intellectual property complaints follow the 7-day limit.</li>
+          <li>If the content shows you in a private or sexual way, or impersonates you with altered images, we act within 2 hours of your complaint.</li>
+        </ul>
+        <p>
+          If you disagree with our decision, or we miss these time limits, you can appeal to the
+          Grievance Appellate Committee set up by the Government of India within 30 days.
         </p>
         <CompanyDetails className="pt-2" />
       </>
@@ -300,7 +360,9 @@ const SECTIONS: LegalSection[] = [
       <p>
         We may update these Terms from time to time. We will change the &ldquo;Last
         updated&rdquo; date above and, for material changes, notify you on the Platform or by
-        email. Continuing to use the Platform after changes take effect means you accept them.
+        email before they take effect. If you do not agree, you can stop using the Platform and
+        delete your account. Continuing to use the Platform after changes take effect means you
+        accept them.
       </p>
     ),
   },
