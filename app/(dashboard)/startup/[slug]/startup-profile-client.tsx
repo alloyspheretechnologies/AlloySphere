@@ -31,6 +31,7 @@ import type {
   PublicOpportunity,
   PublicStartupUpdate,
 } from "@/lib/seo/public-data";
+import { linkHref } from "@/lib/links";
 
 interface StartupProfileClientProps {
   slug: string;
@@ -530,7 +531,7 @@ export function StartupProfileClient({
                 Website
               </h2>
               <a
-                href={startup.website}
+                href={linkHref(startup.website)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm text-white hover:underline inline-flex items-center gap-2"

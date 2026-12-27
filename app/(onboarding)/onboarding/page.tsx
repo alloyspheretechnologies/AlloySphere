@@ -47,7 +47,7 @@ export default function OnboardingPage() {
   const piece = ROLES.indexOf(role as (typeof ROLES)[number]) as 0 | 1 | 2;
 
   return (
-    <main className="theme-cloud grid min-h-screen lg:grid-cols-[1fr_1.4fr]">
+    <main className="theme-cloud grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_1.4fr]">
       <div className="relative h-[24svh] min-h-44 overflow-hidden bg-graphite lg:sticky lg:top-0 lg:h-screen">
         <Link href="/" aria-label="AlloySphere Home" className="absolute left-5 top-4 z-10 inline-flex min-h-11 items-center gap-2 text-cloud sm:left-8">
           <BrandMark className="h-6 w-6 text-sunshine" />
@@ -55,7 +55,7 @@ export default function OnboardingPage() {
         </Link>
         <AlloyStage focus={piece < 0 ? null : piece} className="absolute inset-0 max-lg:left-1/3" />
       </div>
-      <div className="flex items-start justify-center px-5 py-10 sm:px-10 lg:items-center lg:px-16 lg:py-14">
+      <div className="flex items-start justify-center min-w-0 px-5 py-10 sm:px-10 lg:items-center lg:px-16 lg:py-14">
         <div className="w-full max-w-2xl">
           <h1 className="display mb-6 text-4xl sm:text-5xl">{TITLE[role as keyof typeof TITLE] ?? "Set up your profile"}</h1>
           {role === "founder" && <FounderWizard />}

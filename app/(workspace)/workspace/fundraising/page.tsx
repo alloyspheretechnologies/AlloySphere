@@ -161,13 +161,29 @@ export default function FundraisingSettingsPage() {
       runway_months: num(form.runway_months, { int: true }),
       founded_year: num(form.founded_year, { int: true, min: 1990 }),
     };
+    const NUMBER_LABELS: Record<keyof typeof numbers, string> = {
+      ask_amount: "Raising",
+      committed_amount: "Already committed",
+      min_ticket: "Minimum ticket",
+      monthly_revenue: "Monthly revenue",
+      active_users: "Monthly active users",
+      paying_customers: "Paying customers",
+      growth_rate_pct: "Month-on-month growth",
+      runway_months: "Runway",
+      founded_year: "Founded",
+    };
     const bad = Object.entries(numbers).find(([, v]) => v === undefined);
     if (bad) {
-      toast.error(`Check the ${bad[0].replace(/_/g, " ")} field: use a plain number.`);
+      toast.error(`Check "${NUMBER_LABELS[bad[0] as keyof typeof numbers]}": use a plain number.`);
+      document.getElementById(bad[0])?.focus();
       return;
     }
     if (numbers.founded_year && numbers.founded_year > new Date().getFullYear()) {
       toast.error("Founded year can't be in the future.");
+      return;
+    }
+    if (numbers.ask_amount && numbers.min_ticket && numbers.min_ticket > numbers.ask_amount) {
+      toast.error("The minimum ticket can't be more than you are raising.");
       return;
     }
     if (numbers.ask_amount && numbers.committed_amount && numbers.committed_amount > numbers.ask_amount * 2) {

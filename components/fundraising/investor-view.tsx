@@ -227,8 +227,8 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                 <p className="text-xs text-on-surface-variant mt-2">
                   {[f.location, f.founded_year ? `Founded ${f.founded_year}` : null].filter(Boolean).join(", ")}
                   {isOwner && (
-                    <span className="ml-2">
-                     , Visible to {f.visibility === "investors" ? "investors" : "all signed-in members"}, amounts only to investors you approve
+                    <span>
+                      {f.location || f.founded_year ? ". " : ""}Visible to {f.visibility === "investors" ? "investors" : "all signed-in members"}, amounts only to investors you approve
                     </span>
                   )}
                 </p>

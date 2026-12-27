@@ -9,6 +9,7 @@ import { useAuthStore } from "@/lib/store/useAuthStore";
 import AvatarUpload from "@/components/settings/avatar-upload";
 import { toast } from "@/components/shared/toast";
 import { EmailPreferences } from "@/components/settings/email-preferences";
+import { cleanLink, LINK_HELP } from "@/lib/links";
 
 type SettingsSection = "profile" | "account" | "notifications" | "privacy" | "danger";
 
@@ -69,6 +70,13 @@ export default function SettingsPage() {
 
   const handleSave = async () => {
     if (!profile) return;
+    const links = { GitHub: cleanLink(github), LinkedIn: cleanLink(linkedin), Portfolio: cleanLink(portfolio) };
+    const bad = Object.entries(links).find(([, v]) => v === undefined);
+    if (bad) {
+      setMessage({ type: "error", text: `${bad[0]}: ${LINK_HELP}` });
+      toast.error(`${bad[0]}: ${LINK_HELP}`);
+      return;
+    }
     setSaving(true);
     setMessage(null);
     try {
@@ -76,7 +84,7 @@ export default function SettingsPage() {
         name: name.trim(), headline, bio, location,
         // Empty means "no username": storing "" would clash with the next person who leaves it blank.
         username: username.trim() || null,
-        github_url: github, linkedin_url: linkedin, portfolio_url: portfolio,
+        github_url: links.GitHub, linkedin_url: links.LinkedIn, portfolio_url: links.Portfolio,
         skills: skills ? skills.split(",").map(s => s.trim()).filter(Boolean) : [],
       });
       if (error) {

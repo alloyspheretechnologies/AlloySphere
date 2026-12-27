@@ -12,6 +12,7 @@ import {
   INVESTOR_INDUSTRIES as INDUSTRY_OPTIONS,
   INVESTOR_TICKET_SIZES as TICKET_SIZES,
 } from "@/lib/investor-options";
+import { cleanLink, LINK_HELP } from "@/lib/links";
 
 export default function InvestorWizard() {
   const [step, setStep] = useState(1);
@@ -44,6 +45,11 @@ export default function InvestorWizard() {
 
   const handleComplete = async () => {
     if (!user) return;
+    const site = cleanLink(website);
+    if (site === undefined) {
+      toast.error(`Website: ${LINK_HELP}`);
+      return;
+    }
     setSaving(true);
     try {
       // Update profile
@@ -69,7 +75,7 @@ export default function InvestorWizard() {
         check_size_max: selectedTicket?.max ?? null,
         preferred_stages: selectedStages as any,
         preferred_industries: selectedIndustries,
-        website: website || null,
+        website: site,
         portfolio_count: 0,
       }, { onConflict: "user_id" });
       if (investorError) throw new Error("We couldn't save your investor details.");
@@ -89,6 +95,7 @@ export default function InvestorWizard() {
   const handleNext = async () => {
     if (step < 3) {
       setStep(step + 1);
+      window.scrollTo(0, 0);
     } else {
       await handleComplete();
     }

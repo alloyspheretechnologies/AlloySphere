@@ -92,7 +92,8 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
       if (applyId && !profileRes.data) {
         // Keep it for after they sign in (app/(dashboard)/home reads it).
         savePendingRole(applyId);
-        router.push("/login");
+        // replace: Back from the sign-in page returns to the role, not here again.
+        router.replace("/login");
         return;
       }
 

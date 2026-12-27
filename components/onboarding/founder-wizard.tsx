@@ -99,6 +99,7 @@ export default function FounderWizard() {
   const handleNext = async () => {
     if (step < 2) {
       setStep(step + 1);
+      window.scrollTo(0, 0);
     } else {
       await handleComplete();
     }

@@ -6,6 +6,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Modal } from "@/components/shared/modal";
 import { toast } from "@/components/shared/toast";
 import { INVESTOR_INDUSTRIES, INVESTOR_STAGES, INVESTOR_TICKET_SIZES } from "@/lib/investor-options";
+import { cleanLink, LINK_HELP } from "@/lib/links";
 
 interface InvestorPreferences {
   firm_name: string | null;
@@ -52,9 +53,9 @@ export function InvestorPreferencesEditor({
 
   const save = async () => {
     if (saving) return;
-    const site = website.trim();
-    if (site && !/^https?:\/\//i.test(site)) {
-      toast.error("Website should start with https://");
+    const site = cleanLink(website);
+    if (site === undefined) {
+      toast.error(`Website: ${LINK_HELP}`);
       return;
     }
     setSaving(true);
@@ -63,7 +64,7 @@ export function InvestorPreferencesEditor({
       const prefs: InvestorPreferences = {
         firm_name: firm.trim() || null,
         investment_thesis: thesis.trim() || null,
-        website: site || null,
+        website: site,
         check_size_min: t?.min ?? null,
         check_size_max: t?.max ?? null,
         preferred_stages: stages,

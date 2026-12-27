@@ -176,6 +176,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* One very long word or address wraps instead of running off a phone. */
+    overflow-wrap: break-word;
   }
   html {
     @apply font-sans;

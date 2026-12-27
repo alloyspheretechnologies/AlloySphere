@@ -10,6 +10,7 @@ import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { applicationService } from "@/lib/services/application.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { linkHref } from "@/lib/links";
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<any>(null);
@@ -199,7 +200,7 @@ export default function ProfilePage() {
               </h3>
               <div>
                 {profile.portfolio_url && (
-                  <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer"
+                  <a href={linkHref(profile.portfolio_url)} target="_blank" rel="noopener noreferrer"
                     className="flex items-center gap-3 border-t border-white/15 py-3 first:border-t-0 group">
                     <Icon name="language" className="text-on-surface-variant group-hover:text-white text-[20px]" />
                     <div className="flex-1 min-w-0">
@@ -210,7 +211,7 @@ export default function ProfilePage() {
                   </a>
                 )}
                 {profile.linkedin_url && (
-                  <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer"
+                  <a href={linkHref(profile.linkedin_url)} target="_blank" rel="noopener noreferrer"
                     className="flex items-center gap-3 border-t border-white/15 py-3 first:border-t-0 group">
                     <Icon name="link" className="text-on-surface-variant group-hover:text-white text-[20px]" />
                     <div className="flex-1 min-w-0">
@@ -221,7 +222,7 @@ export default function ProfilePage() {
                   </a>
                 )}
                 {profile.github_url && (
-                  <a href={profile.github_url} target="_blank" rel="noopener noreferrer"
+                  <a href={linkHref(profile.github_url)} target="_blank" rel="noopener noreferrer"
                     className="flex items-center gap-3 border-t border-white/15 py-3 first:border-t-0 group">
                     <Icon name="code" className="text-on-surface-variant group-hover:text-white text-[20px]" />
                     <div className="flex-1 min-w-0">

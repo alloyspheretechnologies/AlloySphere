@@ -8,6 +8,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
 import { IntroRequestButton } from "@/components/fundraising/intro-request-button";
+import { linkHref } from "@/lib/links";
 
 interface InvestorCard {
   profile_id: string;
@@ -403,7 +404,7 @@ export default function InvestorsDirectoryPage() {
                   <div className="flex items-center gap-2">
                     {inv.linkedin_url && (
                       <a
-                        href={inv.linkedin_url}
+                        href={linkHref(inv.linkedin_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"
@@ -414,7 +415,7 @@ export default function InvestorsDirectoryPage() {
                     )}
                     {inv.website && (
                       <a
-                        href={inv.website}
+                        href={linkHref(inv.website)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"
@@ -425,7 +426,7 @@ export default function InvestorsDirectoryPage() {
                     )}
                     {inv.portfolio_url && (
                       <a
-                        href={inv.portfolio_url}
+                        href={linkHref(inv.portfolio_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"
@@ -436,7 +437,7 @@ export default function InvestorsDirectoryPage() {
                     )}
                     {inv.github_url && (
                       <a
-                        href={inv.github_url}
+                        href={linkHref(inv.github_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-on-surface-variant hover:text-white"

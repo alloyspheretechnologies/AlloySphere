@@ -10,6 +10,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { InvestorPreferencesEditor } from "@/components/investor/investor-preferences-editor";
 import { formatMoney } from "@/lib/fundraising";
 import { IntroRequestButton } from "@/components/fundraising/intro-request-button";
+import { linkHref } from "@/lib/links";
 
 export default function InvestorProfilePage() {
   const params = useParams();
@@ -158,12 +159,12 @@ export default function InvestorProfilePage() {
 
           {(investorData?.website || profile.linkedin_url) && <div className="glass-panel p-6 rounded-2xl border border-white/10 flex gap-6">
              {investorData?.website && (
-                <a href={investorData.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-white underline underline-offset-4">
+                <a href={linkHref(investorData.website)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-white underline underline-offset-4">
                   <Icon name="language" className="text-[18px]" /> Firm Website
                 </a>
              )}
              {profile.linkedin_url && (
-                <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-white underline underline-offset-4">
+                <a href={linkHref(profile.linkedin_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-white underline underline-offset-4">
                   <Icon name="link" className="text-[18px]" /> LinkedIn
                 </a>
              )}

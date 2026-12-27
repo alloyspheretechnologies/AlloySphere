@@ -118,7 +118,7 @@ export default async function OpportunityDetailPage({
               </h2>
               <p className="max-w-[42rem] whitespace-pre-wrap text-lg leading-relaxed">
                 {opp.description ||
-                  `${opp.startup_name} is looking for a ${opp.title}. Sign in to see what they expect and apply.`}
+                  `${opp.startup_name} hasn't described this role yet. Their page shows what they are building.`}
               </p>
             </section>
 

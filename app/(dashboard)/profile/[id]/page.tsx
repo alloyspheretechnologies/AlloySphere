@@ -7,6 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { linkHref } from "@/lib/links";
 
 export default function PublicProfilePage() {
   const params = useParams();
@@ -121,17 +122,17 @@ export default function PublicProfilePage() {
 
           {(profile.portfolio_url || profile.linkedin_url || profile.github_url) && <div className="glass-panel p-6 rounded-2xl border border-white/10 flex gap-6">
              {profile.portfolio_url && (
-                <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
+                <a href={linkHref(profile.portfolio_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
                   <Icon name="language" className="text-[18px]" /> Portfolio
                 </a>
              )}
              {profile.linkedin_url && (
-                <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
+                <a href={linkHref(profile.linkedin_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
                   <Icon name="link" className="text-[18px]" /> LinkedIn
                 </a>
              )}
              {profile.github_url && (
-                <a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
+                <a href={linkHref(profile.github_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
                   <Icon name="code" className="text-[18px]" /> GitHub
                 </a>
              )}

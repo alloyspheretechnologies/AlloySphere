@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import type { PublicTalentProfile } from "@/lib/seo/public-data";
+import { linkHref } from "@/lib/links";
 
 interface TalentProfileClientProps {
   id: string;
@@ -94,7 +95,7 @@ export function TalentProfileClient({
             <div className="space-y-3 text-sm">
               {profile.portfolio_url && (
                 <a
-                  href={profile.portfolio_url}
+                  href={linkHref(profile.portfolio_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-primary hover:underline"
@@ -105,7 +106,7 @@ export function TalentProfileClient({
               )}
               {profile.linkedin_url && (
                 <a
-                  href={profile.linkedin_url}
+                  href={linkHref(profile.linkedin_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-primary hover:underline"
@@ -116,7 +117,7 @@ export function TalentProfileClient({
               )}
               {profile.github_url && (
                 <a
-                  href={profile.github_url}
+                  href={linkHref(profile.github_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-primary hover:underline"

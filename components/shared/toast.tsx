@@ -104,7 +104,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="fixed bottom-20 md:bottom-6 right-3 left-3 sm:left-auto sm:right-6 z-[200] flex flex-col gap-2 pointer-events-none sm:max-w-sm"
+        className="fixed top-20 md:top-auto md:bottom-6 right-3 left-3 sm:left-auto sm:right-6 z-[200] flex flex-col gap-2 pointer-events-none sm:max-w-sm"
       >
         {items.map((item) => {
           const styles =

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { profileService } from "@/lib/services/profile.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 import { toast } from "@/components/shared/toast";
+import { cleanLink, LINK_HELP } from "@/lib/links";
 
 const SKILL_OPTIONS = [
   "React", "TypeScript", "Next.js", "Node.js", "Python", "Go", "Rust",
@@ -50,6 +51,12 @@ export default function TalentWizard() {
 
   const handleComplete = async () => {
     if (!user) return;
+    const portfolio = cleanLink(portfolioUrl);
+    const github = cleanLink(githubUrl);
+    if (portfolio === undefined || github === undefined) {
+      toast.error(`${portfolio === undefined ? "Portfolio" : "GitHub"}: ${LINK_HELP}`);
+      return;
+    }
     setSaving(true);
     try {
       const { error: profileError } = await profileService.updateProfile(user.id, {
@@ -58,8 +65,8 @@ export default function TalentWizard() {
         bio: bio || undefined,
         location: location || undefined,
         skills: selectedSkills,
-        portfolio_url: portfolioUrl || undefined,
-        github_url: githubUrl || undefined,
+        portfolio_url: portfolio ?? undefined,
+        github_url: github ?? undefined,
       });
       if (profileError) throw new Error("We couldn't save your profile.");
       const { error: onboardingError } = await profileService.completeOnboarding(user.id);
@@ -77,6 +84,7 @@ export default function TalentWizard() {
   const handleNext = async () => {
     if (step < 2) {
       setStep(step + 1);
+      window.scrollTo(0, 0);
     } else {
       await handleComplete();
     }

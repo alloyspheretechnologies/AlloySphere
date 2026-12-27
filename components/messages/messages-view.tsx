@@ -141,8 +141,9 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
   }, [activeId, me]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, activeId]);
+    // The messages are only on the page once loading ends, so wait for that too.
+    if (!loading && !loadingThread) bottomRef.current?.scrollIntoView({ block: "nearest" });
+  }, [messages.length, activeId, loading, loadingThread]);
 
   // Live updates for every conversation this person is in (the database sends
   // only those), so the list marks new messages while another one is open.
@@ -225,7 +226,10 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
 
   return (
     <div className="w-full max-w-[1200px] mx-auto animate-in fade-in pb-6">
-      <AppHeader title="Messages" lead="Talk directly with the founders, investors and builders you are working with." art="messages" />
+      {/* On a phone an open conversation gets the whole screen, so the message box stays in view. */}
+      <div className={showListOnMobile ? "" : "hidden md:block"}>
+        <AppHeader title="Messages" lead="Talk directly with the founders, investors and builders you are working with." art="messages" />
+      </div>
 
       <div className="glass-panel stands rounded-2xl border border-white/10 overflow-hidden grid grid-cols-1 md:grid-cols-[320px_1fr] min-h-[60vh]">
         {/* Conversation list */}
@@ -281,7 +285,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
         </aside>
 
         {/* Thread */}
-        <section className={`flex flex-col min-h-[60vh] ${showListOnMobile ? "hidden md:flex" : "flex"}`}>
+        <section className={`flex min-w-0 flex-col md:min-h-[60vh] ${showListOnMobile ? "hidden md:flex" : "flex h-[calc(100dvh-13rem)] min-h-64 md:h-auto"}`}>
           {!activeId ? (
             <div className="flex-1 flex items-center justify-center p-8 text-center text-sm text-on-surface-variant">
               Select a conversation to read and reply.
@@ -307,7 +311,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-3 max-h-[55vh] custom-scrollbar" aria-live="polite">
+              <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-3 md:max-h-[55vh] custom-scrollbar" aria-live="polite">
                 {loadingThread ? (
                   <div className="flex justify-center py-10">
                     <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -361,7 +365,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                   maxLength={MAX_MESSAGE_LENGTH}
                   rows={1}
                   placeholder="Write a message..."
-                  className="flex-1 bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none resize-none"
+                  className="min-w-0 flex-1 bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none resize-none"
                 />
                 <button
                   type="submit"

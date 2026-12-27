@@ -43,7 +43,7 @@ export default function ContactPage() {
         lead="Questions about your account, your startup page or a role you applied for? Email us and a person will answer."
       />
 
-      <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.4fr_1fr]">
         <a
           href="mailto:support@alloysphere.online"
           className="group flex min-h-64 flex-col justify-between rounded-3xl bg-sunshine p-7 text-graphite sm:p-10"
@@ -52,7 +52,7 @@ export default function ContactPage() {
             For help with sign-in, profiles, listings, partnerships and anything else.
           </span>
           <span className="break-words text-[clamp(1.25rem,3.1vw,2.1rem)] font-bold tracking-tight underline-offset-8 group-hover:underline">
-            support@alloysphere.online
+            support@<wbr />alloysphere.online
           </span>
         </a>
         <a
@@ -63,7 +63,7 @@ export default function ContactPage() {
             To report a security problem, a privacy concern or a listing that shouldn&apos;t be here. Tell us how to reproduce it.
           </span>
           <span className="break-words text-xl font-bold tracking-tight underline-offset-8 group-hover:underline">
-            security@alloysphere.online
+            security@<wbr />alloysphere.online
           </span>
         </a>
       </div>
