@@ -42,6 +42,18 @@ export function validateRoleTitle(raw: string): RoleValidationResult {
   return { ok: true };
 }
 
+/** Same minimum as the drafts an AI app saves (jobPostShape in lib/automation/types.ts). */
+export const ROLE_DESCRIPTION_MIN = 30;
+
+export function validateRoleDescription(raw: string): RoleValidationResult {
+  const t = raw.replace(/\s+/g, " ").trim();
+  if (!t) return { ok: false, error: "Describe the role. Candidates can't judge a role without it." };
+  if (t.length < ROLE_DESCRIPTION_MIN || !/\p{L}{3,}/u.test(t) || /(.)\1{5,}/.test(t)) {
+    return { ok: false, error: "Say a little more: what they will work on and what they should know. One or two sentences is enough." };
+  }
+  return { ok: true };
+}
+
 export interface PayInput {
   min: string;
   max: string;

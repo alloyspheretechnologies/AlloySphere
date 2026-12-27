@@ -1,4 +1,4 @@
-import { validateRoleTitle, tidyRoleTitle, parsePayRange } from '@/lib/talent/role-validation';
+import { validateRoleTitle, validateRoleDescription, tidyRoleTitle, parsePayRange } from '@/lib/talent/role-validation';
 import { formatSalary, compensationSummary } from '@/lib/talent/compensation';
 import { recommendRoles, scoreRole } from '@/lib/talent/matching';
 
@@ -105,5 +105,16 @@ describe('application status helpers', () => {
   });
   it('uses kind words for a rejection', () => {
     expect(STATUS_COPY.rejected.label).toBe('Not selected');
+  });
+});
+
+describe("validateRoleDescription", () => {
+  it("needs a real description", () => {
+    for (const bad of ["", "   ", "Build stuff", "x".repeat(40), "1234567890 1234567890 1234567890"]) {
+      expect(validateRoleDescription(bad).ok).toBe(false);
+    }
+  });
+  it("accepts one plain sentence", () => {
+    expect(validateRoleDescription("Build our React app and talk to the first ten users.").ok).toBe(true);
   });
 });

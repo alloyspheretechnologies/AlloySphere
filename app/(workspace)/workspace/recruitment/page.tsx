@@ -13,7 +13,7 @@ import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { toast } from "@/components/shared/toast";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
-import { validateRoleTitle, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
+import { validateRoleTitle, validateRoleDescription, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
 import { compensationSummary } from "@/lib/talent/compensation";
 import { ShareButtons } from "@/components/share/share-buttons";
 import { absoluteUrl } from "@/lib/share";
@@ -67,6 +67,7 @@ export default function RecruitmentPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [descriptionTouched, setDescriptionTouched] = useState(false);
   const [commitment, setCommitment] = useState("part_time");
   const [location, setLocation] = useState("Remote");
   const [equityRange, setEquityRange] = useState("");
@@ -122,6 +123,7 @@ export default function RecruitmentPage() {
   }, []);
 
   const titleCheck = validateRoleTitle(title);
+  const descriptionCheck = validateRoleDescription(description);
   const payCheck = parsePayRange({ min: payMin, max: payMax });
   const hasPay = payCheck.ok && (payCheck.min !== null || payCheck.max !== null);
 
@@ -130,6 +132,12 @@ export default function RecruitmentPage() {
     if (!startup || creating) return;
     if (!titleCheck.ok) {
       toast.error(titleCheck.error || "Check the role title.");
+      return;
+    }
+    if (!descriptionCheck.ok) {
+      setDescriptionTouched(true);
+      toast.error(descriptionCheck.error || "Describe the role.");
+      document.getElementById("role-description")?.focus();
       return;
     }
     if (!payCheck.ok) {
@@ -151,7 +159,7 @@ export default function RecruitmentPage() {
       const { data: created, error } = await opportunityService.createOpportunity({
         startup_id: startup.id,
         title: cleanTitle,
-        description: description.trim() || null,
+        description: description.trim(),
         commitment: commitment as any,
         location: location.trim() || "Remote",
         experience_level: null,
@@ -181,6 +189,7 @@ export default function RecruitmentPage() {
       setPayUnpaid(false);
       setPayMax("");
       setDescription("");
+      setDescriptionTouched(false);
       setEquityRange("");
       setSkillsInput("");
       await loadData();
@@ -649,13 +658,20 @@ export default function RecruitmentPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Description</label>
+            <label htmlFor="role-description" className="text-sm text-on-surface-variant font-medium">Description</label>
             <textarea
+              id="role-description"
+              onBlur={() => setDescriptionTouched(!!description)}
+              aria-invalid={descriptionTouched && !descriptionCheck.ok}
+              aria-describedby="role-description-help"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe key responsibilities and what the builder will own..."
               className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none min-h-[110px] resize-none"
             />
+            <p id="role-description-help" className={`text-xs ${descriptionTouched && !descriptionCheck.ok ? "text-red-400" : "text-on-surface-variant"}`}>
+              {descriptionTouched && !descriptionCheck.ok ? descriptionCheck.error : "Needed. Say what they will work on and what they should know."}
+            </p>
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
             <button
