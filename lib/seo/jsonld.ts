@@ -1,3 +1,4 @@
+import { COMPANY } from "@/lib/company";
 import { SITE_NAME, SITE_URL, DEFAULT_DESCRIPTION, buildCanonicalUrl } from "./config";
 
 /**
@@ -24,7 +25,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@alloysphere.online",
+        email: COMPANY.supportEmail,
         url: buildCanonicalUrl("/contact"),
         availableLanguage: ["English"],
       },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
+import { COMPANY } from "@/lib/company";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo/config";
 import { buildWebPageSchema } from "@/lib/seo/jsonld";
@@ -45,25 +46,25 @@ export default function ContactPage() {
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.4fr_1fr]">
         <a
-          href="mailto:support@alloysphere.online"
+          href={`mailto:${COMPANY.supportEmail}`}
           className="group flex min-h-64 flex-col justify-between rounded-3xl bg-sunshine p-7 text-graphite sm:p-10"
         >
           <span className="max-w-[28rem] text-lg leading-relaxed">
             For help with sign-in, profiles, listings, partnerships and anything else.
           </span>
           <span className="break-words text-[clamp(1.25rem,3.1vw,2.1rem)] font-bold tracking-tight underline-offset-8 group-hover:underline">
-            support@<wbr />alloysphere.online
+            {COMPANY.supportEmail.split("@")[0]}@<wbr />{COMPANY.supportEmail.split("@")[1]}
           </span>
         </a>
         <a
-          href="mailto:security@alloysphere.online"
+          href={`mailto:${COMPANY.securityEmail}`}
           className="group flex min-h-64 flex-col justify-between rounded-3xl bg-graphite p-7 text-cloud sm:p-10"
         >
           <span className="text-lg leading-relaxed text-[#b9bdc5]">
             To report a security problem, a privacy concern or a listing that shouldn&apos;t be here. Tell us how to reproduce it.
           </span>
           <span className="break-words text-xl font-bold tracking-tight underline-offset-8 group-hover:underline">
-            security@<wbr />alloysphere.online
+            {COMPANY.securityEmail.split("@")[0]}@<wbr />{COMPANY.securityEmail.split("@")[1]}
           </span>
         </a>
       </div>

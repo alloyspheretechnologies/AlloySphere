@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { COMPANY } from '@/lib/company';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { NOINDEX_ROBOTS } from '@/lib/seo/config';
@@ -52,7 +53,7 @@ export default async function UnsubscribePage({
       <p>
         The unsubscribe link is incomplete or has expired. Sign in and change your email choices in{' '}
         <Link href="/settings?section=notifications" className="underline">settings</Link>, or write to us at{' '}
-        <a href="mailto:support@alloysphere.online" className="underline">support@alloysphere.online</a>.
+        <a href={`mailto:${COMPANY.supportEmail}`} className="underline">{COMPANY.supportEmail}</a>.
       </p>
     );
   } else {

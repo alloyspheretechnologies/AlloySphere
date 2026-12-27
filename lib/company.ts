@@ -24,19 +24,19 @@ export const COMPANY = {
   country: "India",
   /** City whose courts have exclusive jurisdiction over disputes, e.g. "Bengaluru". */
   jurisdictionCity: "Guntur",
-  supportEmail: "support@alloysphere.online",
-  securityEmail: "security@alloysphere.online",
+  supportEmail: "alloyspheretechnologies@gmail.com",
+  securityEmail: "alloyspheretechnologies@gmail.com",
   /** Contact for privacy and data-protection requests. */
-  privacyEmail: "support@alloysphere.online",
+  privacyEmail: "alloyspheretechnologies@gmail.com",
   /** Grievance Officer under the IT Rules, 2011 and the DPDP Act, 2023. */
   grievanceOfficer: {
     name: "Bhavya Mahali",
-    email: "support@alloysphere.online",
+    email: "alloyspheretechnologies@gmail.com",
   },
 } as const;
 
 /** Date the current Terms of Service and Privacy Policy took effect. */
-export const LEGAL_LAST_UPDATED = "27 December 2026";
+export const LEGAL_LAST_UPDATED = "28 December 2026";
 
 export function formatRegisteredAddress(): string {
   return COMPANY.registeredAddress.filter(Boolean).join(", ");
