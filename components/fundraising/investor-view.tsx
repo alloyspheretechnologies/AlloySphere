@@ -228,7 +228,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                   {[f.location, f.founded_year ? `Founded ${f.founded_year}` : null].filter(Boolean).join(", ")}
                   {isOwner && (
                     <span className="ml-2">
-                     , Visible to {f.visibility === "investors" ? "investors only" : "all signed-in members"}
+                     , Visible to {f.visibility === "investors" ? "investors" : "all signed-in members"}, amounts only to investors you approve
                     </span>
                   )}
                 </p>
@@ -268,6 +268,21 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
               </div>
             )}
           </section>
+
+          {f.terms_visible === false && f.is_raising && (
+            <section className="glass-panel p-6 rounded-2xl border border-white/10">
+              <h2 className="text-lg font-bold text-white mb-2">Round details</h2>
+              <p className="text-sm text-on-surface-variant max-w-2xl">
+                {!isInvestor
+                  ? "The founder shows the amount and terms only to investors they approve."
+                  : request?.status === "pending"
+                  ? "You asked for access. The amount and terms show here once the founder approves."
+                  : request?.status === "declined"
+                  ? "The founder isn't sharing the amount and terms right now."
+                  : "The founder shows the amount and terms only to investors they approve. Ask for access below."}
+              </p>
+            </section>
+          )}
 
           {metrics.length > 0 && (
             <section className="glass-panel p-6 rounded-2xl border border-white/10">
@@ -336,7 +351,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                 ? "Your team sees every document. Investors see investor documents once you share the room."
                 : hasAccess
                 ? `You have access${access?.expires_at ? ` until ${new Date(access.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}. Opening a file is shared with the founder.`
-                : "Documents open only for investors the founder has approved."}
+                : "Round details and documents open only for investors the founder has approved."}
             </p>
           </div>
           {isOwner && (
@@ -359,7 +374,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
                 onClick={() => setShowRequest(true)}
                 className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:bg-primary/90 shrink-0"
               >
-                {access?.status === "expired" ? "Ask for access again" : "Request data room access"}
+                {access?.status === "expired" ? "Ask for access again" : "Request access"}
               </button>
             )
           )}
@@ -395,7 +410,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
             {isOwner
               ? "No documents yet. Upload your pitch deck to start."
               : isInvestor && !hasAccess
-              ? "Request access to see the pitch deck and investor documents."
+              ? "Request access to see the round details, pitch deck and investor documents."
               : "No documents shared yet."}
           </p>
         )}
@@ -404,7 +419,7 @@ export function InvestorView({ startup, viewer, members, onLoaded }: InvestorVie
       <Modal open={showRequest} onClose={() => setShowRequest(false)} title={`Request access to ${startup.name}'s data room`} size="lg">
         <div className="space-y-4">
           <p className="text-sm text-on-surface-variant">
-            The founder decides who sees their investor documents. Tell them briefly who you are and what you&apos;d like to review.
+            The founder decides who sees their round details and investor documents. Tell them briefly who you are and what you&apos;d like to review.
           </p>
           <textarea
             value={requestMessage}

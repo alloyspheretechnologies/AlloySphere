@@ -335,6 +335,12 @@ export function DiscoverClient({
         </span>
       </div>
 
+      {askBucket !== "any" && (
+        <p className="mb-4 text-xs text-on-surface-variant">
+          Ask size finds only startups that share their amount with you. Founders approve this per investor.
+        </p>
+      )}
+
       {filtered.length > 0 ? (
         <ul className="border-t-2 border-white">
           {filtered.map((startup) => {

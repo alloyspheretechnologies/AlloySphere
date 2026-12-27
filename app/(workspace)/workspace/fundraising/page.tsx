@@ -399,7 +399,7 @@ export default function FundraisingSettingsPage() {
       <section className="glass-panel p-5 sm:p-8 rounded-2xl border border-white/10 space-y-4">
         <h2 className="text-lg font-bold text-white">Who can see this</h2>
         {[
-          { v: "investors" as const, title: "Investors only", body: "Only members with an investor account (and your team) see your round and metrics." },
+          { v: "investors" as const, title: "Investors only", body: "Members with an investor account see your round type, metrics and traction." },
           { v: "signed_in" as const, title: "Every signed-in member", body: "Also visible to founders and talent signed in to AlloySphere. Never shown to logged-out visitors or search engines." },
         ].map((o) => (
           <label key={o.v} className={`flex gap-3 p-4 rounded-xl border cursor-pointer ${form.visibility === o.v ? "border-white/30 bg-white/5" : "border-white/10"}`}>
@@ -410,6 +410,10 @@ export default function FundraisingSettingsPage() {
             </span>
           </label>
         ))}
+        <p className="text-sm text-white">
+          Whichever you pick, the amount, committed money, minimum ticket, instrument and use of funds show only to your team and to investors you approve in the{" "}
+          <Link href="/workspace/data-room" className="underline">data room</Link>. Keep those out of your one-line pitch and traction text.
+        </p>
         <p className="text-xs text-on-surface-variant">
           Your pitch deck and documents have their own access rules in the <Link href="/workspace/data-room" className="underline text-white">data room</Link>.
         </p>

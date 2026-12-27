@@ -158,7 +158,7 @@ export function IntroRequestButton({ investorProfileId, investorName, className 
                 className="mt-0.5 h-4 w-4 accent-white"
               />
               <span>
-                Share my pitch deck and investor documents with {investorName} for 30 days, so they can read them now.
+                Share my round amount and terms, pitch deck and investor documents with {investorName} for 30 days, so they can read them now.
               </span>
             </label>
             <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/5">

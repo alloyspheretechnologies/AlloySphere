@@ -110,3 +110,9 @@ echo "== Team size (00046) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261226000047_task_rules.sql" >/dev/null
 echo "== Task rules (00047) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/100_task_rules_tests.sql" | tail -n 1
+
+# Fundraising amounts (00048): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261227000048_fundraising_amounts.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20261227000048_fundraising_amounts.sql" >/dev/null
+echo "== Fundraising amounts (00048) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/110_fundraising_amounts_tests.sql" | tail -n 1

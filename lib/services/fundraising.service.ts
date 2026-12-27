@@ -57,13 +57,15 @@ function normalize(row: any): StartupFundraising | null {
 }
 
 export const fundraisingService = {
-  /** The fundraising profile, or null when it is missing or not visible to the caller. */
+  /**
+   * The fundraising profile, or null when it is missing or not visible to the
+   * caller. The database leaves out the deal terms unless the caller is on the
+   * team or is an investor the founder approved (see terms_visible).
+   */
   async get(startupId: string) {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
-      .from('startup_fundraising')
-      .select('*')
-      .eq('startup_id', startupId)
+      .rpc('fundraising_profiles', { p_startup_ids: [startupId] })
       .maybeSingle();
     return { data: normalize(data), error };
   },
@@ -74,9 +76,7 @@ export const fundraisingService = {
     if (startupIds.length === 0) return { data: map, error: null };
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
-      .from('startup_fundraising')
-      .select('*')
-      .in('startup_id', startupIds.slice(0, 200));
+      .rpc('fundraising_profiles', { p_startup_ids: startupIds.slice(0, 200) });
     (data ?? []).forEach((row: any) => {
       const n = normalize(row);
       if (n) map.set(n.startup_id, n);
@@ -90,6 +90,7 @@ export const fundraisingService = {
     delete rest.startup_id;
     delete rest.created_at;
     delete rest.updated_at;
+    delete rest.terms_visible;
     const { data, error } = await supabase
       .from('startup_fundraising')
       .upsert({ ...rest, startup_id: startupId }, { onConflict: 'startup_id' })

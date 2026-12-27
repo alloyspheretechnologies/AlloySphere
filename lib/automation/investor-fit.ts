@@ -63,7 +63,7 @@ export function investorFit(startup: FitStartup, prefs: InvestorPreferences | nu
   // round rules it out.
   const askInr = startup.ask_amount == null ? null : approxInr(Number(startup.ask_amount), startup.currency ?? 'INR');
   if (!min) checks.push({ label: 'Round size', status: 'unknown', detail: 'The investor has not set a ticket size' });
-  else if (askInr === null) checks.push({ label: 'Round size', status: 'unknown', detail: 'The startup has not shared its ask' });
+  else if (askInr === null) checks.push({ label: 'Round size', status: 'unknown', detail: 'The amount is not shared with this investor, or not set' });
   else if (askInr >= min * APPROX_INR_PER_USD) checks.push({ label: 'Round size', status: 'match', detail: 'The smallest ticket fits inside the round' });
   else checks.push({ label: 'Round size', status: 'miss', detail: 'The smallest ticket is bigger than the whole round' });
 

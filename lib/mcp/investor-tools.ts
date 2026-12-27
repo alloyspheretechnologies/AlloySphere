@@ -12,6 +12,7 @@ import { clip, page, ToolError, unwrap, type Row, type ToolContext } from './sha
  * The investor tools. They run with the service role, so the access rules the
  * database applies to a signed-in investor are repeated here:
  *   - startups and fundraising profiles: public, active startups only
+ *   - fundraising amounts and terms: only with live data room access
  *   - documents: is_public, or investor-facing with live data room access
  *   - pitches and reports: this investor's own
  * They write to pitch_reports (private to the investor) and to the document
@@ -45,6 +46,22 @@ async function loadStartup({ db }: ToolContext, id: string): Promise<Row> {
   if (!startup) throw new ToolError('No public startup with that id. Use a startup_id from list_pitches or find_startups.');
   return startup;
 }
+
+/** Startups whose founder gave this investor access that is still running. Same rule as has_data_room_access(). */
+async function approvedStartups({ db }: ToolContext, userId: string): Promise<Set<string>> {
+  const rows = unwrap<Row[]>(
+    await db.from('data_room_access').select('startup_id, expires_at').eq('investor_id', userId).eq('status', 'active').limit(1000),
+  );
+  return new Set((rows ?? []).filter((r) => !r.expires_at || new Date(r.expires_at).getTime() > Date.now()).map((r) => r.startup_id));
+}
+
+/** Leaves the deal terms out unless the founder approved this investor. Same columns as fundraising_profiles(). */
+function withoutTerms(f: Row | null | undefined, approved: boolean): Row | null {
+  if (!f) return null;
+  return approved ? f : { ...f, ask_amount: null, committed_amount: null, min_ticket: null, instrument: null, use_of_funds: null };
+}
+
+const TERMS_NOTE = 'The founder shows the amount and terms only to investors they approve. The investor can ask for access on the startup page.';
 
 /** The documents of a startup this investor may open. Same rule as the startup_documents policy. */
 async function readableDocuments({ db }: ToolContext, userId: string, startupId: string): Promise<Row[]> {
@@ -117,7 +134,8 @@ export async function listPitches(ctx: ToolContext, args: { without_report: bool
   const fundraising = ids.length
     ? unwrap<Row[]>(await ctx.db.from('startup_fundraising').select('startup_id, ask_amount, currency').in('startup_id', ids))
     : [];
-  const money = new Map((fundraising ?? []).map((f) => [f.startup_id, f]));
+  const approved = await approvedStartups(ctx, profile.user_id);
+  const money = new Map((fundraising ?? []).map((f) => [f.startup_id, withoutTerms(f, approved.has(f.startup_id))]));
   const pitches = shown
     .map((r) => {
       // Fundraising details are only for active startups.
@@ -146,6 +164,7 @@ export async function findStartups(ctx: ToolContext, args: { search?: string; ra
     ctx.db.from('startups').select(STARTUP_FIELDS).eq('visibility', 'public').eq('status', 'active').order('created_at', { ascending: false }).limit(500),
     ctx.db.from('pitch_requests').select('startup_id, status').eq('investor_id', profile.id),
   ]);
+  const approved = await approvedStartups(ctx, profile.user_id);
   const terms = (args.search ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   const found = (unwrap<Row[]>(startupsRes) ?? []).filter((s) => {
     const text = [s.name, s.industry, s.stage, s.description].join(' ').toLowerCase();
@@ -155,7 +174,7 @@ export async function findStartups(ctx: ToolContext, args: { search?: string; ra
   const fundraising = new Map(
     (unwrap<Row[]>(
       await ctx.db.from('startup_fundraising').select('startup_id, is_raising, round_type, ask_amount, currency, one_liner').order('updated_at', { ascending: false }).limit(1000),
-    ) ?? []).map((f) => [f.startup_id, f]),
+    ) ?? []).map((f) => [f.startup_id, withoutTerms(f, approved.has(f.startup_id))]),
   );
   const talking = new Map((unwrap<Row[]>(pitchesRes) ?? []).map((p) => [p.startup_id, p.status]));
   const startups = found
@@ -164,7 +183,7 @@ export async function findStartups(ctx: ToolContext, args: { search?: string; ra
     .map(({ s, f }) => ({ s, f, fit: fitFor(s, f, prefs) }))
     .sort((a, b) => b.fit.matches - a.fit.matches || a.fit.misses - b.fit.misses);
   return {
-    note: 'Ranked by fit with the sectors, stages and ticket size in the investor\'s settings, not by quality.',
+    note: 'Ranked by fit with the sectors, stages and ticket size in the investor\'s settings, not by quality. Where ask_hidden is true: ' + TERMS_NOTE,
     found: startups.length,
     startups: startups.slice(0, args.limit).map(({ s, f, fit }) => ({
       startup_id: s.id,
@@ -175,6 +194,7 @@ export async function findStartups(ctx: ToolContext, args: { search?: string; ra
       raising: f?.is_raising ?? false,
       round: labelFor(ROUND_TYPES, f?.round_type) || null,
       ask: formatMoney(f?.ask_amount, (f?.currency ?? 'INR') as FundraisingCurrency) || null,
+      ask_hidden: !!f && !approved.has(s.id),
       fit: fit.checks.map((c) => `${c.label}: ${c.status}. ${c.detail}`),
       pitch_status: talking.get(s.id) ?? null,
       page: `${ctx.origin}/startup/${s.slug}`,
@@ -185,13 +205,14 @@ export async function findStartups(ctx: ToolContext, args: { search?: string; ra
 export async function readStartup(ctx: ToolContext, args: { startup_id: string }) {
   const { profile, prefs } = await loadInvestor(ctx);
   const startup = await loadStartup(ctx, args.startup_id);
-  const [fundraisingRes, updatesRes, docs, verified] = await Promise.all([
+  const [approved, fundraisingRes, updatesRes, docs, verified] = await Promise.all([
+    approvedStartups(ctx, profile.user_id),
     ctx.db.from('startup_fundraising').select('*').eq('startup_id', startup.id).maybeSingle(),
     ctx.db.from('startup_updates').select('title, content, update_type, created_at').eq('startup_id', startup.id).order('created_at', { ascending: false }).limit(8),
     readableDocuments(ctx, profile.user_id, startup.id),
     verifiedFacts(ctx, startup),
   ]);
-  const f = unwrap<Row>(fundraisingRes);
+  const f = withoutTerms(unwrap<Row>(fundraisingRes), approved.has(startup.id));
   const cur = (f?.currency ?? 'INR') as FundraisingCurrency;
   return {
     note: 'Written by the founder and not checked, except checked_by_alloysphere.',
@@ -212,6 +233,7 @@ export async function readStartup(ctx: ToolContext, args: { startup_id: string }
           one_liner: f.one_liner,
           traction: f.traction_summary,
           use_of_funds: f.use_of_funds,
+          ...(approved.has(startup.id) ? {} : { terms_hidden: TERMS_NOTE }),
           team_highlights: f.team_highlights,
           monthly_revenue: formatMoney(f.monthly_revenue, cur) || null,
           active_users: f.active_users,
@@ -286,7 +308,8 @@ export async function savePitchReport(ctx: ToolContext, args: z.output<typeof pi
   if (!pitch) throw new ToolError('No pitch with that id. Use a pitch_id from list_pitches.');
   if (!reportable(pitch)) throw new ToolError('Reports are for pitches a founder sent, or requests a founder accepted.');
   const startup = await loadStartup(ctx, pitch.startup_id);
-  const [fundraisingRes, docs, verified] = await Promise.all([
+  const [approved, fundraisingRes, docs, verified] = await Promise.all([
+    approvedStartups(ctx, profile.user_id),
     db.from('startup_fundraising').select('ask_amount, currency').eq('startup_id', startup.id).maybeSingle(),
     readableDocuments(ctx, profile.user_id, startup.id),
     verifiedFacts(ctx, startup),
@@ -305,7 +328,7 @@ export async function savePitchReport(ctx: ToolContext, args: z.output<typeof pi
   const report: PitchReport = {
     ...written,
     claims: written.claims.map((c) => (c.source === 'deck' && status !== 'read' ? { ...c, source: 'profile' as const } : c)),
-    fit: fitFor(startup, unwrap<Row>(fundraisingRes), prefs).checks,
+    fit: fitFor(startup, withoutTerms(unwrap<Row>(fundraisingRes), approved.has(startup.id)), prefs).checks,
     verified,
     deck: { status, name: deck?.name ?? null },
     written_by: clip(conn.clientName, 90),

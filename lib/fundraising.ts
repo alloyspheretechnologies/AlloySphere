@@ -33,6 +33,8 @@ export interface StartupFundraising {
   founded_year: number | null;
   location: string | null;
   visibility: FundraisingVisibility;
+  /** False when the deal terms (ask, committed, minimum, instrument, use of funds) are held back from this reader. */
+  terms_visible?: boolean;
   created_at?: string;
   updated_at?: string;
 }

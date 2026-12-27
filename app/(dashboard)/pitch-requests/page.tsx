@@ -432,7 +432,7 @@ export default function PitchRequestsPage() {
                 className="mt-1"
               />
               <span>
-                Also share my data room with this investor for 30 days. They will see your investor documents, and may read them with an AI app they connected; internal files stay private. You can revoke access any time in{" "}
+                Also share my data room with this investor for 30 days. They will see your round amount and terms and your investor documents, and may read them with an AI app they connected; internal files stay private. You can revoke access any time in{" "}
                 <Link href="/workspace/data-room" className="text-white underline">Data room</Link>.
               </span>
             </label>
