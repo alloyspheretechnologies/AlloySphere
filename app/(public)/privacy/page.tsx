@@ -154,7 +154,8 @@ const SECTIONS: LegalSection[] = [
         We keep your data while your account is active. When you delete your account, we delete
         or anonymise your personal data within a reasonable period, except where we must keep it
         longer to meet legal obligations, resolve disputes or enforce our agreements. The messages
-        you sent are deleted too. Copies that other people or their AI apps already saved are outside
+        you sent are deleted too, except that if someone reported one, we keep the report&apos;s copy for
+        as long as we need it to deal with the report or as the law requires. Copies that other people or their AI apps already saved are outside
         our control.
       </p>
     ),
