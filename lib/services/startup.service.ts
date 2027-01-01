@@ -92,19 +92,6 @@ export const startupService = {
   },
 
   /**
-   * Delete a startup
-   */
-  async deleteStartup(startupId: string) {
-    const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase
-      .from('startups')
-      .delete()
-      .eq('id', startupId);
-
-    return { error };
-  },
-
-  /**
    * List startups with filters
    */
   async listStartups(options?: {
@@ -228,6 +215,17 @@ export const startupService = {
       .single();
 
     return { data, error };
+  },
+
+  /** Makes a teammate an admin, or a member again. The owner's own role can't change (RLS). */
+  async setMemberRole(startupId: string, userId: string, role: 'admin' | 'member') {
+    const { data, error } = await getSupabaseBrowserClient()
+      .from('startup_members')
+      .update({ role })
+      .eq('startup_id', startupId)
+      .eq('user_id', userId)
+      .select('id');
+    return { error: error ?? (data?.length ? null : new Error('Member not found')) };
   },
 
   /**

@@ -31,6 +31,8 @@ const mockDeleteUser = jest.fn().mockResolvedValue({ error: null });
 jest.mock('@/lib/supabase/server', () => ({
   createSupabaseAdminClient: async () => ({
     auth: { admin: { deleteUser: mockDeleteUser } },
+    // Startups the person owns.
+    from: () => ({ select: () => ({ eq: async () => ({ data: [{ id: 's-1' }], error: null }) }) }),
     storage: {
       from: (bucket: string) => ({
         list: (folder: string) => mockList(bucket, folder),
@@ -195,6 +197,7 @@ describe('delete account', () => {
       if (bucket === 'avatars') return { data: [{ name: 'me.png', id: 'f1' }], error: null };
       if (bucket === 'startup_documents' && folder === 'auth-3') return { data: [{ name: 's-1', id: null }], error: null };
       if (bucket === 'startup_documents') return { data: [{ name: 'deck.pdf', id: 'f2' }], error: null };
+      if (bucket === 'startup-logos' && folder === 's-1') return { data: [{ name: 'logo.jpg', id: 'f3' }], error: null };
       return { data: [], error: null };
     });
     mockRemove.mockImplementation(async () => {
@@ -205,6 +208,7 @@ describe('delete account', () => {
     expect(res.status).toBe(200);
     expect(mockRemove).toHaveBeenCalledWith('avatars', ['auth-3/me.png']);
     expect(mockRemove).toHaveBeenCalledWith('startup_documents', ['auth-3/s-1/deck.pdf']);
+    expect(mockRemove).toHaveBeenCalledWith('startup-logos', ['s-1/logo.jpg']);
   });
 
   it('hides internal errors', async () => {

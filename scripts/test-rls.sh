@@ -116,3 +116,9 @@ echo "== Task rules (00047) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20261227000048_fundraising_amounts.sql" >/dev/null
 echo "== Fundraising amounts (00048) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/110_fundraising_amounts_tests.sql" | tail -n 1
+
+# Who can apply, and what applicants hear when a role is deleted (00049): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000049_who_can_apply.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000049_who_can_apply.sql" >/dev/null
+echo "== Who can apply (00049) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/120_who_can_apply_tests.sql" | tail -n 1

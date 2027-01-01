@@ -1,7 +1,7 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
 import { analyticsService } from '@/lib/services/analytics.service';
-import { toPublicUpdate } from '@/lib/startup/public-update';
+import { isSameUpdate, toPublicUpdate } from '@/lib/startup/public-update';
 import type { PostType } from '@/lib/types';
 
 export const postService = {
@@ -87,12 +87,40 @@ export const postService = {
   },
 
   /**
-   * Delete a post
+   * Delete your own post, its files, and its copy on the startup's public page.
+   * `publicCopyLeft` is true when the post is gone but the public copy isn't.
    */
-  async deletePost(postId: string) {
+  async deletePost(post: { id: string; author_id: string; startup_id: string | null; content: string | null; media_urls?: string[] | null; attachments?: { bucket?: string; path?: string }[] | null }) {
     const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase.from('posts').delete().eq('id', postId);
-    return { error };
+    const { data, error } = await supabase.from('posts').delete().eq('id', post.id).select('id');
+    if (error || !data?.length) return { error: error ?? new Error('Post not found'), publicCopyLeft: false };
+
+    const marker = '/post-media/';
+    const media = (post.media_urls ?? []).map((u) => (u.includes(marker) ? decodeURIComponent(u.slice(u.indexOf(marker) + marker.length)) : u)).filter((p) => !p.startsWith('http'));
+    const files = (post.attachments ?? []).filter((a) => a.bucket === 'post-attachments' && a.path).map((a) => a.path as string);
+    // Storage rules only let people remove files from their own folder.
+    await Promise.all([
+      media.length ? supabase.storage.from('post-media').remove(media) : null,
+      files.length ? supabase.storage.from('post-attachments').remove(files) : null,
+    ]);
+
+    let publicCopyLeft = false;
+    if (post.startup_id && post.content) {
+      const { data: updates, error: readError } = await supabase
+        .from('startup_updates')
+        .select('id, title, content')
+        .eq('startup_id', post.startup_id)
+        .eq('author_id', post.author_id);
+      const copy = (updates ?? []).find((u) => isSameUpdate(u, post.content as string));
+      publicCopyLeft = !!readError || (!!copy && !!(await this.removeFromPublicPage(copy.id)).error);
+    }
+    return { error: null, publicCopyLeft };
+  },
+
+  /** Delete your own comment. */
+  async deleteComment(commentId: string) {
+    const { data, error } = await getSupabaseBrowserClient().from('post_comments').delete().eq('id', commentId).select('id');
+    return { error: error ?? (data?.length ? null : new Error('Comment not found')) };
   },
 
   /**

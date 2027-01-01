@@ -20,6 +20,8 @@ export const UPLOAD_RULES = {
   postMedia: { maxBytes: 10 * MB, types: POST_MEDIA_TYPES as readonly string[], label: 'Images (JPG, PNG, WebP, GIF)' },
   postAttachment: { maxBytes: 20 * MB, types: POST_ATTACHMENT_TYPES as readonly string[], label: 'PDF, Word, PowerPoint, Excel, TXT or CSV' },
   avatar: { maxBytes: 5 * MB, types: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as readonly string[], label: 'JPG, PNG, WebP or GIF' },
+  /** Made smaller in the browser before it is sent. */
+  startupImage: { maxBytes: 20 * MB, types: ['image/jpeg', 'image/png', 'image/webp'] as readonly string[], label: 'JPG, PNG or WebP' },
   resume: { maxBytes: 10 * MB, types: ['application/pdf'] as readonly string[], label: 'PDF' },
 } as const;
 

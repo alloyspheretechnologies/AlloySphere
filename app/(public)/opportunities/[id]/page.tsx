@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ApplyLink } from "@/components/talent/apply-link";
 import { compensationSummary } from "@/lib/talent/compensation";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 import { notFound } from "next/navigation";
 import { createPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/config";
 import { getPublicOpportunityById, getStartupBadges } from "@/lib/seo/public-data";
@@ -94,7 +95,7 @@ export default async function OpportunityDetailPage({
           <h1 className="display max-w-[16ch] text-[clamp(2.4rem,6vw,4.6rem)]">{opp.title}</h1>
           <div className="mt-6 flex items-center gap-4">
             {opp.startup_logo ? (
-              <Image src={opp.startup_logo} alt="" width={56} height={56} priority className="h-14 w-14 rounded-xl object-cover" />
+              <OptimizedImage src={opp.startup_logo} alt="" width={56} height={56} priority className="h-14 w-14 rounded-xl object-cover" />
             ) : (
               <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-xl bg-graphite text-2xl font-bold text-cloud">
                 {opp.startup_name.charAt(0)}
@@ -143,12 +144,7 @@ export default async function OpportunityDetailPage({
             <h2 id="role-details" className="sr-only">
               Role details
             </h2>
-            <Link
-              href={`/jobs?apply=${opp.id}`}
-              className="flex min-h-13 items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-on-primary"
-            >
-              Apply for this role
-            </Link>
+            <ApplyLink roleId={opp.id} />
             <dl className="mt-6 border-t border-white/15">
               {[
                 { label: "Commitment", value: (opp.commitment?.replace("_", " ") || "Open").replace(/^./, (c) => c.toUpperCase()) },

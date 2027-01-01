@@ -7,6 +7,10 @@ import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { workflowService } from "@/lib/services/workflow.service";
 import { toast } from "@/components/shared/toast";
+import { StartupImages } from "@/components/startup/startup-images";
+import { DeleteStartup } from "@/components/startup/delete-startup";
+import { cleanLink, LINK_HELP } from "@/lib/links";
+import { refreshPublicPage } from "@/lib/startup/public-update";
 import { VerificationForm } from "@/components/trust/verification-form";
 
 export default function WorkspaceSettingsPage() {
@@ -19,6 +23,8 @@ export default function WorkspaceSettingsPage() {
   const [stage, setStage] = useState("");
   const [visibility, setVisibility] = useState("public");
   const [description, setDescription] = useState("");
+  const [website, setWebsite] = useState("");
+  const [isOwner, setIsOwner] = useState(false);
 
   const loadData = async () => {
     try {
@@ -34,6 +40,8 @@ export default function WorkspaceSettingsPage() {
         setStage(myStartup.stage || "");
         setVisibility(myStartup.visibility || "public");
         setDescription(myStartup.description || "");
+        setWebsite(myStartup.website || "");
+        setIsOwner(memberRole === "owner");
       }
     } catch (e) {
       console.error(e);
@@ -45,16 +53,26 @@ export default function WorkspaceSettingsPage() {
 
   const handleSave = async () => {
     if (!startup || saving) return;
+    if (!name.trim()) {
+      toast.error("Your startup needs a name.");
+      return;
+    }
+    const site = cleanLink(website);
+    if (site === undefined) {
+      toast.error(`Website: ${LINK_HELP}`);
+      return;
+    }
     setSaving(true);
     try {
       const { error } = await startupService.updateStartup(startup.id, {
-        name, industry, stage: stage as any, visibility: visibility as any, description
+        name: name.trim(), industry, stage: stage as any, visibility: visibility as any, description, website: site
       });
       if (error) {
         toast.error("Failed to save workspace settings.");
         return;
       }
       toast.success("Workspace settings updated.");
+      void refreshPublicPage(startup.slug);
       await loadData();
     } catch (e) {
       console.error(e);
@@ -76,6 +94,10 @@ export default function WorkspaceSettingsPage() {
   return (
     <div className="w-full max-w-[800px] animate-in fade-in pb-12">
       <AppHeader title="Workspace settings" lead="Your startup's profile and preferences." art="settings" />
+
+      <div className="glass-panel p-5 sm:p-8 rounded-2xl border border-white/10 mb-6">
+        <StartupImages startup={startup} onChange={(change) => setStartup((prev: any) => ({ ...prev, ...change }))} />
+      </div>
 
       <div className="glass-panel p-5 sm:p-8 rounded-2xl border border-white/10 space-y-8">
         <div>
@@ -109,6 +131,11 @@ export default function WorkspaceSettingsPage() {
               </select>
             </div>
             <div className="space-y-2 md:col-span-2">
+              <label htmlFor="ws-website" className="text-sm text-on-surface-variant font-medium">Website (optional)</label>
+              <input id="ws-website" type="url" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={300} placeholder="https://yourstartup.in"
+                className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none" />
+            </div>
+            <div className="space-y-2 md:col-span-2">
               <label htmlFor="ws-description" className="text-sm text-on-surface-variant font-medium">Description</label>
               <textarea id="ws-description" value={description} onChange={(e) => setDescription(e.target.value)}
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none min-h-[100px] resize-none" />
@@ -125,6 +152,8 @@ export default function WorkspaceSettingsPage() {
 
         <VerificationForm startupId={startup.id} defaultWebsite={startup.website} />
       </div>
+
+      {isOwner && <DeleteStartup slug={startup.slug} name={startup.name} />}
     </div>
   );
 }

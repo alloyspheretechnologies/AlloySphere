@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 import type { PublicOpportunity, PublicStartup } from "@/lib/seo/public-data";
 import { compensationSummary } from "@/lib/talent/compensation";
 
@@ -57,7 +57,7 @@ export function LiveNetwork({ startups, opportunities }: LiveNetworkProps) {
                     <Link href={`/startup/${s.slug}`} className="group block py-5">
                       <span className="flex items-center gap-3">
                         {s.logo_url ? (
-                          <Image src={s.logo_url} alt="" width={48} height={48} className="h-12 w-12 rounded-lg object-cover" />
+                          <OptimizedImage src={s.logo_url} alt="" width={48} height={48} className="h-12 w-12 rounded-lg object-cover" />
                         ) : (
                           <span
                             aria-hidden="true"

@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { Art } from "@/components/alloy/art";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 import { useRouter } from "next/navigation";
 import { opportunityService } from "@/lib/services/opportunity.service";
 import { applicationService } from "@/lib/services/application.service";
@@ -121,9 +121,11 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
           // The role may be past the first page of the list.
           const target =
             oppsRes.data.find((o: any) => o.id === applyId) ?? (await opportunityService.getOpportunity(applyId)).data;
-          if (!target || target.status !== "open") {
+          if (profileRes.data.role === "founder") {
+            toast.info(own.has(target?.startup_id) ? "This is your own role." : "Founder accounts can't apply for roles.");
+          } else if (!target || target.status !== "open") {
             toast.info("This role is no longer open. Here are the ones that are.");
-          } else if (statusMap.has(applyId)) {
+          } else if (statusMap.has(applyId) && statusMap.get(applyId) !== "withdrawn") {
             toast.info("You have already applied to this role.");
           } else if (own.has(target.startup_id)) {
             toast.info("This is your own role.");
@@ -148,7 +150,8 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
     if (!profile || !applyOpp) return;
     setApplying(true);
     try {
-      const { error } = await applicationService.apply({
+      const again = appliedStatuses.get(applyOpp.id) === "withdrawn";
+      const { error } = await applicationService[again ? "applyAgain" : "apply"]({
         opportunity_id: applyOpp.id,
         applicant_id: profile.id,
         startup_id: applyOpp.startup_id,
@@ -164,7 +167,8 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
           toast.info("You have already applied to this role.");
         } else {
           console.error(error);
-          toast.error("Failed to submit application. Please try again.");
+          // P0001 messages are written for people.
+          toast.error(error.code === "P0001" ? error.message : "Failed to submit application. Please try again.");
           return;
         }
       } else {
@@ -215,6 +219,8 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
   };
 
   const mySkills: string[] = profile?.skills || [];
+  // Founder accounts hire; the database refuses their applications too (00049).
+  const isFounder = profile?.role === "founder";
   const matches = new Map<string, RoleMatch<MatchableRole>>();
   if (mySkills.length > 0) {
     for (const o of opportunities) matches.set(o.id, scoreRole(o, { skills: mySkills, headline: profile?.headline }));
@@ -289,7 +295,14 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
         </div>
       </div>
 
-      {profile && (
+      {isFounder && (
+        <p className="-mt-4 mb-6 text-sm text-on-surface-variant">
+          You can see what other startups offer. Founder accounts can&apos;t apply for roles.{" "}
+          <Link href="/workspace/recruitment" className="font-semibold text-white underline">Manage your own roles</Link>
+        </p>
+      )}
+
+      {profile && !isFounder && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mt-4 mb-6 text-xs text-on-surface-variant">
           {mySkills.length > 0 ? (
             <p>
@@ -328,7 +341,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
             >
               <div className="flex min-w-0 flex-1 items-start gap-4">
                 {opp.startup_logo ? (
-                  <Image
+                  <OptimizedImage
                     src={opp.startup_logo}
                     alt={`${opp.startup_name || "Startup"} logo`}
                     width={48}
@@ -414,7 +427,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                 >
                   Details
                 </Link>
-                {appliedStatuses.has(opp.id) ? (
+                {appliedStatuses.has(opp.id) && appliedStatuses.get(opp.id) !== "withdrawn" ? (
                   <span
                     className={`px-4 py-2 rounded-xl text-xs font-bold ${
                       appliedStatuses.get(opp.id) === "accepted"
@@ -425,8 +438,6 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                         ? "bg-sunshine text-graphite"
                         : appliedStatuses.get(opp.id) === "reviewing"
                         ? "bg-white/15 text-white"
-                        : appliedStatuses.get(opp.id) === "withdrawn"
-                        ? "bg-white/5 text-on-surface-variant"
                         : "bg-graphite text-cloud"
                     } first-letter:uppercase`}
                   >
@@ -435,8 +446,8 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                       : appliedStatuses.get(opp.id)?.replace("_", " ")}
                   </span>
                 ) : ownStartups.has(opp.startup_id) ? (
-                  <span className="px-4 py-2 text-sm font-semibold text-on-surface-variant">Your role</span>
-                ) : (
+                  <Link href="/workspace/recruitment" className="px-4 py-2 text-sm font-semibold text-white underline underline-offset-4">Edit or delete</Link>
+                ) : isFounder ? null : (
                   <button
                     onClick={() => {
                       if (!profile) {
@@ -449,7 +460,7 @@ export function JobsClient({ initialOpportunities }: JobsClientProps) {
                     }}
                     className="bg-primary text-on-primary px-6 py-2 rounded-xl transition-all font-semibold text-sm hover:bg-primary/90"
                   >
-                    Apply
+                    {appliedStatuses.has(opp.id) ? "Apply again" : "Apply"}
                   </button>
                 )}
               </div>

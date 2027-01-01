@@ -54,6 +54,11 @@ export function validateRoleDescription(raw: string): RoleValidationResult {
   return { ok: true };
 }
 
+/** What a founder confirms before deleting a role. */
+export function deleteRoleQuestion(title: string): string {
+  return `Delete the role "${title}"? Its applications are deleted too, and anyone still waiting for an answer is told the role was removed. To keep the applications, close the role instead.`;
+}
+
 export interface PayInput {
   min: string;
   max: string;

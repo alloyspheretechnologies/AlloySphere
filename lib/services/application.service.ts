@@ -21,6 +21,21 @@ export const applicationService = {
     return { data: app as Application | null, error };
   },
 
+  /**
+   * Apply again after withdrawing. There is one application per person and role,
+   * so the withdrawn one is removed first. Other applications are never touched.
+   */
+  async applyAgain(data: ApplicationInsert) {
+    const { error } = await getSupabaseBrowserClient()
+      .from('applications')
+      .delete()
+      .eq('opportunity_id', data.opportunity_id)
+      .eq('applicant_id', data.applicant_id)
+      .eq('status', 'withdrawn');
+    if (error) return { data: null, error };
+    return this.apply(data);
+  },
+
   async getApplication(appId: string) {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
@@ -48,7 +63,7 @@ export const applicationService = {
         .select(`
           id, status, cover_letter, applied_at, reviewed_at, updated_at, opportunity_id, startup_id, applicant_id,
           ${withNote ? 'founder_note, founder_note_at,' : ''}
-          opportunity:opportunities(title, commitment, location),
+          opportunity:opportunities(title, commitment, location, status),
           startup:startups(name, slug, logo_url, owner_id)
         `, { count: 'exact' })
         .eq('applicant_id', applicantId);
@@ -63,6 +78,7 @@ export const applicationService = {
     const rows = (data ?? []).map((row: any) => ({
       ...row,
       opportunity_title: row.opportunity?.title ?? null,
+      opportunity_status: row.opportunity?.status ?? null,
       commitment: row.opportunity?.commitment ?? null,
       location: row.opportunity?.location ?? null,
       startup_name: row.startup?.name ?? null,

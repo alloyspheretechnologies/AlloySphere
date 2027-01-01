@@ -30,7 +30,12 @@ export async function POST(req: Request) {
 
     const supabaseAdmin = await createSupabaseAdminClient();
     // Look the files up first, but remove them only once the account is really gone.
-    const { found, failed } = await listUserFiles(supabaseAdmin, ctx.user.id);
+    const { data: owned, error: ownedError } = await supabaseAdmin
+      .from('startups')
+      .select('id, owner:profiles!startups_owner_id_fkey!inner(user_id)')
+      .eq('owner.user_id', ctx.user.id);
+    const { found, failed } = await listUserFiles(supabaseAdmin, ctx.user.id, (owned ?? []).map((s) => s.id));
+    if (ownedError) failed.push('startup pictures');
 
     // Deleting from auth.users cascades to the profile and owned rows (ON DELETE CASCADE).
     const { error } = await supabaseAdmin.auth.admin.deleteUser(ctx.user.id);

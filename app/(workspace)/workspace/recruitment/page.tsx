@@ -13,7 +13,7 @@ import { Modal } from "@/components/shared/modal";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { toast } from "@/components/shared/toast";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
-import { validateRoleTitle, validateRoleDescription, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
+import { deleteRoleQuestion, validateRoleTitle, validateRoleDescription, tidyRoleTitle, parsePayRange } from "@/lib/talent/role-validation";
 import { compensationSummary } from "@/lib/talent/compensation";
 import { ShareButtons } from "@/components/share/share-buttons";
 import { absoluteUrl } from "@/lib/share";
@@ -65,6 +65,9 @@ export default function RecruitmentPage() {
   const [loading, setLoading] = useState(true);
 
   const [showCreate, setShowCreate] = useState(false);
+  /** The role being changed, or null when posting a new one. */
+  const [editing, setEditing] = useState<any>(null);
+  const [experience, setExperience] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [descriptionTouched, setDescriptionTouched] = useState(false);
@@ -127,7 +130,49 @@ export default function RecruitmentPage() {
   const payCheck = parsePayRange({ min: payMin, max: payMax });
   const hasPay = payCheck.ok && (payCheck.min !== null || payCheck.max !== null);
 
-  const handleCreateRole = async () => {
+  const resetForm = () => {
+    setEditing(null);
+    setTitle("");
+    setTitleTouched(false);
+    setCommitment("part_time");
+    setLocation("Remote");
+    setExperience("");
+    setPayMin("");
+    setPayMax("");
+    setPayPeriod("year");
+    setPayUnpaid(false);
+    setDescription("");
+    setDescriptionTouched(false);
+    setEquityRange("");
+    setSkillsInput("");
+  };
+
+  const openEdit = (opp: any) => {
+    setEditing(opp);
+    setTitle(opp.title ?? "");
+    setTitleTouched(true);
+    setCommitment(opp.commitment ?? "part_time");
+    setLocation(opp.location ?? "");
+    setExperience(opp.experience_level ?? "");
+    setPayMin(opp.salary_min != null ? String(opp.salary_min) : "");
+    setPayMax(opp.salary_max != null ? String(opp.salary_max) : "");
+    setPayPeriod(opp.salary_period === "month" ? "month" : "year");
+    setPayUnpaid(!!opp.pay_unpaid);
+    setDescription(opp.description ?? "");
+    // Say straight away when an older role still needs a description.
+    setDescriptionTouched(true);
+    setEquityRange(opp.equity_range ?? "");
+    setSkillsInput((opp.required_skills ?? []).join(", "));
+    setShowCreate(true);
+  };
+
+  // A half-written new role is kept when the form closes; changes to a posted one are not.
+  const closeForm = () => {
+    setShowCreate(false);
+    if (editing) resetForm();
+  };
+
+  const handleSaveRole = async () => {
     setTitleTouched(true);
     if (!startup || creating) return;
     if (!titleCheck.ok) {
@@ -156,15 +201,40 @@ export default function RecruitmentPage() {
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const { data: created, error } = await opportunityService.createOpportunity({
-        startup_id: startup.id,
+      const fields = {
         title: cleanTitle,
         description: description.trim(),
         commitment: commitment as any,
         location: location.trim() || "Remote",
-        experience_level: null,
+        experience_level: experience.trim() || null,
         equity_range: equityRange.trim() || null,
         required_skills: skills,
+      };
+
+      if (editing) {
+        const { error: saveError } = await opportunityService.updateOpportunity(editing.id, {
+          ...fields,
+          salary_min: payCheck.min,
+          salary_max: payCheck.max,
+          salary_currency: hasPay ? editing.salary_currency ?? "INR" : null,
+          salary_period: hasPay ? payPeriod : null,
+          pay_unpaid: !hasPay && payUnpaid,
+        });
+        if (saveError) {
+          toast.error("Could not save your changes. Please try again.");
+          return;
+        }
+        await refreshPublicPage(startup.slug);
+        toast.success(`Saved "${cleanTitle}".`);
+        setShowCreate(false);
+        resetForm();
+        await loadData();
+        return;
+      }
+
+      const { data: created, error } = await opportunityService.createOpportunity({
+        ...fields,
+        startup_id: startup.id,
         status: "open",
         // Pay keys are only sent when filled, so roles still post on a
         // database that hasn't run migration 00041 yet.
@@ -183,18 +253,10 @@ export default function RecruitmentPage() {
       if (created && startup.visibility === "public" && startup.status === "active") setPublished(created);
       else toast.success(`Published role "${cleanTitle}".`);
       setShowCreate(false);
-      setTitle("");
-      setTitleTouched(false);
-      setPayMin("");
-      setPayUnpaid(false);
-      setPayMax("");
-      setDescription("");
-      setDescriptionTouched(false);
-      setEquityRange("");
-      setSkillsInput("");
+      resetForm();
       await loadData();
     } catch {
-      toast.error("Unable to publish role right now.");
+      toast.error(editing ? "Unable to save the role right now." : "Unable to publish role right now.");
     } finally {
       setCreating(false);
     }
@@ -351,6 +413,9 @@ export default function RecruitmentPage() {
                     View listing
                   </Link>
                   <div className="flex items-center gap-5">
+                  <button type="button" onClick={() => openEdit(opp)} aria-label={`Edit ${opp.title}`} className="font-medium text-white hover:underline">
+                    Edit
+                  </button>
                   {opp.status === "open" ? (
                     <button type="button" onClick={() => handleRoleStatus(opp, "closed")} className="text-on-surface-variant hover:text-white font-medium">
                       Close
@@ -363,7 +428,7 @@ export default function RecruitmentPage() {
                   <button
                     type="button"
                     onClick={async () => {
-                      if (!confirm(`Delete role "${opp.title}"? Its applications are deleted too. Close the role instead to keep them.`)) return;
+                      if (!confirm(deleteRoleQuestion(opp.title))) return;
                       const { error } = await opportunityService.deleteOpportunity(opp.id);
                       if (error) {
                         toast.error("Failed to delete role.");
@@ -374,6 +439,7 @@ export default function RecruitmentPage() {
                         setApplications((prev) => prev.filter((a) => a.opportunity_id !== opp.id));
                       }
                     }}
+                    aria-label={`Delete ${opp.title}`}
                     className="text-red-400 hover:text-red-300 font-medium"
                   >
                     Delete
@@ -532,7 +598,7 @@ export default function RecruitmentPage() {
         )}
       </section>
 
-      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Post a role" size="lg">
+      <Modal open={showCreate} onClose={closeForm} title={editing ? "Edit role" : "Post a role"} size="lg">
         <div className="space-y-4">
           <div className="space-y-2">
             <label className="text-sm text-on-surface-variant font-medium">Role title *</label>
@@ -658,6 +724,18 @@ export default function RecruitmentPage() {
             </div>
           </div>
           <div className="space-y-2">
+            <label htmlFor="role-experience" className="text-sm text-on-surface-variant font-medium">Experience (optional)</label>
+            <input
+              id="role-experience"
+              type="text"
+              value={experience}
+              onChange={(e) => setExperience(e.target.value)}
+              maxLength={60}
+              placeholder="e.g. Students welcome, or 1 to 2 years"
+              className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+            />
+          </div>
+          <div className="space-y-2">
             <label htmlFor="role-description" className="text-sm text-on-surface-variant font-medium">Description</label>
             <textarea
               id="role-description"
@@ -676,18 +754,18 @@ export default function RecruitmentPage() {
           <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
             <button
               type="button"
-              onClick={() => setShowCreate(false)}
+              onClick={closeForm}
               className="px-4 py-2 text-sm text-on-surface-variant hover:text-white"
             >
               Cancel
             </button>
             <button
               type="button"
-              onClick={handleCreateRole}
+              onClick={handleSaveRole}
               disabled={!titleCheck.ok || !payCheck.ok || creating}
               className="px-6 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
-              {creating ? "Publishing..." : "Publish role"}
+              {editing ? (creating ? "Saving..." : "Save changes") : creating ? "Publishing..." : "Publish role"}
             </button>
           </div>
         </div>

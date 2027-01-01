@@ -43,7 +43,7 @@ export default function ApplicationsPage() {
 
   const handleWithdraw = async (appId: string) => {
     if (withdrawingId) return;
-    if (!confirm("Withdraw this application? You can't apply to this role again.")) return;
+    if (!confirm("Withdraw this application? You can apply again while the role is open.")) return;
     setWithdrawingId(appId);
     try {
       const { error } = await applicationService.withdraw(appId);
@@ -141,6 +141,14 @@ export default function ApplicationsPage() {
                         className={`inline-flex min-h-10 items-center rounded-lg border px-4 text-sm font-semibold text-white hover:border-white ${nudge ? "border-white" : "border-white/30"}`}
                       >
                         Message founder
+                      </Link>
+                    )}
+                    {app.status === "withdrawn" && app.opportunity_status === "open" && (
+                      <Link
+                        href={`/jobs?apply=${app.opportunity_id}`}
+                        className="inline-flex min-h-10 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:border-white"
+                      >
+                        Apply again
                       </Link>
                     )}
                     {(app.status === "applied" || app.status === "reviewing" || app.status === "interview") && (

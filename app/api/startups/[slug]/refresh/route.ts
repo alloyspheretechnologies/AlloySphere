@@ -27,6 +27,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     }
 
     for (const path of [`/startup/${startup.slug}`, `/startup/${startup.slug}/journey`, '/opportunities']) revalidatePath(path);
+    // Every role page: a deleted role must not stay up, and its address is not known here any more.
+    revalidatePath('/(public)/opportunities/[id]', 'page');
     return Response.json({ ok: true });
   } catch (err) {
     return handleRouteError('api/startups/refresh', err);

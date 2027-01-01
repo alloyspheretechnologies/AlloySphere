@@ -69,10 +69,10 @@ export const opportunityService = {
     return { data: data as Opportunity | null, error };
   },
 
+  /** Deletes a role and its applications. The database tells applicants who were still waiting. */
   async deleteOpportunity(oppId: string) {
-    const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase.from('opportunities').delete().eq('id', oppId);
-    return { error };
+    const { data, error } = await getSupabaseBrowserClient().from('opportunities').delete().eq('id', oppId).select('id');
+    return { error: error ?? (data?.length ? null : new Error('Role not found')) };
   },
 
   async saveOpportunity(userId: string, oppId: string) {

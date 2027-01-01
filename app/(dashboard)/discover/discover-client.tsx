@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { Art } from "@/components/alloy/art";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 import { startupService } from "@/lib/services/startup.service";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -351,7 +351,7 @@ export function DiscoverClient({
               <li key={startup.id} className="flex flex-col justify-between gap-x-10 gap-y-5 border-b border-white/15 py-7 md:flex-row md:items-center">
                 <div className="flex min-w-0 items-start gap-5">
                   {startup.logo_url ? (
-                    <Image src={startup.logo_url} alt="" width={64} height={64} className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />
+                    <OptimizedImage src={startup.logo_url} alt="" width={64} height={64} className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />
                   ) : (
                     <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-graphite text-2xl font-bold text-cloud sm:h-16 sm:w-16">
                       {startup.name.charAt(0)}

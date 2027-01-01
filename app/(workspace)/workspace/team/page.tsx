@@ -59,6 +59,18 @@ export default function TeamPage() {
     await loadData();
   };
 
+  const handleRoleChange = async (m: any, role: "admin" | "member") => {
+    if (!startup || role === m.role) return;
+    const { error } = await startupService.setMemberRole(startup.id, m.user_id, role);
+    if (error) {
+      toast.error("Could not change the role. Please try again.");
+      return;
+    }
+    const who = m.profile?.name || "Your teammate";
+    toast.success(role === "admin" ? `${who} is now an admin.` : `${who} is now a member.`);
+    await loadData();
+  };
+
   if (loading) return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" /></div>;
 
   if (!startup) return <NoWorkspace />;
@@ -83,14 +95,14 @@ export default function TeamPage() {
 
       <div className="glass-panel rounded-2xl border border-white/10">
         <div>
-          <div className="grid grid-cols-[minmax(0,1fr)_5rem_4rem] gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_4rem] sm:gap-4 py-3 border-b border-white/5 text-xs text-on-surface-variant font-semibold">
+          <div className="grid grid-cols-[minmax(0,1fr)_7rem_4rem] gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_4rem] sm:gap-4 py-3 border-b border-white/5 text-xs text-on-surface-variant font-semibold">
             <span>Member</span>
             <span>Role</span>
             <span className="hidden sm:block">Status</span>
             <span></span>
           </div>
           {sorted.map((m: any) => (
-            <div key={m.id} className="grid grid-cols-[minmax(0,1fr)_5rem_4rem] gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_4rem] sm:gap-4 py-4 border-b border-white/5 last:border-0 items-center transition-colors">
+            <div key={m.id} className="grid grid-cols-[minmax(0,1fr)_7rem_4rem] gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_4rem] sm:gap-4 py-4 border-b border-white/5 last:border-0 items-center transition-colors">
               <div className="flex items-center gap-3 min-w-0">
                 {m.profile?.avatar_url ? (
                   <OptimizedImage src={m.profile.avatar_url} alt={`${m.profile?.name || "Member"} avatar`} width={40} height={40} className="w-10 h-10 rounded-full object-cover shrink-0" />
@@ -104,11 +116,23 @@ export default function TeamPage() {
                   <div className="text-xs text-on-surface-variant truncate">{m.profile?.headline || m.profile?.role || ""}</div>
                 </div>
               </div>
+              {isOwner && m.role !== "owner" ? (
+                <select
+                  value={m.role === "admin" ? "admin" : "member"}
+                  onChange={(e) => handleRoleChange(m, e.target.value as "admin" | "member")}
+                  aria-label={`Role of ${m.profile?.name || "member"}`}
+                  className="min-h-10 w-full min-w-0 rounded-lg border border-white/15 bg-surface-container-high px-1 text-sm text-white"
+                >
+                  <option value="member">Member</option>
+                  <option value="admin">Admin</option>
+                </select>
+              ) : (
               <span className={`justify-self-start text-xs font-bold px-2 py-1 rounded first-letter:uppercase ${
                 m.role === "owner" ? "bg-white/10 text-white" :
                 m.role === "admin" ? "bg-sunshine text-graphite" :
                 "bg-white/5 text-on-surface-variant"
               }`}>{m.role}</span>
+              )}
               <span className="hidden items-center gap-1.5 sm:flex">
                 <div className={`w-2 h-2 rounded-full ${m.status === "active" ? "bg-white" : "bg-white/30"}`} />
                 <span className="text-xs text-on-surface-variant first-letter:uppercase">{m.status}</span>
@@ -134,6 +158,12 @@ export default function TeamPage() {
           ))}
         </div>
       </div>
+
+      {isOwner && members.length > 1 && (
+        <p className="mt-3 text-sm text-on-surface-variant">
+          Admins can edit the startup, post roles, review applicants, and manage the team and fundraising. Only you can delete the startup.
+        </p>
+      )}
 
       {canManage && (
         <TeamInvitePanel startupId={startup.id} startupName={startup.name} startupSlug={startup.slug} isOwner={isOwner} />

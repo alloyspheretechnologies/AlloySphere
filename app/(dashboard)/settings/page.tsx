@@ -2,6 +2,7 @@
 
 import { Icon, type IconName } from "@/components/ui/icon";
 import { AppHeader } from "@/components/layout/app-header";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
 import { exportAccountData } from "@/lib/services/account-export.service";
@@ -291,6 +292,16 @@ export default function SettingsPage() {
                   }}
                 />
               </div>
+
+              {profile?.role === "investor" && (
+                <div className="pb-6 border-b border-white/5">
+                  <h3 className="text-sm font-semibold text-on-surface-variant mb-2">Investment preferences</h3>
+                  <p className="mb-3 text-sm text-on-surface-variant">Your firm, thesis, ticket size, stages and industries, as founders see them.</p>
+                  <Link href={`/investor/${profile.id}`} className="inline-flex min-h-10 items-center text-sm font-semibold text-white underline underline-offset-4">
+                    Edit on your investor page
+                  </Link>
+                </div>
+              )}
 
               {/* Personal Info */}
               <div>

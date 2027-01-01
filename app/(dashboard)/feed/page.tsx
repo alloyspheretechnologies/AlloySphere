@@ -314,6 +314,32 @@ export default function FeedPage() {
     }
   };
 
+  const handleDeletePost = async (post: any) => {
+    if (!confirm("Delete this post? Its comments and files are deleted too.")) return;
+    const { postService } = await import('@/lib/services/post.service');
+    const { error, publicCopyLeft } = await postService.deletePost({ ...post, author_id: profile.id });
+    if (error) {
+      toast.error("Couldn't delete the post. Please try again.");
+      return;
+    }
+    setPosts((prev) => prev.filter((p) => p.id !== post.id));
+    if (post.startup?.slug) void refreshPublicPage(post.startup.slug);
+    if (publicCopyLeft) toast.error("Post deleted. Its copy is still on your public page, where you can remove it.");
+    else toast.success("Post deleted.");
+  };
+
+  const handleDeleteComment = async (commentId: string, postId: string) => {
+    if (!confirm("Delete this comment?")) return;
+    const { postService } = await import('@/lib/services/post.service');
+    const { error } = await postService.deleteComment(commentId);
+    if (error) {
+      toast.error("Couldn't delete the comment. Please try again.");
+      return;
+    }
+    setComments((prev) => prev.filter((c) => c.id !== commentId));
+    setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments_count: Math.max(0, (p.comments_count || 1) - 1) } : p)));
+  };
+
   const toggleComments = async (postId: string) => {
     if (expandedComments === postId) {
       setExpandedComments(null);
@@ -453,6 +479,11 @@ export default function FeedPage() {
                   >
                     <Icon name="share" className="text-[20px]" />
                   </button>
+                  {post.author?.id && post.author.id === profile?.id && (
+                    <button type="button" onClick={() => handleDeletePost(post)} className="text-sm font-medium text-red-400 hover:underline">
+                      Delete
+                    </button>
+                  )}
                 </div>
 
                 {/* Expandable Comments Section */}
@@ -478,6 +509,11 @@ export default function FeedPage() {
                               <span className="text-xs text-on-surface-variant">{new Date(comment.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                             </div>
                             <p className="text-sm text-on-surface-variant whitespace-pre-wrap">{comment.content}</p>
+                            {comment.author_id === profile?.id && (
+                              <button type="button" onClick={() => handleDeleteComment(comment.id, post.id)} className="mt-1 text-xs font-medium text-red-400 hover:underline">
+                                Delete
+                              </button>
+                            )}
                           </div>
                         </div>
                       )) : (

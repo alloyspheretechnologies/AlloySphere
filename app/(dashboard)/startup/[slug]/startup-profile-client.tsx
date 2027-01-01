@@ -12,8 +12,9 @@ import { absoluteUrl } from "@/lib/share";
 import { isSameUpdate, refreshPublicPage } from "@/lib/startup/public-update";
 import { postService } from "@/lib/services/post.service";
 import Link from "next/link";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/optimized-image";
 import { startupService } from "@/lib/services/startup.service";
+import { deleteRoleQuestion } from "@/lib/talent/role-validation";
 import { opportunityService } from "@/lib/services/opportunity.service";
 import { profileService } from "@/lib/services/profile.service";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -104,10 +105,22 @@ export function StartupProfileClient({
   const isOwner = !!profile && profile.id === startup?.owner_id;
 
   // Investors come to ask for a pitch and the founder is already on the team.
-  const hiring = opportunities.length > 0 && profile?.role !== "investor" && !isOwner;
+  const hiring = opportunities.length > 0 && profile?.role !== "investor" && profile?.role !== "founder" && !isOwner;
 
   // A post that is also on the public page is listed once, as the update.
   const otherPosts = posts.filter((post) => !updates.some((u) => isSameUpdate(u, post.content)));
+
+  const deleteRole = async (opp: { id: string; title: string }) => {
+    if (!confirm(deleteRoleQuestion(opp.title))) return;
+    const { error } = await opportunityService.deleteOpportunity(opp.id);
+    if (error) {
+      toast.error("Could not delete the role. Please try again.");
+      return;
+    }
+    setOpportunities((prev) => prev.filter((o) => o.id !== opp.id));
+    void refreshPublicPage(startup.slug);
+    toast.success(`Deleted role "${opp.title}".`);
+  };
 
   const removeUpdate = async (upd: PublicStartupUpdate) => {
     if (!confirm(`Remove "${upd.title}" from your public page? It stays in the community if you posted it there.`)) return;
@@ -343,13 +356,13 @@ export function StartupProfileClient({
         <div className="relative h-36 overflow-hidden rounded-[28px] bg-graphite sm:h-56">
           {!startup.cover_image && <RoleCover role="founder" className="absolute inset-0" />}
           {startup.cover_image && (
-            <Image
+            <OptimizedImage
               src={startup.cover_image}
               alt={`${startup.name} banner`}
-              fill
+              width={1600}
+              height={900}
               priority
-              sizes="(max-width: 1200px) 100vw, 1200px"
-              className="object-cover opacity-50"
+              className="h-full w-full object-cover"
             />
           )}
         </div>
@@ -357,7 +370,7 @@ export function StartupProfileClient({
           <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
             <div>
               {startup.logo_url ? (
-                <Image
+                <OptimizedImage
                   src={startup.logo_url}
                   alt={`${startup.name} logo`}
                   width={80}
@@ -400,6 +413,14 @@ export function StartupProfileClient({
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
+              {isOwner && (!startup.logo_url || !startup.cover_image) && (
+                <Link
+                  href="/workspace/settings#pictures"
+                  className="inline-flex items-center rounded-xl border border-white/30 px-4 py-2 text-sm font-semibold text-white transition-all hover:border-white"
+                >
+                  {startup.logo_url ? "Add a cover" : startup.cover_image ? "Add a logo" : "Add logo and cover"}
+                </Link>
+              )}
               <button
                 onClick={handleLike}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 border ${
@@ -567,10 +588,10 @@ export function StartupProfileClient({
                   Open roles
                 </h2>
                 <Link
-                  href="/opportunities"
-                  className="text-xs text-on-surface-variant hover:text-white"
+                  href={isOwner ? "/workspace/recruitment" : "/opportunities"}
+                  className="text-sm text-on-surface-variant hover:text-white"
                 >
-                  See all roles
+                  {isOwner ? "Edit or delete roles" : "See all roles"}
                 </Link>
               </div>
               <div className="border-t border-white/15">
@@ -631,7 +652,7 @@ export function StartupProfileClient({
                 className="glass-panel p-5 rounded-xl border border-white/10 hover:border-white/20 transition-all flex items-center gap-4"
               >
                 {m.profile?.avatar_url ? (
-                  <Image
+                  <OptimizedImage
                     src={m.profile.avatar_url}
                     alt={`${m.profile?.name || "Team member"} avatar`}
                     width={48}
@@ -695,31 +716,19 @@ export function StartupProfileClient({
                       {opp.status}
                     </span>
                     {isOwner && (
-                      <button
-                        onClick={async () => {
-                          if (
-                            !confirm(
-                              `Are you sure you want to delete the role "${opp.title}"? This action cannot be undone.`
-                            )
-                          )
-                            return;
-                          const { error } =
-                            await opportunityService.deleteOpportunity(opp.id);
-                          if (error) {
-                            console.error("[DeleteOpportunity]", error);
-                            toast.error("Failed to delete opportunity. Please try again.");
-                          } else {
-                            setOpportunities((prev) =>
-                              prev.filter((o) => o.id !== opp.id)
-                            );
-                            toast.success(`Deleted role "${opp.title}".`);
-                          }
-                        }}
-                        className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                        title="Delete this role"
-                      >
-                        <Icon name="delete" className="text-[18px]" />
-                      </button>
+                      <>
+                        <Link href="/workspace/recruitment" className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-white hover:underline">
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => deleteRole(opp)}
+                          aria-label={`Delete ${opp.title}`}
+                          className="min-h-10 px-2 text-sm font-semibold text-red-400 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
@@ -814,7 +823,7 @@ export function StartupProfileClient({
                     className="flex items-center gap-3 hover:opacity-80 transition-opacity"
                   >
                     {post.author?.avatar_url ? (
-                      <Image
+                      <OptimizedImage
                         src={post.author.avatar_url}
                         alt={`${post.author?.name || "Author"} avatar`}
                         width={32}
