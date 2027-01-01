@@ -106,6 +106,8 @@ export interface PublicStartupSchemaInput {
   logo_url?: string | null;
   industry?: string | null;
   team_size?: number | null;
+  founder_name?: string | null;
+  cofounder_names?: string[] | null;
 }
 
 export function buildStartupOrganizationSchema(
@@ -131,6 +133,10 @@ export function buildStartupOrganizationSchema(
   }
   if (startup.industry) {
     schema.knowsAbout = startup.industry;
+  }
+  const founders = [startup.founder_name, ...(startup.cofounder_names ?? [])].filter(Boolean);
+  if (founders.length > 0) {
+    schema.founder = founders.map((name) => ({ "@type": "Person", name }));
   }
   if (typeof startup.team_size === "number" && startup.team_size > 0) {
     schema.numberOfEmployees = {

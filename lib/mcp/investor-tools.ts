@@ -20,7 +20,7 @@ import { clip, page, ToolError, unwrap, type Row, type ToolContext } from './sha
  */
 
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
-const STARTUP_FIELDS = 'id, name, slug, industry, stage, description, website, team_size, created_at, status, visibility';
+const STARTUP_FIELDS = 'id, name, slug, founder_name, cofounder_names, industry, stage, description, website, team_size, created_at, status, visibility';
 
 async function loadInvestor({ db, conn, origin }: ToolContext) {
   const profile = unwrap<Row>(

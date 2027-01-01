@@ -8,6 +8,8 @@ export interface PublicStartup {
   id: string;
   name: string;
   slug: string;
+  founder_name: string | null;
+  cofounder_names: string[];
   industry: string | null;
   stage: string | null;
   description: string | null;
@@ -146,7 +148,7 @@ function getPublicReadClient() {
 }
 
 const PUBLIC_STARTUP_COLUMNS =
-  "id, name, slug, industry, stage, description, website, logo_url, cover_image, team_size, visibility, status, created_at, updated_at";
+  "id, name, slug, founder_name, cofounder_names, industry, stage, description, website, logo_url, cover_image, team_size, visibility, status, created_at, updated_at";
 
 const loadPublicStartups = (
   async (limit = 50): Promise<PublicStartup[]> => {

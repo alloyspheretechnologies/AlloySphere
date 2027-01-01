@@ -7,6 +7,9 @@ import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { workflowService } from "@/lib/services/workflow.service";
 import { toast } from "@/components/shared/toast";
+import { FounderNames } from "@/components/startup/founder-names";
+import { StartupNameHint } from "@/components/startup/startup-name-hint";
+import { cleanFounders } from "@/lib/startup/founders";
 import { StartupImages } from "@/components/startup/startup-images";
 import { DeleteStartup } from "@/components/startup/delete-startup";
 import { cleanLink, LINK_HELP } from "@/lib/links";
@@ -19,6 +22,8 @@ export default function WorkspaceSettingsPage() {
   const [saving, setSaving] = useState(false);
 
   const [name, setName] = useState("");
+  const [founder, setFounder] = useState("");
+  const [cofounders, setCofounders] = useState<string[]>([]);
   const [industry, setIndustry] = useState("");
   const [stage, setStage] = useState("");
   const [visibility, setVisibility] = useState("public");
@@ -36,6 +41,9 @@ export default function WorkspaceSettingsPage() {
       if (myStartup && (memberRole === "owner" || memberRole === "admin")) {
         setStartup(myStartup);
         setName(myStartup.name || "");
+        // Nothing saved yet: suggest the owner's own name, which is saved only with "Save changes".
+        setFounder(myStartup.founder_name || (memberRole === "owner" ? prof.name || "" : ""));
+        setCofounders(myStartup.cofounder_names || []);
         setIndustry(myStartup.industry || "");
         setStage(myStartup.stage || "");
         setVisibility(myStartup.visibility || "public");
@@ -65,7 +73,7 @@ export default function WorkspaceSettingsPage() {
     setSaving(true);
     try {
       const { error } = await startupService.updateStartup(startup.id, {
-        name: name.trim(), industry, stage: stage as any, visibility: visibility as any, description, website: site
+        name: name.trim(), ...cleanFounders(founder, cofounders), industry, stage: stage as any, visibility: visibility as any, description, website: site
       });
       if (error) {
         toast.error("Failed to save workspace settings.");
@@ -106,8 +114,18 @@ export default function WorkspaceSettingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 md:col-span-2">
               <label htmlFor="ws-name" className="text-sm text-on-surface-variant font-medium">Startup name</label>
-              <input id="ws-name" type="text" value={name} onChange={(e) => setName(e.target.value)}
+              <input id="ws-name" type="text" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="ws-name-hint"
                 className="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none" />
+              <StartupNameHint id="ws-name-hint" startupName={name} founder={founder} />
+            </div>
+            <div className="md:col-span-2">
+              <FounderNames
+                founder={founder}
+                cofounders={cofounders}
+                onFounder={setFounder}
+                onCofounders={setCofounders}
+                inputClassName="w-full bg-surface-container-high border border-white/10 rounded-xl p-3 text-sm text-white focus:outline-none"
+              />
             </div>
             <div className="space-y-2">
               <label htmlFor="ws-industry" className="text-sm text-on-surface-variant font-medium">Industry</label>

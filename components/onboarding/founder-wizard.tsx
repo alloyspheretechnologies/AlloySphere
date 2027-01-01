@@ -6,6 +6,9 @@ import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 import { toast } from "@/components/shared/toast";
+import { FounderNames } from "@/components/startup/founder-names";
+import { StartupNameHint } from "@/components/startup/startup-name-hint";
+import { cleanFounders } from "@/lib/startup/founders";
 
 const INDUSTRIES = [
   "AI / Machine Learning", "SaaS", "Fintech", "HealthTech", "EdTech",
@@ -36,6 +39,10 @@ export default function FounderWizard() {
 
   // Step 2: Startup
   const [startupName, setStartupName] = useState("");
+  // The founder's name follows step 1 until they change it here.
+  const [typedFounder, setFounder] = useState<string | null>(null);
+  const founder = typedFounder ?? name;
+  const [cofounders, setCofounders] = useState<string[]>([]);
   const [industry, setIndustry] = useState(INDUSTRIES[0]);
   const [stage, setStage] = useState<string>("idea");
   const [description, setDescription] = useState("");
@@ -68,7 +75,8 @@ export default function FounderWizard() {
       if (startupName.trim() && ownerProfileId && !startupCreatedRef.current) {
         const { error: startupError } = await startupService.createStartup({
           owner_id: ownerProfileId,
-          name: startupName,
+          name: startupName.trim(),
+          ...cleanFounders(founder, cofounders),
           slug: startupName,
           industry,
           stage: stage as any,
@@ -185,8 +193,18 @@ export default function FounderWizard() {
               onChange={(e) => setStartupName(e.target.value)}
               className="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="e.g. AlloySphere"
+              aria-describedby="founder-5-hint"
             />
+            <StartupNameHint id="founder-5-hint" startupName={startupName} founder={founder} />
           </div>
+
+          <FounderNames
+            founder={founder}
+            cofounders={cofounders}
+            onFounder={setFounder}
+            onCofounders={setCofounders}
+            inputClassName="w-full bg-surface-container-high border border-white/10 rounded-lg p-3 text-base text-white focus:border-white/40 focus:outline-none transition-colors"
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">

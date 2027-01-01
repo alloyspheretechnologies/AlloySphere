@@ -347,6 +347,7 @@ export function StartupProfileClient({
     { key: "updates", label: "Updates" },
   ];
 
+  const cofounders: string[] = startup.cofounder_names ?? [];
   const teamSize = Math.max(startup.team_size || 0, members.length, 1);
 
   return (
@@ -409,6 +410,20 @@ export function StartupProfileClient({
                     </span>
                   )}
                 </p>
+                {(startup.founder_name || cofounders.length > 0) && (
+                  <p className="mt-2 break-words text-sm text-white">
+                    {startup.founder_name && <>Founder: <strong>{startup.founder_name}</strong></>}
+                    {startup.founder_name && cofounders.length > 0 && <br />}
+                    {cofounders.length > 0 && (
+                      <>{cofounders.length === 1 ? "Co-founder" : "Co-founders"}: <strong>{cofounders.join(", ")}</strong></>
+                    )}
+                  </p>
+                )}
+                {isOwner && !startup.founder_name && (
+                  <Link href="/workspace/settings" className="mt-2 inline-block text-sm font-semibold text-white underline">
+                    Add founder names
+                  </Link>
+                )}
                 <StartupBadgeRow badges={badges} className="mt-2" />
               </div>
             </div>

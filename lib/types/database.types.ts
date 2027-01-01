@@ -46,6 +46,9 @@ export interface Startup {
   owner_id: string;
   name: string;
   slug: string;
+  /** Typed names, not accounts. Migration 00050. */
+  founder_name: string | null;
+  cofounder_names: string[];
   industry: string | null;
   stage: StartupStage;
   description: string | null;
@@ -474,9 +477,11 @@ export type ProfileInsert = Omit<Profile, 'id' | 'created_at' | 'updated_at'> & 
 
 export type ProfileUpdate = Partial<Omit<Profile, 'id' | 'user_id' | 'created_at' | 'updated_at'>>;
 
-export type StartupInsert = Omit<Startup, 'id' | 'created_at' | 'updated_at' | 'team_size'> & {
+export type StartupInsert = Omit<Startup, 'id' | 'created_at' | 'updated_at' | 'team_size' | 'founder_name' | 'cofounder_names'> & {
   id?: string;
   team_size?: number;
+  founder_name?: string | null;
+  cofounder_names?: string[];
 };
 
 export type StartupUpdate = Partial<Omit<Startup, 'id' | 'owner_id' | 'created_at' | 'updated_at'>>;

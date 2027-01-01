@@ -6,6 +6,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { startupService } from "@/lib/services/startup.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
+import { FounderNames } from "@/components/startup/founder-names";
+import { StartupNameHint } from "@/components/startup/startup-name-hint";
+import { cleanFounders } from "@/lib/startup/founders";
 
 const INDUSTRIES = [
   "AI / Machine Learning", "SaaS", "Fintech", "HealthTech", "EdTech",
@@ -24,11 +27,15 @@ const STAGES = [
 
 export default function CreateStartupPage() {
   const router = useRouter();
-  const { profileId } = useAuthStore();
+  const { profileId, user } = useAuthStore();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [startupName, setStartupName] = useState("");
+  // Their account name until they change it.
+  const [typedFounder, setFounder] = useState<string | null>(null);
+  const founder = typedFounder ?? (user?.user_metadata?.full_name || user?.user_metadata?.name || "");
+  const [cofounders, setCofounders] = useState<string[]>([]);
   const [industry, setIndustry] = useState(INDUSTRIES[0]);
   const [stage, setStage] = useState<string>("idea");
   const [description, setDescription] = useState("");
@@ -49,7 +56,8 @@ export default function CreateStartupPage() {
       
       const { data, error: dbError } = await startupService.createStartup({
         owner_id: profileId,
-        name: startupName,
+        name: startupName.trim(),
+        ...cleanFounders(founder, cofounders),
         slug,
         industry,
         stage: stage as any,
@@ -94,15 +102,25 @@ export default function CreateStartupPage() {
 
         <div className="space-y-6">
           <div className="space-y-2">
-            <label className="text-sm text-on-surface-variant font-medium">Startup name *</label>
-            <input
+            <label htmlFor="create-name" className="text-sm text-on-surface-variant font-medium">Startup name *</label>
+            <input id="create-name"
               type="text"
               value={startupName}
               onChange={(e) => setStartupName(e.target.value)}
               className="w-full bg-surface-container-high border border-white/10 rounded-xl p-4 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
               placeholder="e.g. AlloySphere"
+              aria-describedby="create-name-hint"
             />
+            <StartupNameHint id="create-name-hint" startupName={startupName} founder={founder} />
           </div>
+
+          <FounderNames
+            founder={founder}
+            cofounders={cofounders}
+            onFounder={setFounder}
+            onCofounders={setCofounders}
+            inputClassName="w-full bg-surface-container-high border border-white/10 rounded-xl p-4 text-sm text-white focus:border-white/40 focus:outline-none transition-colors"
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">

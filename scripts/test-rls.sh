@@ -122,3 +122,9 @@ echo "== Fundraising amounts (00048) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20270101000049_who_can_apply.sql" >/dev/null
 echo "== Who can apply (00049) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/120_who_can_apply_tests.sql" | tail -n 1
+
+# Founder and co-founder names (00050): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000050_founder_names.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000050_founder_names.sql" >/dev/null
+echo "== Founder names (00050) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/130_founder_names_tests.sql" | tail -n 1
