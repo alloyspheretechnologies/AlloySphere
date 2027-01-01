@@ -25,6 +25,7 @@ const SECTIONS: LegalSection[] = [
           <li><strong>Account data</strong> from your sign-in provider (for Google: your name, email address and profile picture).</li>
           <li><strong>Profile data</strong> such as your role (founder, talent or investor), headline, bio, skills, experience, location, links and avatar.</li>
           <li><strong>Startup and opportunity data</strong> such as startup profiles, milestones, roadmaps, tasks, job postings and equity or compensation details you choose to publish.</li>
+          <li><strong>Names of co-founders</strong> that a founder adds to a startup page. Add someone only with their permission. Anyone named without it can ask us to remove their name.</li>
           <li><strong>Communications and activity</strong> such as messages, posts, comments, likes, follows, applications and pitch requests.</li>
           <li><strong>Documents</strong> you upload, such as resumes, pitch decks and data-room files.</li>
           <li><strong>Drafts and rules</strong> from AI features you use, such as drafts and private pitch reports your connected AI saves, your auto-apply settings, and which AI apps you connected and when they were last used.</li>
