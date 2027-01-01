@@ -85,7 +85,7 @@ export default function LoginPage() {
             </Link>
           </p>
           <p className="mt-10 text-sm leading-relaxed text-on-surface-variant">
-            By continuing, you agree to AlloySphere&apos;s{" "}
+            By continuing, you confirm that you are 18 or older and agree to AlloySphere&apos;s{" "}
             <Link href="/terms" className="underline underline-offset-4">
               Terms of Service
             </Link>{" "}

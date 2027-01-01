@@ -101,10 +101,10 @@ export function PublicFooter() {
             </li>
             <li>
               <a
-                href="mailto:support@alloysphere.online"
+                href={`mailto:${COMPANY.supportEmail}`}
                 className="hover:text-white transition-colors break-all"
               >
-                support@alloysphere.online
+                {COMPANY.supportEmail}
               </a>
             </li>
           </ul>

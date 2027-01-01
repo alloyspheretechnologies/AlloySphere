@@ -25,6 +25,7 @@ const SECTIONS: LegalSection[] = [
           <li><strong>Account data</strong> from your sign-in provider (for Google: your name, email address and profile picture).</li>
           <li><strong>Profile data</strong> such as your role (founder, talent or investor), headline, bio, skills, experience, location, links and avatar.</li>
           <li><strong>Startup and opportunity data</strong> such as startup profiles, milestones, roadmaps, tasks, job postings and equity or compensation details you choose to publish.</li>
+          <li><strong>Names of co-founders</strong> that a founder adds to a startup page. Add someone only with their permission. Anyone named without it can ask us to remove their name.</li>
           <li><strong>Communications and activity</strong> such as messages, posts, comments, likes, follows, applications and pitch requests.</li>
           <li><strong>Documents</strong> you upload, such as resumes, pitch decks and data-room files.</li>
           <li><strong>Drafts and rules</strong> from AI features you use, such as drafts and private pitch reports your connected AI saves, your auto-apply settings, and which AI apps you connected and when they were last used.</li>
@@ -34,7 +35,7 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>Device and log data such as IP address, browser type, pages visited and timestamps.</li>
           <li>Cookies needed to keep you signed in and remember choices made during sign-up.</li>
-          <li>Product usage and error diagnostics, used to understand and fix problems.</li>
+          <li>Product usage and error diagnostics, used to understand and fix problems. When an error happens, and on a small sample of other visits, this includes a replay of the visit with text and images hidden.</li>
         </ul>
       </>
     ),
@@ -79,6 +80,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <ul>
         <li><strong>Public:</strong> startup profiles and journeys, open opportunities, and talent profiles only if you opt in to the public directory.</li>
+        <li><strong>Investors you approve:</strong> how much a startup is raising, its minimum ticket, instrument and use of funds. Other signed-in members or investors may see the rest of a fundraising profile, depending on the founder&apos;s setting.</li>
         <li><strong>Members of a workspace:</strong> tasks, roadmaps and files inside that workspace.</li>
         <li><strong>People you interact with:</strong> messages, applications and pitch requests are visible to their sender and recipients.</li>
         <li><strong>Private:</strong> data-room documents and settings stay restricted to the people you grant access to.</li>
@@ -150,8 +152,9 @@ const SECTIONS: LegalSection[] = [
       <p>
         We keep your data while your account is active. When you delete your account, we delete
         or anonymise your personal data within a reasonable period, except where we must keep it
-        longer to meet legal obligations, resolve disputes or enforce our agreements. Content you
-        shared with others, such as messages, may remain visible to them.
+        longer to meet legal obligations, resolve disputes or enforce our agreements. The messages
+        you sent are deleted too. Copies that other people or their AI apps already saved are outside
+        our control.
       </p>
     ),
   },
@@ -175,6 +178,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>Subject to applicable law, you have the right to:</p>
         <ul>
+          <li>download a copy of your data from Settings;</li>
           <li>access a summary of the personal data we hold about you and how it is processed;</li>
           <li>correct, complete or update your data;</li>
           <li>erase your data, including by deleting your account;</li>
@@ -225,8 +229,7 @@ const SECTIONS: LegalSection[] = [
           <a href={`mailto:${COMPANY.grievanceOfficer.email}`}>
             {COMPANY.grievanceOfficer.email}
           </a>
-          . We will acknowledge your complaint within 24 hours and aim to resolve it within 15
-          days. If you are not satisfied with our response, you may approach the Data
+          . We will acknowledge your complaint within 24 hours and resolve it within 7 days. If you are not satisfied with our response, you may approach the Data
           Protection Board of India.
         </p>
         <CompanyDetails className="pt-2" />
@@ -240,7 +243,7 @@ const SECTIONS: LegalSection[] = [
       <p>
         We may update this Policy from time to time. We will change the &ldquo;Last
         updated&rdquo; date above and, for material changes, notify you on the Platform or by
-        email. Please also read our <Link href="/terms">Terms of Service</Link>.
+        email before they take effect. Please also read our <Link href="/terms">Terms of Service</Link>.
       </p>
     ),
   },
