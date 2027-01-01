@@ -3,6 +3,7 @@ import 'server-only';
 import { usableNote } from '@/lib/automation/autopilot';
 import { compensationSummary } from '@/lib/talent/compensation';
 import { scoreRole } from '@/lib/talent/matching';
+import { describeProfile } from './edit-tools';
 import { clip, saveDraft, ToolError, unwrap, type Row, type ToolContext } from './shared';
 
 /**
@@ -17,7 +18,7 @@ const ROLE_FIELDS =
 
 async function loadTalent({ db, conn, origin }: ToolContext): Promise<Row> {
   const profile = unwrap<Row>(
-    await db.from('profiles').select('id, name, role, onboarding_complete, headline, bio, skills, location').eq('id', conn.profileId).maybeSingle(),
+    await db.from('profiles').select('id, name, role, onboarding_complete, headline, bio, skills, location, linkedin_url, github_url, portfolio_url').eq('id', conn.profileId).maybeSingle(),
   );
   if (!profile || profile.role !== 'talent' || !profile.onboarding_complete) {
     throw new ToolError(`These tools are for talent accounts. Finish setting up your account at ${origin}/home, then connect again.`);
@@ -58,12 +59,7 @@ export async function getMyProfile(ctx: ToolContext) {
       .limit(50),
   ) as unknown as Row[] | null;
   return {
-    name: me.name,
-    headline: me.headline,
-    about: clip(me.bio, 3000) || null,
-    skills: me.skills ?? [],
-    location: me.location,
-    edit_profile: `${ctx.origin}/settings`,
+    ...describeProfile(me, ctx.origin),
     applications: (rows ?? []).map((a) => ({
       role: a.opportunity?.title ?? 'A role that was removed',
       role_id: a.opportunity?.id ?? null,

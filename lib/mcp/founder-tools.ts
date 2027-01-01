@@ -49,7 +49,7 @@ export async function getStartup(ctx: ToolContext) {
     db.from('opportunities')
       .select('id, title, commitment, location, required_skills, applications_count, salary_min, salary_max, salary_currency, salary_period, equity_range, pay_unpaid, created_at')
       .eq('startup_id', startup.id).eq('status', 'open').order('created_at', { ascending: false }).limit(20),
-    db.from('startup_updates').select('title, content, update_type, created_at').eq('startup_id', startup.id).order('created_at', { ascending: false }).limit(5),
+    db.from('startup_updates').select('id, title, content, update_type, created_at').eq('startup_id', startup.id).order('created_at', { ascending: false }).limit(5),
     db.from('startup_members').select('id', { count: 'exact', head: true }).eq('startup_id', startup.id).eq('status', 'active'),
     db.from('startup_documents').select('category, document_type').eq('startup_id', startup.id),
     db.from('ai_actions').select('id', { count: 'exact', head: true }).eq('profile_id', conn.profileId).eq('status', 'pending')
@@ -69,7 +69,7 @@ export async function getStartup(ctx: ToolContext) {
       page: `${ctx.origin}/startup/${startup.slug}`,
       industry: startup.industry,
       stage: startup.stage,
-      description: clip(startup.description, 3000),
+      description: clip(startup.description, 6000),
       website: startup.website,
       team_members: members.count ?? 1,
       visibility: startup.visibility,
@@ -102,7 +102,7 @@ export async function getStartup(ctx: ToolContext) {
       pay: compensationSummary(r).label,
       applications: r.applications_count ?? 0,
     })),
-    recent_updates: (unwrap<Row[]>(updates) ?? []).map((u) => ({ ...u, content: clip(u.content, 500) })),
+    recent_updates: (unwrap<Row[]>(updates) ?? []).map(({ id, ...u }) => ({ update_id: id, ...u, content: clip(u.content, 500) })),
     drafts_waiting_for_approval: pending.count ?? 0,
   };
 }

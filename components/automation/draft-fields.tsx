@@ -1,18 +1,19 @@
 "use client";
 
 import { ROLE_TITLE_MAX } from "@/lib/talent/role-validation";
+import type { EditKind, RemoveKind } from "@/lib/automation/edits";
 import { COMMITMENTS, DECISIONS, UPDATE_TYPES, type ActionKind } from "@/lib/automation/types";
 
 type Payload = Record<string, unknown>;
 interface Props {
   id: string;
-  kind: ActionKind;
+  kind: Exclude<ActionKind, EditKind | RemoveKind>;
   payload: Payload;
   onChange: (next: Payload) => void;
 }
 
-const FIELD = "w-full bg-surface-container-high border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:border-white/40 focus:outline-none";
-const LABEL = "block text-xs font-medium text-on-surface-variant mb-1";
+export const FIELD = "w-full bg-surface-container-high border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:border-white/40 focus:outline-none";
+export const LABEL = "block text-xs font-medium text-on-surface-variant mb-1";
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 /** The editable part of a draft. Everything that will be published or sent is shown in full. */

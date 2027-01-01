@@ -5,8 +5,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "@/components/shared/toast";
 import { ACTION_LABELS, type ActionKind, type AiAction } from "@/lib/automation/types";
+import { isEdit } from "@/lib/automation/edits";
+import { useAuthStore } from "@/lib/store/useAuthStore";
 import { automationService } from "@/lib/services/automation.service";
 import { DraftFields } from "./draft-fields";
+import { EditReview, RemovalReview } from "./edit-review";
 
 const RESULT_LINK: Record<ActionKind, string> = {
   startup_update: "/startup",
@@ -14,6 +17,12 @@ const RESULT_LINK: Record<ActionKind, string> = {
   application_decision: "/workspace/recruitment",
   investor_pitch: "/pitch-requests",
   job_application: "/applications",
+  profile_edit: "/settings",
+  startup_edit: "/workspace/settings",
+  update_edit: "/startup",
+  update_delete: "/startup",
+  role_edit: "/workspace/recruitment",
+  role_delete: "/workspace/recruitment",
 };
 
 function DraftCard({ action, onDone }: { action: AiAction; onDone: (status: "approved" | "rejected") => void }) {
@@ -22,6 +31,9 @@ function DraftCard({ action, onDone }: { action: AiAction; onDone: (status: "app
   const [error, setError] = useState<string | null>(null);
   const meta = ACTION_LABELS[action.kind];
   const edited = payload !== action.payload;
+  const { kind } = action;
+  const removes = kind === "update_delete" || kind === "role_delete";
+  const syncSession = useAuthStore((s) => s.syncSession);
 
   const decide = async (decision: "approve" | "reject") => {
     setBusy(decision);
@@ -30,6 +42,8 @@ function DraftCard({ action, onDone }: { action: AiAction; onDone: (status: "app
     setBusy(null);
     if (e) return setError(e);
     toast.success(decision === "approve" ? `${meta.done}.` : "Draft removed.");
+    // The name in the menu comes from the session.
+    if (decision === "approve" && kind === "profile_edit") void syncSession();
     onDone(decision === "approve" ? "approved" : "rejected");
   };
 
@@ -44,7 +58,13 @@ function DraftCard({ action, onDone }: { action: AiAction; onDone: (status: "app
           </p>
         </div>
       </div>
-      <DraftFields id={action.id} kind={action.kind} payload={payload} onChange={setPayload} />
+      {isEdit(kind) ? (
+        <EditReview id={action.id} kind={kind} payload={payload} onChange={setPayload} />
+      ) : kind === "update_delete" || kind === "role_delete" ? (
+        <RemovalReview kind={kind} payload={payload} onChange={setPayload} />
+      ) : (
+        <DraftFields id={action.id} kind={kind} payload={payload} onChange={setPayload} />
+      )}
       {error && (
         <p role="alert" className="rounded-xl border border-red-400/20 bg-red-500/5 p-3 text-sm text-red-200">{error}</p>
       )}
@@ -61,9 +81,11 @@ function DraftCard({ action, onDone }: { action: AiAction; onDone: (status: "app
           type="button"
           onClick={() => decide("approve")}
           disabled={busy !== null}
-          className="px-5 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
+          className={`px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 ${
+            removes ? "border border-red-400/40 text-red-300 hover:bg-red-500/10" : "bg-primary text-on-primary hover:bg-primary/90"
+          }`}
         >
-          {busy === "approve" ? "Sending…" : meta.approve}
+          {busy === "approve" ? (removes ? "Deleting…" : isEdit(kind) ? "Saving…" : "Sending…") : meta.approve}
         </button>
       </div>
     </li>
@@ -111,7 +133,7 @@ export function ApprovalInbox({ profileId, role }: { profileId: string; role: st
         </ul>
       ) : (
         <p className="text-sm text-on-surface-variant mt-2">
-          {role === "founder"
+          {role !== "talent"
             ? "Nothing yet. Connect your AI below and ask it for a draft; it will appear here."
             : "Nothing yet. Connect your AI or turn on auto-apply below, and drafts will appear here."}
         </p>

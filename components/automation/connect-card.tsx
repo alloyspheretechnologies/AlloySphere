@@ -39,16 +39,19 @@ const EXAMPLES: Record<string, string[]> = {
     "Draft an AlloySphere update about the pilot we signed this week.",
     "Review my applicants for the frontend role and draft replies.",
     "Find three investors who fit us and draft a pitch to each.",
+    "Read our startup page and suggest a clearer description.",
   ],
   talent: [
     "Find AlloySphere roles that match my skills.",
     "Read the top three and tell me what I am missing for each.",
     "Draft an application for the one that fits me best.",
+    "Read my profile and suggest a better headline and About.",
   ],
   investor: [
     "Write a report for every new pitch on AlloySphere.",
     "Read this startup's deck and list what is missing.",
     "Find startups that fit my thesis and are raising now.",
+    "Suggest a clearer version of my investment thesis.",
   ],
 };
 

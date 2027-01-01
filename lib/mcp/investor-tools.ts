@@ -5,6 +5,7 @@ import { investorFit } from '@/lib/automation/investor-fit';
 import type { DeckStatus, PitchReport, pitchReportInput } from '@/lib/automation/pitch-report-types';
 import { formatMoney, labelFor, ROUND_TYPES, type FundraisingCurrency } from '@/lib/fundraising';
 import { mergeBadgeRows } from '@/lib/trust/badges';
+import { describeProfile } from './edit-tools';
 import { readPdf } from './read-pdf';
 import { clip, page, ToolError, unwrap, type Row, type ToolContext } from './shared';
 
@@ -24,7 +25,7 @@ const STARTUP_FIELDS = 'id, name, slug, founder_name, cofounder_names, industry,
 
 async function loadInvestor({ db, conn, origin }: ToolContext) {
   const profile = unwrap<Row>(
-    await db.from('profiles').select('id, user_id, name, role, onboarding_complete, headline').eq('id', conn.profileId).maybeSingle(),
+    await db.from('profiles').select('id, user_id, name, role, onboarding_complete, headline, bio, skills, location, linkedin_url, github_url, portfolio_url').eq('id', conn.profileId).maybeSingle(),
   );
   if (!profile || profile.role !== 'investor' || !profile.onboarding_complete) {
     throw new ToolError(`These tools are for investor accounts. Finish setting up your account at ${origin}/home, then connect again.`);
@@ -32,7 +33,7 @@ async function loadInvestor({ db, conn, origin }: ToolContext) {
   const prefs = unwrap<Row>(
     await db
       .from('investor_profiles')
-      .select('firm_name, investment_thesis, check_size_min, check_size_max, preferred_stages, preferred_industries')
+      .select('firm_name, website, investment_thesis, check_size_min, check_size_max, preferred_stages, preferred_industries')
       .eq('user_id', profile.id)
       .maybeSingle(),
   );
@@ -100,14 +101,13 @@ async function verifiedFacts({ db }: ToolContext, startup: Row): Promise<string[
 export async function getInvestorProfile(ctx: ToolContext) {
   const { profile, prefs } = await loadInvestor(ctx);
   return {
-    name: profile.name,
-    headline: profile.headline,
+    ...describeProfile(profile, ctx.origin),
     firm: prefs?.firm_name ?? null,
+    website: prefs?.website ?? null,
     thesis: clip(prefs?.investment_thesis, 3000) || null,
     sectors: prefs?.preferred_industries ?? [],
     stages: prefs?.preferred_stages ?? [],
     ticket_size_usd: { min: prefs?.check_size_min ?? null, max: prefs?.check_size_max ?? null },
-    edit_preferences: `${ctx.origin}/settings`,
   };
 }
 

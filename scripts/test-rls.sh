@@ -146,3 +146,9 @@ echo "== Startup score (00052) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20270101000053_notification_gaps.sql" >/dev/null
 echo "== Notification gaps (00053) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/160_notification_gaps_tests.sql" | tail -n 1
+
+# AI edits to profiles, startups, updates and roles (00054): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000054_ai_edits.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000054_ai_edits.sql" >/dev/null
+echo "== AI edits (00054) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/170_ai_edits_tests.sql" | tail -n 1

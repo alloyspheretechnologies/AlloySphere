@@ -1,14 +1,38 @@
+import { revalidatePath } from 'next/cache';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { ACTION_SCHEMAS, LOCKED_FIELDS, firstIssue, uuidLike, type AiAction } from '@/lib/automation/types';
+import { postFilePaths } from '@/lib/posts/files';
 import { getProfileContext } from '@/lib/security/auth';
 import { handleRouteError, isSameOrigin, jsonError, parseJsonBody } from '@/lib/security/http';
 import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-limit';
+import { revalidateStartupPages } from '@/lib/startup/revalidate';
 
 const bodySchema = z.object({
   decision: z.enum(['approve', 'reject']),
   /** The draft as the person edited it. */
   payload: z.record(z.string(), z.unknown()).optional(),
 });
+
+/** What the database can't do: public pages are cached, and files sit in storage. Never undoes an approval. */
+async function afterApproval(db: SupabaseClient, action: Pick<AiAction, 'kind' | 'startup_id'>, profileId: string, result: unknown) {
+  try {
+    if (action.kind === 'profile_edit') revalidatePath(`/talent/${profileId}`);
+    if (action.startup_id) {
+      const { data } = await db.from('startups').select('slug').eq('id', action.startup_id).maybeSingle();
+      if (data) revalidateStartupPages(data.slug);
+      if (action.kind === 'startup_edit') for (const path of ['/', '/discover']) revalidatePath(path);
+    }
+    const removed = (result as { removed_post?: Parameters<typeof postFilePaths>[0] } | null)?.removed_post;
+    if (removed) {
+      const { media, documents } = postFilePaths(removed);
+      if (media.length) await db.storage.from('post-media').remove(media);
+      if (documents.length) await db.storage.from('post-attachments').remove(documents);
+    }
+  } catch (err) {
+    console.error('[automation] clean-up after approval failed', err);
+  }
+}
 
 /**
  * POST /api/automation/actions/<id>  { decision, payload? }
@@ -24,13 +48,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!ctx) return jsonError(401, 'Please sign in first.');
     const limit = await rateLimit(RATE_LIMITS.aiActionDecision, ctx.user.id);
     if (!limit.allowed) return tooManyRequests(limit);
-    const body = await parseJsonBody(req, bodySchema, 32 * 1024);
+    const body = await parseJsonBody(req, bodySchema, 128 * 1024);
 
     const db = ctx.supabase;
-    const { data, error } = await db.from('ai_actions').select('id, kind, payload, status').eq('id', id).eq('profile_id', ctx.profile.id).maybeSingle();
+    const { data, error } = await db.from('ai_actions').select('id, kind, payload, status, startup_id').eq('id', id).eq('profile_id', ctx.profile.id).maybeSingle();
     if (error) throw error;
     if (!data) return jsonError(404, 'Draft not found.');
-    const action = data as Pick<AiAction, 'id' | 'kind' | 'payload' | 'status'>;
+    const action = data as Pick<AiAction, 'id' | 'kind' | 'payload' | 'status' | 'startup_id'>;
     if (action.status !== 'pending') return jsonError(409, `This draft was already ${action.status}.`);
 
     if (body.decision === 'reject') {
@@ -43,6 +67,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const parsed = ACTION_SCHEMAS[action.kind].safeParse({ ...action.payload, ...body.payload, ...locked });
     if (!parsed.success) return jsonError(400, firstIssue(parsed.error));
     if (body.payload) {
+      // New updates and roles are listed by their title, which the person may have changed.
       const title = (parsed.data as { title?: string }).title;
       const { error: saveError } = await db.from('ai_actions').update({ payload: parsed.data, ...(title ? { summary: title } : {}) }).eq('id', id);
       if (saveError) throw saveError;
@@ -57,6 +82,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (approveError.code === '23514') return jsonError(400, 'Some details in this draft are not allowed. Edit it and try again.');
       throw approveError;
     }
+    await afterApproval(db, action, ctx.profile.id, result);
     return Response.json({ status: 'approved', result });
   } catch (err) {
     return handleRouteError('api/automation/actions', err);

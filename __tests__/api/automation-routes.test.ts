@@ -105,9 +105,13 @@ describe('/api/mcp', () => {
       const text = await (await call('Bearer good')).text();
       return [...text.matchAll(/"name":"([a-z_]+)"/g)].map((m) => m[1]).sort();
     };
-    expect(await names('founder')).toEqual(['draft_applicant_decision', 'draft_investor_pitch', 'draft_role', 'draft_update', 'find_investors', 'get_startup', 'list_applicants', 'list_drafts', 'withdraw_draft']);
-    expect(await names('talent')).toEqual(['draft_application', 'find_roles', 'get_my_profile', 'list_drafts', 'read_role', 'withdraw_draft']);
-    expect(await names('investor')).toEqual(['find_startups', 'get_my_thesis', 'list_pitches', 'read_document', 'read_startup', 'save_pitch_report']);
+    expect(await names('founder')).toEqual([
+      'draft_applicant_decision', 'draft_investor_pitch', 'draft_profile_edit', 'draft_role', 'draft_role_edit', 'draft_role_removal', 'draft_startup_edit',
+      'draft_update', 'draft_update_edit', 'draft_update_removal', 'find_investors', 'get_my_profile', 'get_startup', 'list_applicants', 'list_drafts',
+      'list_roles', 'list_updates', 'withdraw_draft',
+    ]);
+    expect(await names('talent')).toEqual(['draft_application', 'draft_profile_edit', 'find_roles', 'get_my_profile', 'list_drafts', 'read_role', 'withdraw_draft']);
+    expect(await names('investor')).toEqual(['draft_profile_edit', 'find_startups', 'get_my_thesis', 'list_drafts', 'list_pitches', 'read_document', 'read_startup', 'save_pitch_report', 'withdraw_draft']);
   });
   it('does not hold a stream open for changes it never sends', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});

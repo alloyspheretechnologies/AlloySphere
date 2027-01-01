@@ -2,6 +2,7 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { checkUpload, safeFileName, UPLOAD_RULES } from '@/lib/uploads';
 import { analyticsService } from '@/lib/services/analytics.service';
 import { isSameUpdate, toPublicUpdate } from '@/lib/startup/public-update';
+import { postFilePaths } from '@/lib/posts/files';
 import type { PostType } from '@/lib/types';
 
 export const postService = {
@@ -95,9 +96,7 @@ export const postService = {
     const { data, error } = await supabase.from('posts').delete().eq('id', post.id).select('id');
     if (error || !data?.length) return { error: error ?? new Error('Post not found'), publicCopyLeft: false };
 
-    const marker = '/post-media/';
-    const media = (post.media_urls ?? []).map((u) => (u.includes(marker) ? decodeURIComponent(u.slice(u.indexOf(marker) + marker.length)) : u)).filter((p) => !p.startsWith('http'));
-    const files = (post.attachments ?? []).filter((a) => a.bucket === 'post-attachments' && a.path).map((a) => a.path as string);
+    const { media, documents: files } = postFilePaths(post);
     // Storage rules only let people remove files from their own folder.
     await Promise.all([
       media.length ? supabase.storage.from('post-media').remove(media) : null,

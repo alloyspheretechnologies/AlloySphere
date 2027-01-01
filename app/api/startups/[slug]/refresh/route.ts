@@ -1,7 +1,7 @@
-import { revalidatePath } from 'next/cache';
 import { getProfileContext } from '@/lib/security/auth';
 import { handleRouteError, isSameOrigin, jsonError } from '@/lib/security/http';
 import { RATE_LIMITS, rateLimit, tooManyRequests } from '@/lib/security/rate-limit';
+import { revalidateStartupPages } from '@/lib/startup/revalidate';
 
 /** Clears the cached public pages of a startup after its team posts, hires or removes something. */
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -26,9 +26,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       if (!member) return jsonError(403, 'Only the team can do this.');
     }
 
-    for (const path of [`/startup/${startup.slug}`, `/startup/${startup.slug}/journey`, '/opportunities']) revalidatePath(path);
-    // Every role page: a deleted role must not stay up, and its address is not known here any more.
-    revalidatePath('/(public)/opportunities/[id]', 'page');
+    revalidateStartupPages(startup.slug);
     return Response.json({ ok: true });
   } catch (err) {
     return handleRouteError('api/startups/refresh', err);

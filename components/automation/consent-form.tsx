@@ -19,23 +19,26 @@ const CAN: Record<ConnectorRole, string[]> = {
     "Read your startup profile, roles, updates and applicants",
     "See investors on AlloySphere and how well they fit",
     "Save drafts: updates, roles, replies to applicants, investor pitches",
+    "Suggest changes to your profile, startup page, posted updates and roles, for you to approve",
   ],
   talent: [
     "Read your profile, skills and applications",
     "See open roles and how well they match your skills",
     "Save application drafts for you to approve",
+    "Suggest changes to your profile, for you to approve",
   ],
   investor: [
     "Read your thesis, your pitches, and public startups",
     "Read PDFs founders have shared with you, such as pitch decks. The founder sees that you opened them",
     "Save private pitch reports that only you can see",
+    "Suggest changes to your investor profile, for you to approve",
   ],
 };
-const ACCOUNT = "Read your messages, or change your account, documents or billing";
+const ACCOUNT = "Read your messages, or touch your account settings, documents or billing";
 const CANNOT: Record<ConnectorRole, string[]> = {
-  founder: ["Publish, send, hire or pitch without your approval on AlloySphere", ACCOUNT],
-  talent: ["Send an application without your approval on AlloySphere", "Read your messages, or change your profile or account"],
-  investor: ["Answer founders, ask for access or make any commitment for you", ACCOUNT],
+  founder: ["Publish, change, delete, send, hire or pitch without your approval on AlloySphere", ACCOUNT],
+  talent: ["Send an application or change your profile without your approval on AlloySphere", ACCOUNT],
+  investor: ["Answer founders, ask for access or make any commitment for you", "Change your profile without your approval on AlloySphere", ACCOUNT],
 };
 
 export function ConsentForm({ requestId, role, appName, host, onThisComputer }: ConsentFormProps) {

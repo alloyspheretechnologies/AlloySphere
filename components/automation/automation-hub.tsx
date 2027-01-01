@@ -9,9 +9,9 @@ import { AutoApplySettings } from "./auto-apply-settings";
 import { ConnectCard } from "./connect-card";
 
 const INTRO: Record<string, string> = {
-  founder: "Bring the AI you already use. It drafts your updates, roles, applicant replies and investor pitches. Nothing goes out until you approve it here.",
-  talent: "Bring the AI you already use to find roles and draft applications, or let auto-apply do it by your rules. You can stop either one any time.",
-  investor: "Bring the AI you already use. It reads your pitches and shared decks and saves private reports: what is stated, what is checked and what is missing.",
+  founder: "Bring the AI you already use. It drafts updates, roles, applicant replies, pitches, and changes to your pages. Nothing goes out or changes until you approve it here.",
+  talent: "Bring the AI you already use to find roles, draft applications and improve your profile, or let auto-apply apply by your rules. You can stop either one any time.",
+  investor: "Bring the AI you already use. It reads your pitches and shared decks and saves private reports: what is stated, what is checked and what is missing. It can also suggest changes to your profile, for you to approve here.",
 };
 
 const BY_HAND: Record<string, { href: string; label: string }[]> = {
@@ -62,7 +62,7 @@ export function AutomationHub() {
         className=""
       />
 
-      {role !== "investor" && <ApprovalInbox key={version} profileId={profile.id} role={role} />}
+      <ApprovalInbox key={version} profileId={profile.id} role={role} />
       <ConnectCard role={role} />
       {role === "talent" && <AutoApplySettings profileId={profile.id} onDrafts={refresh} />}
 

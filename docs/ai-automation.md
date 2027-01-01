@@ -6,19 +6,26 @@ Everyone can connect their own AI at `/api/mcp`: Claude, ChatGPT, Codex, Grok or
 
 | Who | What their AI can do | Who approves |
 | --- | --- | --- |
-| Founder | Reads the startup, applicants and matching investors; drafts updates, roles, applicant replies and pitches | The founder, on `/automation` |
-| Talent | Reads their profile and open roles; drafts applications | The person, on `/automation` |
-| Investor | Reads their pitches, public startups and shared PDFs; saves a private report on a pitch | Nothing is sent |
+| Founder | Reads the startup, applicants and matching investors; drafts updates, roles, applicant replies and pitches; suggests changes to their profile, the startup page, posted updates and posted roles | The founder, on `/automation` |
+| Talent | Reads their profile and open roles; drafts applications; suggests changes to their profile | The person, on `/automation` |
+| Investor | Reads their pitches, public startups and shared PDFs; saves a private report on a pitch; suggests changes to their profile and thesis | Reports are private, so nothing is sent. The investor approves profile changes on `/automation` |
 
 Talent without an AI app can use auto-apply, which runs on AlloySphere's own AI: it finds roles above a match score and writes the note. The person approves each one, or nobody does if they choose "Apply for me" (weekly limit 1-10).
 
 ChatGPT can save drafts and reports only on Business, Enterprise and Edu plans; on Pro, custom servers are read-only ([OpenAI help](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), checked 26 December 2026).
 
+## Changes to what is already there
+
+`lib/automation/edits.ts` lists every field an AI can suggest changing. A draft stores `changes` and `before`. The approval page shows both, the person can edit the new text or keep the old, and `approve_ai_action()` refuses the draft if the old value is no longer what is there.
+
+Only the person can change: username, photo, logo, who can see a page, founder names, fundraising details, documents, team roles, billing and account settings. Deleting a role also deletes its applications, so the draft is refused if more people applied since it was made.
+
 ## Release order
 
 1. Run `supabase/migrations/20261222000044_ai_automation.sql` in the Supabase SQL Editor, after 00043. It only adds tables and functions, and can be run twice.
-2. Deploy the code.
-3. Set `CRON_SECRET` in Vercel. Without it the daily job, and so daily auto-apply, does not run. "Look for roles now" still works.
+2. Run `supabase/migrations/20270101000054_ai_edits.sql`, after 00053 and before the code that uses it. The older code keeps working with it.
+3. Deploy the code.
+4. Set `CRON_SECRET` in Vercel. Without it the daily job, and so daily auto-apply, does not run. "Look for roles now" still works.
 
 ## How it stays safe
 

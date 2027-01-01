@@ -6,23 +6,11 @@
  * Pure module: safe in the browser and in tests.
  */
 import { z } from 'zod';
+import { EDIT_SCHEMAS } from './edits';
+import { COMMITMENTS, UPDATE_TYPES, uuidLike, values } from './options';
 import { ROLE_TITLE_MAX, validateRoleTitle } from '@/lib/talent/role-validation';
 
-export const UPDATE_TYPES = [
-  { value: 'general_update', label: 'General update' },
-  { value: 'milestone', label: 'Milestone' },
-  { value: 'product_launch', label: 'Product launch' },
-  { value: 'funding_update', label: 'Funding' },
-  { value: 'team_update', label: 'Team' },
-] as const;
-
-export const COMMITMENTS = [
-  { value: 'full_time', label: 'Full time' },
-  { value: 'part_time', label: 'Part time' },
-  { value: 'internship', label: 'Internship' },
-  { value: 'contract', label: 'Contract' },
-  { value: 'equity_only', label: 'Equity only' },
-] as const;
+export { COMMITMENTS, UPDATE_TYPES, uuidLike };
 
 export const DECISIONS = [
   { value: 'reviewing', label: 'Move to review' },
@@ -30,14 +18,6 @@ export const DECISIONS = [
   { value: 'accepted', label: 'Accept and add to the team' },
   { value: 'rejected', label: 'Decline' },
 ] as const;
-
-const values = <T extends readonly { value: string }[]>(list: T) =>
-  list.map((o) => o.value) as [T[number]['value'], ...T[number]['value'][]];
-
-// Any UUID-shaped id (zod's .uuid() rejects some valid Postgres ids).
-export const uuidLike = z
-  .string()
-  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, 'must be an id');
 
 /** Text the AI left for someone to fill in, like "[your name]". Markdown links are fine. */
 export const hasPlaceholder = (text: string) => /\[[^\]\n]{2,60}\](?!\()/.test(text);
@@ -108,6 +88,7 @@ export const ACTION_SCHEMAS = {
   application_decision: applicationDecisionSchema,
   investor_pitch: investorPitchSchema,
   job_application: jobApplicationSchema,
+  ...EDIT_SCHEMAS,
 } as const;
 
 export type ActionKind = keyof typeof ACTION_SCHEMAS;
@@ -119,6 +100,12 @@ export const ACTION_LABELS: Record<ActionKind, { label: string; icon: import('@/
   application_decision: { label: 'Applicant decision', icon: 'how_to_reg', approve: 'Send decision', done: 'Decision sent' },
   investor_pitch: { label: 'Investor pitch', icon: 'handshake', approve: 'Send pitch', done: 'Pitch sent' },
   job_application: { label: 'Job application', icon: 'description', approve: 'Send application', done: 'Application sent' },
+  profile_edit: { label: 'Profile changes', icon: 'person', approve: 'Save changes', done: 'Profile updated' },
+  startup_edit: { label: 'Startup page changes', icon: 'edit', approve: 'Save changes', done: 'Startup page updated' },
+  update_edit: { label: 'Changes to a posted update', icon: 'edit', approve: 'Save changes', done: 'Update changed' },
+  update_delete: { label: 'Delete a posted update', icon: 'delete', approve: 'Delete update', done: 'Update deleted' },
+  role_edit: { label: 'Changes to a posted role', icon: 'edit', approve: 'Save changes', done: 'Role changed' },
+  role_delete: { label: 'Delete a posted role', icon: 'delete', approve: 'Delete role', done: 'Role deleted' },
 };
 
 /**
@@ -131,10 +118,17 @@ export const LOCKED_FIELDS: Record<ActionKind, readonly string[]> = {
   application_decision: ['application_id', 'applicant_name', 'role_title'],
   investor_pitch: ['investor_id', 'investor_name', 'fit'],
   job_application: ['opportunity_id', 'match_score', 'role_title', 'startup_name', 'matched_skills'],
+  profile_edit: ['before'],
+  startup_edit: ['before'],
+  update_edit: ['update_id', 'before'],
+  update_delete: ['update_id', 'before'],
+  role_edit: ['role_id', 'role_title', 'before'],
+  role_delete: ['role_id', 'before', 'applications'],
 };
 
 export interface AiAction {
   id: string;
+  startup_id?: string | null;
   kind: ActionKind;
   payload: Record<string, unknown>;
   summary: string;
@@ -150,7 +144,8 @@ export interface AiAction {
 /** First problem in a failed parse, in words a person can act on. */
 export function firstIssue(error: z.ZodError): string {
   const issue = error.issues[0];
-  const field = issue?.path?.[0] ? String(issue.path[0]).replace(/_/g, ' ') : '';
+  const path = (issue?.path ?? []).filter((p) => p !== 'changes');
+  const field = path[0] ? String(path[0]).replace(/_/g, ' ') : '';
   return field ? `${field.charAt(0).toUpperCase()}${field.slice(1)}: ${issue.message}` : issue?.message ?? 'Check the draft.';
 }
 
