@@ -9,44 +9,58 @@ export interface WorkspaceContext {
   memberRole: WorkspaceMemberRole | null;
 }
 
+const CHOICE_KEY = 'alloysphere-startup';
+
+/** Remembers, on this device, which startup the workspace should show. */
+export function chooseStartup(startupId: string) {
+  try {
+    window.localStorage.setItem(CHOICE_KEY, startupId);
+  } catch {
+    // Storage is blocked: the workspace keeps showing the newest startup.
+  }
+}
+
+/** The picked startup when it is still one of theirs, else the first. */
+export function currentWorkspace(workspaces: WorkspaceContext[]): WorkspaceContext {
+  let chosen: string | null = null;
+  try {
+    chosen = window.localStorage.getItem(CHOICE_KEY);
+  } catch {
+    // Storage is blocked, or this runs on the server.
+  }
+  return workspaces.find((w) => w.startup?.id === chosen) ?? workspaces[0] ?? { startup: null, memberRole: null };
+}
+
 /**
  * Cross-role workflow helpers shared by the founder, talent and investor flows.
  */
 export const workflowService = {
+  /** Every startup the person works in: the ones they own first, then the teams they are on, newest first. */
+  async listWorkspaces(profileId: string): Promise<WorkspaceContext[]> {
+    const supabase = getSupabaseBrowserClient();
+    const [{ data: owned }, { data: memberships }] = await Promise.all([
+      supabase.from('startups').select('*').eq('owner_id', profileId).order('created_at', { ascending: false }),
+      supabase
+        .from('startup_members')
+        .select('role, startup:startups(*)')
+        .eq('user_id', profileId)
+        .eq('status', 'active')
+        .order('joined_at', { ascending: false }),
+    ]);
+    const mine = ((owned ?? []) as Startup[]).map((startup) => ({ startup, memberRole: 'owner' as const }));
+    const teams = ((memberships ?? []) as unknown as { role?: WorkspaceMemberRole; startup?: Startup | null }[])
+      .filter((m) => m.startup && m.startup.owner_id !== profileId)
+      .map((m) => ({ startup: m.startup as Startup, memberRole: m.role ?? ('member' as const) }));
+    return [...mine, ...teams];
+  },
+
   /**
-   * The startup whose workspace the user should see: the one they own, otherwise
-   * the most recent startup they are an active team member of. Never falls back
-   * to an unrelated startup.
+   * The startup whose workspace the user should see: the one they picked, else
+   * the newest they own, else the newest team they are on. Never falls back to
+   * an unrelated startup.
    */
   async getWorkspaceContext(profileId: string): Promise<WorkspaceContext> {
-    const supabase = getSupabaseBrowserClient();
-
-    const { data: owned } = await supabase
-      .from('startups')
-      .select('*')
-      .eq('owner_id', profileId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (owned) return { startup: owned as Startup, memberRole: 'owner' };
-
-    const { data: membership } = await supabase
-      .from('startup_members')
-      .select('role, startup:startups(*)')
-      .eq('user_id', profileId)
-      .eq('status', 'active')
-      .order('joined_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const startup = (membership as { startup?: Startup | null } | null)?.startup ?? null;
-    if (!startup) return { startup: null, memberRole: null };
-
-    return {
-      startup,
-      memberRole: ((membership as { role?: WorkspaceMemberRole }).role ?? 'member'),
-    };
+    return currentWorkspace(await this.listWorkspaces(profileId));
   },
 
   /** Every role a startup has posted, including paused and closed ones (for its hiring team). */
@@ -123,6 +137,13 @@ export const workflowService = {
       .select('id, conversation_id, sender_id, content, created_at')
       .single();
     return { data, error };
+  },
+
+  /** Deletes a message the person sent, for both sides. */
+  async deleteMessage(messageId: string) {
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase.from('messages').delete().eq('id', messageId).select('id');
+    return { deleted: !error && (data ?? []).length > 0 };
   },
 
   /** Marks a conversation read for the current user (participants may only update their own row). */

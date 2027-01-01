@@ -41,6 +41,7 @@ export const RATE_LIMITS = {
   aiDailyPerUser: { name: 'ai:user:day', limit: 200, windowSec: 60 * 60 * 24, failClosed: true },
   startupImage: { name: 'startup:image:user', limit: 30, windowSec: 60 * 10 },
   startupDelete: { name: 'startup:delete:user', limit: 5, windowSec: 60 * 60 },
+  report: { name: 'report:user', limit: 10, windowSec: 60 * 60 },
   accountDelete: { name: 'account:delete', limit: 3, windowSec: 60 * 60 },
   webhook: { name: 'webhook:notifications', limit: 600, windowSec: 60 },
   authCallback: { name: 'auth:callback:ip', limit: 30, windowSec: 60 * 5 },

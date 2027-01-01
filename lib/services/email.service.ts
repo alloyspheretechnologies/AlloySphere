@@ -39,10 +39,6 @@ function fromAddress() {
   return process.env.EMAIL_FROM?.trim() || DEFAULT_FROM;
 }
 
-function replyTo() {
-  return process.env.EMAIL_REPLY_TO?.trim() || COMPANY.supportEmail;
-}
-
 export function emailLinks(token: string | null, category: EmailCategoryOrAccount) {
   const site = siteUrl();
   const preferencesUrl = `${site}/settings?section=notifications`;
@@ -69,6 +65,8 @@ export interface OutgoingEmail {
   html: string;
   text: string;
   oneClickUrl?: string | null;
+  /** Who a reply goes to. The support address when left out. */
+  replyTo?: string;
   tags?: { name: string; value: string }[];
   idempotencyKey?: string;
 }
@@ -88,7 +86,8 @@ function payload(email: OutgoingEmail) {
   return {
     from: fromAddress(),
     to: email.to,
-    replyTo: replyTo(),
+    // lib/company.ts is the one place for the address people can really write to.
+    replyTo: email.replyTo || COMPANY.supportEmail,
     subject: singleLine(email.subject, 150),
     html: email.html,
     text: email.text,

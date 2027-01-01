@@ -40,7 +40,6 @@ export const serverEnvSchema = z.object({
   /** Sender, e.g. "AlloySphere <notifications@alloysphere.online>". The domain must be verified in Resend. */
   EMAIL_FROM: nonEmpty.optional(),
   /** Where replies to notification emails go. Defaults to the support address. */
-  EMAIL_REPLY_TO: z.string().trim().email().optional(),
   /** Vercel AI Gateway key (or OIDC on Vercel). Optional: AI routes fail closed without it. */
   AI_GATEWAY_API_KEY: nonEmpty.optional(),
   /** Distributed rate limiting (Upstash Redis REST). Strongly recommended in production. */

@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { getAdminContext } from '@/lib/security/auth';
+import { reasonFor } from '@/lib/reports/reasons';
 import { ReviewActions } from '@/components/admin/review-actions';
 import { NOINDEX_ROBOTS } from '@/lib/seo/config';
 import { AdminApproveButton } from '@/components/admin/admin-approve-button';
@@ -24,7 +25,7 @@ export default async function AdminDashboardPage() {
   // with the service role after the check above.
   const supabase = await createSupabaseAdminClient();
 
-  const [{ data: cohortApps }, { data: verifications }] = await Promise.all([
+  const [{ data: cohortApps }, { data: verifications }, { data: reports }] = await Promise.all([
     supabase
       .from('cohort_applications')
       .select('id, status, why_now, biggest_gap, created_at, cohort:cohorts(name), startup:startups(name, slug, stage, industry), applicant:profiles!cohort_applications_applicant_id_fkey(name)')
@@ -34,6 +35,12 @@ export default async function AdminDashboardPage() {
       .from('startup_verifications')
       .select('startup_id, status, dpiit_number, company_website, founder_linkedin, note, submitted_at, startup:startups(name, slug)')
       .order('submitted_at', { ascending: false })
+      .limit(100),
+    supabase
+      .from('reports')
+      .select('id, kind, target_id, target_name, excerpt, reason, details, emailed_at, created_at, reporter:profiles!reports_reporter_id_fkey(name)')
+      .eq('status', 'open')
+      .order('created_at', { ascending: true })
       .limit(100),
   ]);
 
@@ -79,6 +86,35 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Reports */}
+      <div className="bg-surface border border-white/5 rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-white/5">
+          <h2 className="text-xl font-bold text-white">Open reports</h2>
+          <p className="text-sm text-on-surface-variant mt-1">Acknowledge within 24 hours and resolve within 7 days. Private or sexual images: act within 2 hours.</p>
+        </div>
+        <div className="divide-y divide-white/5">
+          {(reports ?? []).length === 0 ? (
+            <p className="px-6 py-8 text-center text-sm text-on-surface-variant">No open reports.</p>
+          ) : (
+            (reports ?? []).map((r: any) => (
+              <div key={r.id} className="p-6 flex flex-col lg:flex-row gap-4 lg:items-start lg:justify-between">
+                <div className="space-y-1 text-sm text-on-surface-variant max-w-2xl break-words min-w-0">
+                  <p className="text-white font-semibold">{r.target_name}</p>
+                  <p>{reasonFor(r.reason)?.label}</p>
+                  {r.details && <p className="text-white/90 whitespace-pre-wrap">{r.details}</p>}
+                  {r.excerpt && <blockquote className="border-l-2 border-white/20 pl-3 whitespace-pre-wrap">{r.excerpt}</blockquote>}
+                  <p className="text-xs">
+                    Reported by {r.reporter?.name ?? 'a deleted account'} on {new Date(r.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                    {!r.emailed_at && '. The email alert was not sent.'} ({r.kind} {r.target_id})
+                  </p>
+                </div>
+                <ReviewActions kind="report" id={r.id} />
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       {/* Cohort applications */}

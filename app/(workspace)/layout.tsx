@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { profileService } from "@/lib/services/profile.service";
-import { workflowService } from "@/lib/services/workflow.service";
+import { currentWorkspace, workflowService, type WorkspaceContext } from "@/lib/services/workflow.service";
 import { useWorkspaceStore } from "@/lib/store/useWorkspaceStore";
 import { AppShell } from "@/components/workspace/app-shell";
+import { StartupSwitcher } from "@/components/workspace/startup-switcher";
 
 export default function WorkspaceGroupLayout({ children }: { children: React.ReactNode }) {
-  const { setStartup } = useWorkspaceStore();
+  const { startup: current, setStartup } = useWorkspaceStore();
+  const [workspaces, setWorkspaces] = useState<WorkspaceContext[]>([]);
   const [profile, setProfile] = useState<any>(null);
   const [manages, setManages] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -18,7 +20,9 @@ export default function WorkspaceGroupLayout({ children }: { children: React.Rea
         const { data: me } = await profileService.getCurrentProfile();
         if (!me) return;
         setProfile(me);
-        const { startup, memberRole } = await workflowService.getWorkspaceContext(me.id);
+        const all = await workflowService.listWorkspaces(me.id);
+        const { startup, memberRole } = currentWorkspace(all);
+        setWorkspaces(all);
         setStartup(startup);
         setManages(memberRole === "owner" || memberRole === "admin");
       } catch (e) {
@@ -36,7 +40,10 @@ export default function WorkspaceGroupLayout({ children }: { children: React.Rea
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
         </div>
       ) : (
-        children
+        <>
+          {current && <StartupSwitcher workspaces={workspaces} currentId={current.id} />}
+          {children}
+        </>
       )}
     </AppShell>
   );

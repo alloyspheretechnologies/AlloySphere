@@ -13,6 +13,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Modal } from "@/components/shared/modal";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { toast } from "@/components/shared/toast";
+import { ReportButton } from "@/components/shared/report-button";
 import { checkUpload, UPLOAD_RULES, POST_MEDIA_TYPES, POST_ATTACHMENT_TYPES } from "@/lib/uploads";
 
 const FEED_PAGE_SIZE = 20;
@@ -484,6 +485,9 @@ export default function FeedPage() {
                       Delete
                     </button>
                   )}
+                  {post.author?.id && post.author.id !== profile?.id && (
+                    <ReportButton kind="post" id={post.id} what="this post" className="text-sm font-medium text-on-surface-variant hover:text-white hover:underline" />
+                  )}
                 </div>
 
                 {/* Expandable Comments Section */}
@@ -513,6 +517,9 @@ export default function FeedPage() {
                               <button type="button" onClick={() => handleDeleteComment(comment.id, post.id)} className="mt-1 text-xs font-medium text-red-400 hover:underline">
                                 Delete
                               </button>
+                            )}
+                            {comment.author_id !== profile?.id && (
+                              <ReportButton kind="comment" id={comment.id} what="this comment" className="mt-1 inline-block text-xs font-medium text-on-surface-variant hover:text-white hover:underline" />
                             )}
                           </div>
                         </div>

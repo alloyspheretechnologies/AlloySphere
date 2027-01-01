@@ -130,7 +130,7 @@ export const postService = {
     const supabase = getSupabaseBrowserClient();
     const { data, error } = await supabase
       .from('post_comments')
-      .select('*, author:profiles!post_comments_author_id_fkey(name, avatar_url, headline)')
+      .select('*, author:profiles!post_comments_author_id_fkey(id, role, name, avatar_url, headline)')
       .eq('post_id', postId)
       .order('created_at', { ascending: true });
     return { data, error };
@@ -148,7 +148,7 @@ export const postService = {
         author_id: payload.author_id,
         content: payload.content,
       })
-      .select('*, author:profiles!post_comments_author_id_fkey(name, avatar_url, headline)')
+      .select('*, author:profiles!post_comments_author_id_fkey(id, role, name, avatar_url, headline)')
       .single();
     return { data, error };
   },

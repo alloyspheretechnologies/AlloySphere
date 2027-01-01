@@ -1,6 +1,7 @@
 "use client";
 
 import { ProfileTop, actionButton, quietButton } from "@/components/profile/profile-top";
+import { ReportButton } from "@/components/shared/report-button";
 import { Icon } from "@/components/ui/icon";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -95,6 +96,7 @@ export default function InvestorProfilePage() {
             onSaved={(prefs) => setInvestorData((prev: any) => ({ ...(prev || {}), ...prefs }))}
           />
         )}
+        {myProfileId !== id && <ReportButton kind="profile" id={id} what="this profile" className="inline-flex min-h-11 items-center px-2 text-sm text-on-surface-variant underline-offset-4 hover:text-white hover:underline" />}
       </ProfileTop>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

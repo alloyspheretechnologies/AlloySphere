@@ -22,6 +22,7 @@ import { realtimeService } from "@/lib/services/realtime.service";
 import { pitchRequestService } from "@/lib/services/pitch-request.service";
 import { ProfileLink } from "@/components/shared/profile-link";
 import { Modal } from "@/components/shared/modal";
+import { ReportButton } from "@/components/shared/report-button";
 import { toast } from "@/components/shared/toast";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { InvestorView } from "@/components/fundraising/investor-view";
@@ -501,18 +502,24 @@ export function StartupProfileClient({
                   Join the team
                 </Link>
               )}
-              <button
-                onClick={handleFollow}
-                className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
-                  isFollowing
-                    ? "bg-white/10 text-white border border-white/10"
-                    : hiring
-                    ? "border border-white/30 text-white hover:border-white"
-                    : "bg-primary text-on-primary hover:bg-primary/90"
-                }`}
-              >
-                {followersCount > 0 && `${followersCount} `}{isFollowing ? "Following" : "Follow"}
-              </button>
+              {isOwner ? (
+                <Link href="/workspace/settings" className="inline-flex items-center rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-on-primary">
+                  Edit startup
+                </Link>
+              ) : (
+                <button
+                  onClick={handleFollow}
+                  className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
+                    isFollowing
+                      ? "bg-white/10 text-white border border-white/10"
+                      : hiring
+                      ? "border border-white/30 text-white hover:border-white"
+                      : "bg-primary text-on-primary hover:bg-primary/90"
+                  }`}
+                >
+                  {followersCount > 0 && `${followersCount} `}{isFollowing ? "Following" : "Follow"}
+                </button>
+              )}
               <Link
                 href={`/startup/${startup.slug}/journey`}
                 className="px-4 py-2 rounded-xl text-sm font-semibold border border-white/30 text-white hover:border-white transition-all"
@@ -886,6 +893,13 @@ export function StartupProfileClient({
       <StartYourOwn />
 
       {/* Pitch Request Modal */}
+      {!isOwner && (
+        <p className="mt-10 border-t border-white/15 pt-4 text-sm text-on-surface-variant">
+          Something wrong with this page?{" "}
+          <ReportButton kind="startup" id={startup.id} what="this startup" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-white" />
+        </p>
+      )}
+
       <Modal
         open={showPitchModal}
         onClose={() => setShowPitchModal(false)}

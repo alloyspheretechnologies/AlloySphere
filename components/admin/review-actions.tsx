@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/shared/toast";
 
-type Kind = "cohort" | "verification";
+type Kind = "cohort" | "verification" | "report";
 
 const OPTIONS: Record<Kind, { status: string; label: string; tone: string }[]> = {
   cohort: [
@@ -12,6 +12,7 @@ const OPTIONS: Record<Kind, { status: string; label: string; tone: string }[]> =
     { status: "waitlisted", label: "Waitlist", tone: "bg-yellow-500/15 text-yellow-300" },
     { status: "declined", label: "Decline", tone: "bg-red-500/15 text-red-300" },
   ],
+  report: [{ status: "handled", label: "Mark as handled", tone: "bg-graphite text-cloud" }],
   verification: [
     { status: "verified", label: "Verify", tone: "bg-graphite text-cloud" },
     { status: "rejected", label: "Reject", tone: "bg-red-500/15 text-red-300" },
@@ -39,7 +40,7 @@ export function ReviewActions({ kind, id, hasDpiit = false }: { kind: Kind; id: 
         toast.error(body.error || "Could not save the decision.");
         return;
       }
-      toast.success("Saved. The founder has been notified.");
+      toast.success(kind === "report" ? "Marked as handled." : "Saved. The founder has been notified.");
       router.refresh();
     } catch {
       toast.error("Network error. Try again.");
@@ -50,14 +51,14 @@ export function ReviewActions({ kind, id, hasDpiit = false }: { kind: Kind; id: 
 
   return (
     <div className="flex flex-col gap-2 min-w-[220px]">
-      <input
+      {kind !== "report" && <input
         value={note}
         onChange={(e) => setNote(e.target.value)}
         maxLength={600}
         placeholder="Note to the founder (optional)"
         aria-label="Note to the founder"
         className="w-full bg-surface-container-high border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none"
-      />
+      />}
       {kind === "verification" && hasDpiit && (
         <label className="flex items-center gap-2 text-xs text-on-surface-variant">
           <input type="checkbox" checked={dpiit} onChange={(e) => setDpiit(e.target.checked)} />

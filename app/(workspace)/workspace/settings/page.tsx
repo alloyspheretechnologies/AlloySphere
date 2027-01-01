@@ -3,6 +3,7 @@
 import { stageName } from "@/lib/stage";
 import { AppHeader } from "@/components/layout/app-header";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
 import { startupService } from "@/lib/services/startup.service";
 import { workflowService } from "@/lib/services/workflow.service";
@@ -170,6 +171,15 @@ export default function WorkspaceSettingsPage() {
 
         <VerificationForm startupId={startup.id} defaultWebsite={startup.website} />
       </div>
+
+      {isOwner && (
+        <p className="mt-6 text-sm text-on-surface-variant">
+          Building something else too?{" "}
+          <Link href="/startup/create" className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">
+            Add another startup
+          </Link>
+        </p>
+      )}
 
       {isOwner && <DeleteStartup slug={startup.slug} name={startup.name} />}
     </div>

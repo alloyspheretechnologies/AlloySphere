@@ -9,7 +9,7 @@ import { toast } from "@/components/shared/toast";
 
 interface AvatarUploadProps {
   currentAvatarUrl: string | null;
-  onUploadSuccess: (url: string) => void;
+  onUploadSuccess: (url: string | null) => void;
 }
 
 export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: AvatarUploadProps) {
@@ -55,6 +55,20 @@ export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: Avat
     }
   };
 
+  const handleRemove = async () => {
+    if (!user || !confirm("Remove your profile photo? Your initials will show instead.")) return;
+    setUploading(true);
+    setError(null);
+    const { error: removeError } = await profileService.removeAvatar(user.id);
+    setUploading(false);
+    if (removeError) {
+      setError("Could not remove your photo. Please try again.");
+      return;
+    }
+    onUploadSuccess(null);
+    toast.success("Profile photo removed.");
+  };
+
   return (
     <div className="flex items-center gap-6">
       <div className="relative w-24 h-24 rounded-full bg-surface-container-high border border-white/10 overflow-hidden flex-shrink-0 group">
@@ -74,7 +88,7 @@ export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: Avat
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-3 items-center">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -93,6 +107,11 @@ export default function AvatarUpload({ currentAvatarUrl, onUploadSuccess }: Avat
               </>
             )}
           </button>
+          {currentAvatarUrl && (
+            <button type="button" onClick={handleRemove} disabled={uploading} className="py-2 text-sm font-semibold text-red-400 hover:underline disabled:opacity-50">
+              Remove photo
+            </button>
+          )}
         </div>
         <p className="text-xs text-on-surface-variant">
           JPG, GIF or PNG. 5MB max.

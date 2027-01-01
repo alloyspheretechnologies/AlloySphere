@@ -52,7 +52,6 @@ If you used a subdomain, set `EMAIL_FROM` to match it, e.g.
 | --- | --- |
 | `RESEND_API_KEY` | Resend > API Keys > Create, permission **Sending access**, domain alloysphere.online |
 | `EMAIL_FROM` | `AlloySphere <notifications@alloysphere.online>` |
-| `EMAIL_REPLY_TO` | `support@alloysphere.online` |
 | `WEBHOOK_SECRET` | output of `openssl rand -base64 32` (also used in step 4) |
 | `NEXT_PUBLIC_SITE_URL` | `https://alloysphere.online` (links in emails use it) |
 | `SUPABASE_SERVICE_ROLE_KEY` | already needed by the app |

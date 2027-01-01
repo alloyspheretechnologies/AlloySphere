@@ -128,3 +128,9 @@ echo "== Who can apply (00049) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20270101000050_founder_names.sql" >/dev/null
 echo "== Founder names (00050) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/130_founder_names_tests.sql" | tail -n 1
+
+# Reports and deleting your own message (00051): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000051_reports_and_message_delete.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000051_reports_and_message_delete.sql" >/dev/null
+echo "== Reports and message delete (00051) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/140_reports_and_message_delete_tests.sql" | tail -n 1

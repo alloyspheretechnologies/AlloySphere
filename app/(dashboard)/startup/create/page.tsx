@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { startupService } from "@/lib/services/startup.service";
+import { chooseStartup } from "@/lib/services/workflow.service";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 import { FounderNames } from "@/components/startup/founder-names";
 import { StartupNameHint } from "@/components/startup/startup-name-hint";
@@ -72,6 +73,7 @@ export default function CreateStartupPage() {
       if (dbError) throw dbError;
       if (!data) throw new Error("Startup creation failed — no data returned. This may be a permissions issue.");
       
+      chooseStartup(data.id);
       // Redirect to the newly created startup dashboard
       router.push(`/startup/${data.slug}`);
     } catch (e: any) {

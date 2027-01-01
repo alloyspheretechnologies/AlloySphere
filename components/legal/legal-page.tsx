@@ -52,8 +52,8 @@ export function LegalPage({ title, description, path, intro, sections }: LegalPa
           <h2 className="font-semibold">On this page</h2>
           <ol className="mt-3 list-inside list-decimal gap-x-6 text-[15px] text-on-surface-variant sm:columns-2 lg:columns-1">
             {sections.map((s) => (
-              <li key={s.id} className="break-inside-avoid py-1.5">
-                <a href={`#${s.id}`} className="underline-offset-4 hover:text-white hover:underline">
+              <li key={s.id} className="break-inside-avoid">
+                <a href={`#${s.id}`} className="inline-block py-2.5 underline-offset-4 hover:text-white hover:underline">
                   {s.title}
                 </a>
               </li>

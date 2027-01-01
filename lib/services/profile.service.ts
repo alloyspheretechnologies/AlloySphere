@@ -201,6 +201,19 @@ export const profileService = {
     return { url: publicUrl, error: null };
   },
 
+  /** Takes the photo off the profile, then deletes the files. Initials show instead. */
+  async removeAvatar(userId: string) {
+    const supabase = getSupabaseBrowserClient();
+    const { data: updated, error } = await supabase.from('profiles').update({ avatar_url: null }).eq('user_id', userId).select('id');
+    if (error || !updated?.length) return { error: error ?? new Error('Could not remove your photo.') };
+    const { data: files } = await supabase.storage.from('avatars').list(userId);
+    if (files?.length) {
+      const { error: left } = await supabase.storage.from('avatars').remove(files.map((f) => `${userId}/${f.name}`));
+      if (left) console.error('Old photo file was not deleted:', left);
+    }
+    return { error: null };
+  },
+
   /**
    * Save the talent's resume. It sits in a private bucket at one fixed path, so
    * a new upload replaces the old one everywhere. Storage only lets the owner,

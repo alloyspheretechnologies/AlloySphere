@@ -49,7 +49,6 @@ The AI routes use the Vercel AI Gateway. On Vercel it authenticates automaticall
 | Variable | Value | Secret | Used for |
 | --- | --- | --- | --- |
 | `EMAIL_FROM` | `AlloySphere <notifications@alloysphere.online>` (default) | No | Sender for notification, product update and receipt emails |
-| `EMAIL_REPLY_TO` | `support@alloysphere.online` (default) | No | Where replies to those emails go |
 
 See `docs/email/SETUP.md` for the Resend domain, the database webhook and the email migration.
 

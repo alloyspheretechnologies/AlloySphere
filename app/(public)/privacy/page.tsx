@@ -29,6 +29,7 @@ const SECTIONS: LegalSection[] = [
           <li><strong>Communications and activity</strong> such as messages, posts, comments, likes, follows, applications and pitch requests.</li>
           <li><strong>Documents</strong> you upload, such as resumes, pitch decks and data-room files.</li>
           <li><strong>Drafts and rules</strong> from AI features you use, such as drafts and private pitch reports your connected AI saves, your auto-apply settings, and which AI apps you connected and when they were last used.</li>
+          <li><strong>Reports</strong> you send about content or people, with a copy of what you reported. The person you report is not told who sent it.</li>
           <li><strong>Support requests</strong> and other messages you send us.</li>
         </ul>
         <p><strong>Information collected automatically</strong></p>

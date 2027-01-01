@@ -24,27 +24,27 @@ export function PublicFooter() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-white mb-3">
+          <h3 className="text-sm font-semibold text-white mb-1.5">
             Explore
           </h3>
-          <ul className="space-y-2.5 text-sm">
+          <ul className="text-sm">
             <li>
-              <Link href="/discover" className="hover:text-white transition-colors">
+              <Link href="/discover" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Startups
               </Link>
             </li>
             <li>
-              <Link href="/opportunities" className="hover:text-white transition-colors">
+              <Link href="/opportunities" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Open roles
               </Link>
             </li>
             <li>
-              <Link href="/pricing" className="hover:text-white transition-colors">
+              <Link href="/pricing" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Pricing
               </Link>
             </li>
             <li>
-              <Link href="/insights" className="hover:text-white transition-colors">
+              <Link href="/insights" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Guides
               </Link>
             </li>
@@ -52,32 +52,32 @@ export function PublicFooter() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-white mb-3">
+          <h3 className="text-sm font-semibold text-white mb-1.5">
             Company
           </h3>
-          <ul className="space-y-2.5 text-sm">
+          <ul className="text-sm">
             <li>
-              <Link href="/about" className="hover:text-white transition-colors">
+              <Link href="/about" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 About
               </Link>
             </li>
             <li>
-              <Link href="/contact" className="hover:text-white transition-colors">
+              <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Contact and support
               </Link>
             </li>
             <li>
-              <Link href="/terms" className="hover:text-white transition-colors">
+              <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Terms of Service
               </Link>
             </li>
             <li>
-              <Link href="/privacy" className="hover:text-white transition-colors">
+              <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Privacy policy
               </Link>
             </li>
             <li>
-              <Link href="/sitemap.xml" className="hover:text-white transition-colors">
+              <Link href="/sitemap.xml" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Sitemap
               </Link>
             </li>
@@ -85,24 +85,24 @@ export function PublicFooter() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-white mb-3">
+          <h3 className="text-sm font-semibold text-white mb-1.5">
             Get started
           </h3>
-          <ul className="space-y-2.5 text-sm">
+          <ul className="text-sm">
             <li>
-              <Link href="/role-selection" className="hover:text-white transition-colors">
+              <Link href="/role-selection" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Start free
               </Link>
             </li>
             <li>
-              <Link href="/login" className="hover:text-white transition-colors">
+              <Link href="/login" className="inline-flex min-h-11 items-center hover:text-white transition-colors sm:min-h-8">
                 Sign in
               </Link>
             </li>
             <li>
               <a
                 href={`mailto:${COMPANY.supportEmail}`}
-                className="hover:text-white transition-colors break-all"
+                className="inline-flex min-h-11 items-center hover:text-white transition-colors break-all sm:min-h-8"
               >
                 {COMPANY.supportEmail}
               </a>

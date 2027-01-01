@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ReportButton } from "@/components/shared/report-button";
 import { ApplyLink } from "@/components/talent/apply-link";
 import { compensationSummary } from "@/lib/talent/compensation";
 import { OptimizedImage } from "@/components/shared/optimized-image";
@@ -159,6 +160,7 @@ export default async function OpportunityDetailPage({
                 </div>
               ))}
             </dl>
+            <ReportButton kind="role" id={opp.id} what="this role" className="mt-3 inline-flex min-h-11 items-center text-sm text-on-surface-variant underline underline-offset-4 hover:text-white" />
             {!comp.pay && !opp.pay_unpaid && opp.commitment !== "equity_only" && (
               <p className="mt-4 text-[15px] leading-relaxed text-on-surface-variant">
                 {opp.startup_name} hasn&apos;t listed pay for this role yet. It&apos;s fair to ask about pay before an interview.

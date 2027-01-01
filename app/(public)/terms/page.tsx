@@ -157,7 +157,7 @@ const SECTIONS: LegalSection[] = [
           We may remove content or restrict accounts that breach these rules, including when
           required to do so under applicable law. Breaking the law on the Platform can also lead to
           penalties under the Information Technology Act, 2000 and other laws, and we report
-          offences to the authorities where the law requires it. To report content or a user, see{" "}
+          offences to the authorities where the law requires it. To report content or a user, use the Report link next to it or see{" "}
           <a href="#grievance">Grievances and notices</a>.
         </p>
       </>

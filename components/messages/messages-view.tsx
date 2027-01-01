@@ -12,6 +12,7 @@ import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
 import { OptimizedImage } from "@/components/shared/optimized-image";
 import { ProfileLink } from "@/components/shared/profile-link";
+import { ReportButton } from "@/components/shared/report-button";
 import { toast } from "@/components/shared/toast";
 
 interface Participant {
@@ -162,6 +163,28 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
     },
   });
 
+  // A deleted message leaves the other person's screen too. Only its id is sent.
+  useRealtimeSubscription({
+    table: "messages",
+    event: "DELETE",
+    enabled: !!me,
+    onData: (payload) => {
+      const id = (payload.old as { id?: string } | null)?.id;
+      if (id) setMessages((prev) => (prev.some((m) => m.id === id) ? prev.filter((m) => m.id !== id) : prev));
+    },
+  });
+
+  const handleDelete = async (messageId: string) => {
+    if (!confirm("Delete this message for both of you? They may have read it already, or got it by email.")) return;
+    const { deleted } = await workflowService.deleteMessage(messageId);
+    if (!deleted) {
+      toast.error("Could not delete the message. Please try again.");
+      return;
+    }
+    setMessages((prev) => prev.filter((m) => m.id !== messageId));
+    if (me) loadConversations(me.id);
+  };
+
   // Catch up on anything missed while the connection was down.
   useLiveRefresh(async () => {
     if (!me) return;
@@ -196,6 +219,8 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
     const content = draft.trim();
     if (!content || !activeId || !me || sending) return;
     setSending(true);
+    // Clear the box first, so what they type while this one is sending is kept.
+    setDraft("");
     try {
       const { data, error } = await workflowService.sendMessage(
         activeId,
@@ -204,9 +229,9 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
       );
       if (error || !data) {
         toast.error("Message not sent. Please try again.");
+        setDraft((typed) => (typed ? `${content}\n${typed}` : content));
         return;
       }
-      setDraft("");
       setMessages((prev) => (prev.some((m) => m.id === (data as MessageRow).id) ? prev : [...prev, data as MessageRow]));
       loadConversations(me.id);
     } finally {
@@ -324,7 +349,7 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                   messages.map((m) => {
                     const mine = m.sender_id === me?.id;
                     return (
-                      <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                      <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
                         <div
                           className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words ${
                             mine ? "bg-primary text-on-primary rounded-br-sm" : "bg-white/5 border border-white/10 text-white rounded-bl-sm"
@@ -335,6 +360,13 @@ export function MessagesView({ activeId, startWith }: { activeId?: string; start
                             {formatTime(m.created_at)}
                           </div>
                         </div>
+                        {mine ? (
+                          <button type="button" onClick={() => handleDelete(m.id)} className="px-2 py-1.5 text-xs text-on-surface-variant hover:text-white hover:underline">
+                            Delete
+                          </button>
+                        ) : (
+                          <ReportButton kind="message" id={m.id} what="this message" className="px-2 py-1.5 text-xs text-on-surface-variant hover:text-white hover:underline" />
+                        )}
                       </div>
                     );
                   })

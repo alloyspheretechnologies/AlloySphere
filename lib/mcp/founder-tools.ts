@@ -17,7 +17,7 @@ import type * as schemas from '@/lib/automation/types';
  * member can already see. The only table they write to is ai_actions.
  */
 
-/** The founder behind this connection and the startup they own. */
+/** The founder behind this connection and the startup they own (the newest, like the workspace). */
 export async function loadFounder({ db, conn, origin }: ToolContext) {
   const profile = unwrap<Row>(
     await db.from('profiles').select('id, user_id, name, role, onboarding_complete').eq('id', conn.profileId).maybeSingle(),
@@ -31,7 +31,7 @@ export async function loadFounder({ db, conn, origin }: ToolContext) {
       .select('id, name, slug, industry, stage, description, website, logo_url, team_size, visibility, status')
       .eq('owner_id', profile.id)
       .neq('status', 'archived')
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle(),
   );

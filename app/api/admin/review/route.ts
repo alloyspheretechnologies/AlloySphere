@@ -24,6 +24,7 @@ const bodySchema = z.discriminatedUnion('kind', [
     dpiitVerified: z.boolean().optional(),
     note: z.string().trim().max(600).optional(),
   }),
+  z.object({ kind: z.literal('report'), id: uuid, status: z.enum(['handled', 'open']) }),
 ]);
 
 export async function POST(req: Request) {
@@ -40,6 +41,12 @@ export async function POST(req: Request) {
       const { error } = await admin
         .from('cohort_applications')
         .update({ status: input.status, review_note: input.note || null, reviewed_at: now })
+        .eq('id', input.id);
+      if (error) return jsonError(400, 'Could not save the decision.');
+    } else if (input.kind === 'report') {
+      const { error } = await admin
+        .from('reports')
+        .update({ status: input.status, handled_at: input.status === 'handled' ? now : null })
         .eq('id', input.id);
       if (error) return jsonError(400, 'Could not save the decision.');
     } else {
