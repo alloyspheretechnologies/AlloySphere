@@ -9,8 +9,11 @@ export interface FounderBoard {
   publicPage: { slug: string; name: string } | null;
   /** The founder has started on fundraising. */
   raising: boolean;
+  /** The newest ones, for the lists. The counts below cover all of them. */
   roles: any[];
   applications: any[];
+  openRoles: number;
+  toReview: number;
   /** Investor-readiness score, 0-100. */
   readiness: number;
   investorRequests: number;
@@ -42,8 +45,8 @@ const STATUS: Record<string, string> = { applied: "Sent", reviewing: "Being read
 
 export function founderFacts(b: FounderBoard): Fact[] {
   return [
-    { count: b.roles.length, one: "open role", many: "open roles", href: "/workspace/recruitment" },
-    { count: b.applications.filter(waiting).length, one: "application to review", many: "applications to review", href: "/workspace/recruitment" },
+    { count: b.openRoles, one: "open role", many: "open roles", href: "/workspace/recruitment" },
+    { count: b.toReview, one: "application to review", many: "applications to review", href: "/workspace/recruitment" },
     ...(b.raising || b.investorRequests ? [{ count: b.investorRequests, one: "investor request to answer", many: "investor requests to answer", href: "/pitch-requests" }] : []),
     ...(b.dataRoomRequests ? [{ count: b.dataRoomRequests, one: "data room request", many: "data room requests", href: "/workspace/data-room" }] : []),
   ];

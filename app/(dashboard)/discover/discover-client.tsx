@@ -42,6 +42,8 @@ function sameSector(a: string | null | undefined, b: string) {
 interface DiscoverClientProps {
   initialStartups: PublicStartup[];
   initialQuery?: string;
+  /** The weekly email links here with the investor's own sectors and stages switched on. */
+  initialThesisOnly?: boolean;
 }
 
 const stageLabel = stageName;
@@ -49,6 +51,7 @@ const stageLabel = stageName;
 export function DiscoverClient({
   initialStartups,
   initialQuery = "",
+  initialThesisOnly = false,
 }: DiscoverClientProps) {
   const [startups, setStartups] = useState<any[]>(initialStartups);
   const badges = useStartupBadges(startups.map((s: any) => s.id));
@@ -58,6 +61,7 @@ export function DiscoverClient({
   const [loading, setLoading] = useState(initialStartups.length === 0);
   const [profile, setProfile] = useState<any>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [followedIds, setFollowedIds] = useState<Set<string>>(new Set());
   const [fundraising, setFundraising] = useState<Map<string, StartupFundraising>>(new Map());
   const [thesis, setThesis] = useState<{ industries: string[]; stages: string[] } | null>(null);
   const [sector, setSector] = useState("all");
@@ -65,7 +69,7 @@ export function DiscoverClient({
   const [askBucket, setAskBucket] = useState("any");
   const [traction, setTraction] = useState("any");
   const [savedOnly, setSavedOnly] = useState(false);
-  const [thesisOnly, setThesisOnly] = useState(false);
+  const [thesisOnly, setThesisOnly] = useState(initialThesisOnly);
   const [sort, setSort] = useState<"newest" | "raising">("newest");
 
   useEffect(() => {
@@ -76,7 +80,7 @@ export function DiscoverClient({
   const loadUserAndRefresh = async () => {
     try {
       const [startupsRes, profileRes] = await Promise.all([
-        startupService.listStartups({ pageSize: 50 }),
+        startupService.listStartups({ pageSize: 100 }),
         profileService.getCurrentProfile(),
       ]);
 
@@ -108,6 +112,8 @@ export function DiscoverClient({
           .select("startup_id")
           .eq("user_id", profileRes.data.id);
         if (saved) setSavedIds(new Set(saved.map((s: any) => s.startup_id)));
+        const { data: followed } = await supabase.from("startup_followers").select("startup_id").eq("user_id", profileRes.data.id);
+        if (followed) setFollowedIds(new Set(followed.map((s: any) => s.startup_id)));
       }
     } catch (e) {
       console.error(e);
@@ -160,12 +166,21 @@ export function DiscoverClient({
       window.location.assign("/login");
       return;
     }
+    if (followedIds.has(startupId)) {
+      const { error } = await startupService.unfollowStartup(startupId, profile.id);
+      if (error) {
+        toast.error("Unable to unfollow right now.");
+        return;
+      }
+      setFollowedIds((prev) => new Set([...prev].filter((id) => id !== startupId)));
+      toast.info("You no longer follow this startup.");
+      return;
+    }
     const { error } = await startupService.followStartup(startupId, profile.id);
-    if (error && "code" in error && error.code === "23505") {
-      toast.info("You already follow this startup.");
-    } else if (error) {
+    if (error && !("code" in error && error.code === "23505")) {
       toast.error("code" in error ? "Unable to follow startup right now." : error.message);
     } else {
+      setFollowedIds((prev) => new Set(prev).add(startupId));
       toast.success("Following startup.");
     }
   };
@@ -213,7 +228,7 @@ export function DiscoverClient({
     (askBucket !== "any" ? 1 : 0) +
     (traction !== "any" ? 1 : 0) +
     (savedOnly ? 1 : 0) +
-    (thesisOnly ? 1 : 0);
+    (thesisOnly && thesis ? 1 : 0);
 
   const clearFilters = () => {
     setFilterStage("all");
@@ -399,9 +414,15 @@ export function DiscoverClient({
                   <Link href={`/startup/${startup.slug}/journey`} className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-5 text-[15px] font-semibold text-white transition-colors hover:border-white">
                     See progress
                   </Link>
-                  <button type="button" onClick={() => handleFollow(startup.id)} className="min-h-11 rounded-lg bg-primary px-5 text-[15px] font-semibold text-on-primary">
-                    Follow
-                  </button>
+                  {startup.owner_id && startup.owner_id === profile?.id ? null : (
+                    <button
+                      type="button"
+                      onClick={() => handleFollow(startup.id)}
+                      className={`min-h-11 rounded-lg px-5 text-[15px] font-semibold ${followedIds.has(startup.id) ? "border border-white/30 text-white hover:border-white" : "bg-primary text-on-primary"}`}
+                    >
+                      {followedIds.has(startup.id) ? "Following" : "Follow"}
+                    </button>
+                  )}
                 </div>
               </li>
             );

@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { profileService } from "@/lib/services/profile.service";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { linkHref } from "@/lib/links";
 
 export default function PublicProfilePage() {
@@ -16,8 +15,6 @@ export default function PublicProfilePage() {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
-  const [followers, setFollowers] = useState(0);
-  const [following, setFollowing] = useState(0);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
   const router = useRouter();
 
@@ -26,14 +23,6 @@ export default function PublicProfilePage() {
       const { data } = await profileService.getProfile(id);
       if (!data) return;
       setProfile(data);
-
-      const supabase = getSupabaseBrowserClient();
-      const [{ count: fCount }, { count: flCount }] = await Promise.all([
-        supabase.from('connections').select('*', { count: 'exact', head: true }).eq('user_b_id', id),
-        supabase.from('connections').select('*', { count: 'exact', head: true }).eq('user_a_id', id)
-      ]);
-      setFollowers(fCount || 0);
-      setFollowing(flCount || 0);
 
       const { data: myProf } = await profileService.getCurrentProfile();
       if (myProf) {
@@ -83,25 +72,8 @@ export default function PublicProfilePage() {
         {myProfileId !== id && <ReportButton kind="profile" id={id} what="this profile" className="inline-flex min-h-11 items-center px-2 text-sm text-on-surface-variant underline-offset-4 hover:text-white hover:underline" />}
       </ProfileTop>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-1 space-y-6">
-          <div className="glass-panel p-6 rounded-2xl border border-white/10">
-            <h3 className="font-bold text-white mb-4 text-sm">Connections</h3>
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-on-surface-variant">Followers</span>
-                <span className="text-white font-bold">{followers}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-on-surface-variant">Following</span>
-                <span className="text-white font-bold">{following}</span>
-              </div>
-            </div>
-          </div>
-          
-        </div>
-
-        <div className="md:col-span-2 space-y-6">
+      <div>
+        <div className="space-y-6">
           <div className="glass-panel p-6 rounded-2xl border border-white/10">
             <h3 className="font-bold text-white mb-4 text-sm">About</h3>
             <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">

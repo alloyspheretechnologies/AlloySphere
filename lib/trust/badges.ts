@@ -6,7 +6,7 @@ export interface StartupBadges {
   verified: boolean;
   dpiit: boolean;
   cohortName: string | null;
-  /** Median days to a decision on applications, when 3+ have one. */
+  /** Median days to the first answer on an application, when 3+ have one. */
   replyDays: number | null;
 }
 

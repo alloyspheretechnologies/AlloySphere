@@ -46,7 +46,7 @@ export function StartupBadgeRow({
       key: "reply",
       icon: "schedule",
       label: `Replies to applicants within ${days}`,
-      title: "Median time this startup took to decide on applications.",
+      title: "Half of this startup's applicants got a first answer within this time.",
       tone: "border-white/15 bg-white/5 text-on-surface-variant",
     });
   }

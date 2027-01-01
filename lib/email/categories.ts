@@ -21,7 +21,7 @@ export const CATEGORY_LABELS: Record<EmailCategory, { label: string; description
   messages: { label: 'Direct messages', description: 'When someone sends you a message.' },
   applications: {
     label: 'Applications',
-    description: 'New applicants for your roles, and decisions on roles you applied for.',
+    description: 'New applicants for your roles, and news about roles you applied for.',
   },
   pitch_requests: {
     label: 'Pitch requests',
@@ -29,7 +29,7 @@ export const CATEGORY_LABELS: Record<EmailCategory, { label: string; description
   },
   network: {
     label: 'Network activity',
-    description: 'Connection requests, investor interest, likes and follows on your startup.',
+    description: 'Connection requests, investor interest, likes and follows on your startup, and comments on your posts.',
   },
   workspace: { label: 'Workspace', description: 'Tasks assigned to you and team changes.' },
   product_updates: {

@@ -90,7 +90,7 @@ export default function HomePage() {
     if (role === "founder") {
       const { startup: myStartup } = await workflowService.getWorkspaceContext(prof.id);
       if (myStartup && myStartup.owner_id === prof.id) {
-        const [appsRes, oppsRes, frRes, docsRes, membersRes, pitchRes, drRes] = await Promise.all([
+        const [appsRes, oppsRes, frRes, docsRes, membersRes, pitchRes, drRes, waitingRes] = await Promise.all([
           applicationService.getStartupApplications(myStartup.id, { pageSize: 50 }),
           opportunityService.listOpportunities({ startupId: myStartup.id }),
           fundraisingService.get(myStartup.id),
@@ -107,6 +107,11 @@ export default function HomePage() {
             .select("id", { count: "exact", head: true })
             .eq("startup_id", myStartup.id)
             .eq("status", "pending"),
+          supabase
+            .from("applications")
+            .select("id", { count: "exact", head: true })
+            .eq("startup_id", myStartup.id)
+            .in("status", ["applied", "reviewing"]),
         ]);
         const apps = appsRes.data || [];
         const { score } = investorReadiness({
@@ -120,6 +125,8 @@ export default function HomePage() {
           publicPage: myStartup.visibility === "public" && myStartup.status === "active" ? { slug: myStartup.slug, name: myStartup.name } : null,
           raising: !!frRes.data || (docsRes.data?.length ?? 0) > 0,
           roles: oppsRes.data || [],
+          openRoles: oppsRes.count,
+          toReview: waitingRes.count ?? 0,
           applications: apps,
           readiness: score,
           investorRequests: pitchRes.count ?? 0,

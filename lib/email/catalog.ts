@@ -129,6 +129,15 @@ const RULES: Record<string, TypeRule> = {
     eventKey: ['application_id'],
     throttle: 'none',
   },
+  // Interview invites, "being reviewed", withdrawals and removed roles.
+  application_updated: {
+    category: 'applications',
+    subject: t,
+    ctaLabel: 'View the application',
+    defaultPath: '/applications',
+    eventKey: ['application_id', 'status'],
+    throttle: 'none',
+  },
   pitch_request_received: {
     category: 'pitch_requests',
     subject: t,
@@ -246,7 +255,7 @@ const RULES: Record<string, TypeRule> = {
     throttle: '1d',
   },
   mention: { category: 'network', subject: t, ctaLabel: 'View', defaultPath: '/feed', throttle: '15m' },
-  comment: { category: 'network', subject: t, ctaLabel: 'View', defaultPath: '/feed', throttle: '15m' },
+  comment: { category: 'network', subject: t, ctaLabel: 'Read the comment', defaultPath: '/feed', eventKey: ['post_id'], throttle: '1h' },
   task_assigned: {
     category: 'workspace',
     subject: (n) => `New task: ${singleLine(n.body || n.title, 120)}`,

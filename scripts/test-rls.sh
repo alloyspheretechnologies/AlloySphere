@@ -134,3 +134,15 @@ echo "== Founder names (00050) =="
 "${PSQL[@]}" -d "$DB" -f "$MIG/20270101000051_reports_and_message_delete.sql" >/dev/null
 echo "== Reports and message delete (00051) =="
 "${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/140_reports_and_message_delete_tests.sql" | tail -n 1
+
+# Startup score stays up to date (00052): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000052_startup_score.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000052_startup_score.sql" >/dev/null
+echo "== Startup score (00052) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/150_startup_score_tests.sql" | tail -n 1
+
+# Repeated and missing notifications, reply time (00053): apply twice, then test.
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000053_notification_gaps.sql" >/dev/null
+"${PSQL[@]}" -d "$DB" -f "$MIG/20270101000053_notification_gaps.sql" >/dev/null
+echo "== Notification gaps (00053) =="
+"${PSQL[@]}" -d "$DB" -f "$ROOT/supabase/tests/workflows/160_notification_gaps_tests.sql" | tail -n 1

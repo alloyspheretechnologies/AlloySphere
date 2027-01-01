@@ -24,13 +24,13 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 interface DiscoverPageProps {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; thesis?: string }>;
 }
 
 export default async function DiscoverPage({ searchParams }: DiscoverPageProps) {
-  const [{ q }, startups] = await Promise.all([
+  const [{ q, thesis }, startups] = await Promise.all([
     searchParams,
-    getPublicStartups(50),
+    getPublicStartups(100),
   ]);
 
   const initialQuery = typeof q === "string" ? q : "";
@@ -56,7 +56,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
 
       <AppHeader art="discover" title="Startups building in the open" lead="See what early-stage startups have made so far, follow the ones you like, and find out who is hiring." />
 
-      <DiscoverClient initialStartups={startups} initialQuery={initialQuery} />
+      <DiscoverClient initialStartups={startups} initialQuery={initialQuery} initialThesisOnly={thesis === "1"} />
     </div>
   );
 }

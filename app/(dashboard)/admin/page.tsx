@@ -8,12 +8,11 @@ import { getAdminContext } from '@/lib/security/auth';
 import { reasonFor } from '@/lib/reports/reasons';
 import { ReviewActions } from '@/components/admin/review-actions';
 import { NOINDEX_ROBOTS } from '@/lib/seo/config';
-import { AdminApproveButton } from '@/components/admin/admin-approve-button';
 import { ProductUpdateComposer } from '@/components/admin/product-update-composer';
 
 export const metadata: Metadata = {
   title: 'Admin Operations',
-  description: 'Manage closed beta waitlist and platform feedback on AlloySphere.',
+  description: 'Reports, cohort applications, verification and product emails on AlloySphere.',
   robots: NOINDEX_ROBOTS,
 };
 
@@ -52,21 +51,9 @@ export default async function AdminDashboardPage() {
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'talent'),
   ]);
 
-  // Fetch Waitlist
-  const { data: waitlist } = await supabase
-    .from('waitlist')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  // Fetch Feedback
-  const { data: feedback } = await supabase
-    .from('platform_feedback')
-    .select('*')
-    .order('created_at', { ascending: false });
-
   return (
     <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <AppHeader title="Admin" lead="Members, cohort applications and feedback in one place." art="settings" className="" />
+      <AppHeader title="Admin" lead="Reports, cohort applications and verification in one place." art="settings" className="" />
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -172,86 +159,6 @@ export default async function AdminDashboardPage() {
               </div>
             ))
           )}
-        </div>
-      </div>
-
-      {/* Beta Waitlist */}
-      <div className="bg-surface border border-white/5 rounded-2xl overflow-hidden">
-        <div className="p-6 border-b border-white/5">
-          <h2 className="text-xl font-bold text-white">Beta waitlist</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[540px] text-left text-sm text-on-surface-variant">
-            <thead className="bg-white/5 text-xs font-semibold">
-              <tr>
-                <th className="px-6 py-4">Email</th>
-                <th className="px-6 py-4">Role</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {waitlist?.length === 0 ? (
-                <tr><td colSpan={4} className="px-6 py-8 text-center">No pending applications.</td></tr>
-              ) : (
-                waitlist?.map((req: any) => (
-                  <tr key={req.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 font-medium text-white">
-                      <a href={`mailto:${req.email}`} className="hover:underline">
-                        {req.email}
-                      </a>
-                    </td>
-                    <td className="px-6 py-4 first-letter:uppercase">{req.role}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-bold ${req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-emerald-500/10 text-white'}`}>
-                        {req.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      {req.status === 'pending' && (
-                        <AdminApproveButton waitlistId={req.id} email={req.email} />
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      
-      {/* Platform Feedback */}
-      <div className="bg-surface border border-white/5 rounded-2xl overflow-hidden">
-        <div className="p-6 border-b border-white/5">
-          <h2 className="text-xl font-bold text-white">Platform feedback</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[540px] text-left text-sm text-on-surface-variant">
-            <thead className="bg-white/5 text-xs font-semibold">
-              <tr>
-                <th className="px-6 py-4">Type</th>
-                <th className="px-6 py-4">Message</th>
-                <th className="px-6 py-4">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {feedback?.length === 0 ? (
-                <tr><td colSpan={3} className="px-6 py-8 text-center">No feedback yet.</td></tr>
-              ) : (
-                feedback?.map((fb: any) => (
-                  <tr key={fb.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 first-letter:uppercase font-medium text-white">{fb.type.replace('_', ' ')}</td>
-                    <td className="px-6 py-4 max-w-md truncate">{fb.message}</td>
-                    <td className="px-6 py-4">
-                      <span className="px-2 py-1 rounded-full text-xs font-bold bg-white/10 text-white/70">
-                        {fb.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
         </div>
       </div>
 

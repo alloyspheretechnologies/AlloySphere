@@ -14,8 +14,9 @@ import { cleanUpOAuth } from '@/lib/mcp/oauth';
  *    thesis (the database skips investors who got one in the last week).
  * 3. Runs talent auto-apply for people who turned it on, and clears expired
  *    connector sign-ins.
+ * 4. Works out every startup's score again.
  *
- * These jobs insert notifications; the notifications webhook turns them into
+ * Jobs 1 and 2 insert notifications; the notifications webhook turns them into
  * emails. Fails closed when CRON_SECRET is missing.
  */
 export const dynamic = 'force-dynamic';
@@ -37,13 +38,15 @@ export async function GET(req: Request) {
   }
 
   const supabase = await createSupabaseAdminClient();
-  const [reminders, digests] = await Promise.all([
+  const [reminders, digests, scores] = await Promise.all([
     supabase.rpc('queue_applicant_reminders', { p_days: 5 }),
     supabase.rpc('queue_investor_digests'),
+    supabase.rpc('refresh_all_startup_rankings'),
   ]);
 
   if (reminders.error) console.error('[cron] applicant reminders failed', reminders.error.message);
   if (digests.error) console.error('[cron] investor digests failed', digests.error.message);
+  if (scores.error) console.error('[cron] startup scores failed', scores.error.message);
 
   // Separate from the jobs above, so a problem here never stops them.
   const autopilot = await runAutopilotForAll(supabase, Date.now() + AUTOPILOT_BUDGET_MS).catch((err) => {
@@ -52,7 +55,7 @@ export async function GET(req: Request) {
   });
   await cleanUpOAuth(supabase).catch((err) => console.error('[cron] connector clean-up failed', err));
 
-  const ok = !reminders.error && !digests.error && autopilot !== null;
+  const ok = !reminders.error && !digests.error && !scores.error && autopilot !== null;
   return NextResponse.json(
     {
       ok,

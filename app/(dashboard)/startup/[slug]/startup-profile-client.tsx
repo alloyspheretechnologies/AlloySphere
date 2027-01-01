@@ -66,6 +66,7 @@ export function StartupProfileClient({
   const [likesCount, setLikesCount] = useState(initialLikesCount);
   const [followersCount, setFollowersCount] = useState(initialFollowersCount);
   const [rankScore, setRankScore] = useState(initialRankScore);
+  const [showScoreHelp, setShowScoreHelp] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [activeTab, setActiveTab] = useState("overview");
   const [pitchRequested, setPitchRequested] = useState(false);
@@ -406,11 +407,27 @@ export function StartupProfileClient({
                     </button>
                   )}
                   {rankScore > 0 && (
-                    <span className="ml-2 px-2 py-0.5 bg-graphite text-cloud rounded-full text-xs font-bold">
-                      Rank score {rankScore}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowScoreHelp((open) => !open)}
+                      aria-expanded={showScoreHelp}
+                      aria-controls="score-help"
+                      className="ml-2 inline-flex min-h-11 items-center align-middle"
+                    >
+                      <span className="inline-flex items-center gap-1 rounded-full bg-graphite px-2 py-0.5 text-xs font-bold text-cloud">
+                        Activity score {rankScore}
+                        <Icon name="info" className="text-sm" />
+                      </span>
+                    </button>
                   )}
                 </p>
+                {showScoreHelp && (
+                  <p id="score-help" className="mt-1 max-w-xl text-sm text-white">
+                    The score goes up when the startup fills in its profile, posts updates, and gets
+                    likes, followers and saves from investors. We use it to order trending startups. It
+                    is not a rating of the business or investment advice.
+                  </p>
+                )}
                 {(startup.founder_name || cofounders.length > 0) && (
                   <p className="mt-2 break-words text-sm text-white">
                     {startup.founder_name && <>Founder: <strong>{startup.founder_name}</strong></>}

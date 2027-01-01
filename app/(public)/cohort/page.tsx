@@ -1,3 +1,4 @@
+import { COHORT_SLUG } from '@/lib/cohort';
 import { stageName } from "@/lib/stage";
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -8,7 +9,7 @@ import { ShareButtons } from '@/components/share/share-buttons';
 import { PageHeader } from '@/components/layout/page-header';
 import { absoluteUrl } from '@/lib/share';
 
-const COHORT_SLUG = 'cohort-1';
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const { cohort } = await getCohortOverview(COHORT_SLUG);
@@ -81,7 +82,7 @@ export default async function CohortPage() {
           { label: 'Apply by', value: formatDate(cohort.apply_by) },
           { label: 'Starts', value: formatDate(cohort.starts_on) },
           { label: 'Demo day', value: formatDate(cohort.demo_day_at, true) },
-          { label: 'Seats', value: seatsLeft === null ? 'Open' : `${seatsLeft} of ${cohort.seats} left` },
+          { label: 'Seats', value: seatsLeft === null ? 'Open' : applyClosed ? String(cohort.seats) : `${seatsLeft} of ${cohort.seats} left` },
         ].map((item) => (
           <div key={item.label} className="-mb-px -mr-px border-b border-r border-cloud/15 p-5 sm:p-7">
             <dt className="text-sm text-[#b9bdc5]">{item.label}</dt>

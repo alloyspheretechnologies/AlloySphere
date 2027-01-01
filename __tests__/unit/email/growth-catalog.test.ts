@@ -19,4 +19,13 @@ describe('growth notification emails', () => {
   it('cohort links are allowed', () => {
     expect(resolveCtaPath('/cohort', '/home')).toBe('/cohort');
   });
+
+  it('an interview invite counts as application news, not network activity', () => {
+    const plan = planNotificationEmail({
+      user_id: 'u', type: 'application_updated', title: 'Interview invite',
+      data: { application_id: 'a1', status: 'interview', link: '/applications' },
+    });
+    expect(plan.category).toBe('applications');
+    expect(plan.ctaPath).toBe('/applications');
+  });
 });

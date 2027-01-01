@@ -15,8 +15,14 @@ describe('first-run checklist', () => {
   });
 
   it('investor steps link to their own profile', () => {
-    const steps = investorSteps({ hasThesis: false, hasPreferences: true, shortlisted: 0, rsvped: false }, 'p1');
+    const steps = investorSteps({ hasThesis: false, hasPreferences: true, shortlisted: 0, rsvped: false, demoDayOpen: true }, 'p1');
     expect(steps[0].href).toBe('/investor/p1');
     expect(progress(steps).done).toBe(1);
+  });
+
+  it('investors are not asked to RSVP while demo day has no date', () => {
+    const facts = { hasThesis: false, hasPreferences: false, shortlisted: 0, rsvped: false, demoDayOpen: false };
+    expect(investorSteps(facts, 'p1').some((s) => s.key === 'rsvp')).toBe(false);
+    expect(investorSteps({ ...facts, rsvped: true }, 'p1').some((s) => s.key === 'rsvp')).toBe(true);
   });
 });

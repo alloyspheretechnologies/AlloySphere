@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { founderSteps, investorSteps, talentSteps, type ChecklistStep } from "@/lib/onboarding/first-run";
+import { COHORT_SLUG } from "@/lib/cohort";
 
 /** Kept from the old checklist, so anyone who already hid it stays without it. */
 const HIDE_KEY = "alloysphere_checklist_hidden";
@@ -46,10 +47,11 @@ export function useSetupSteps(role: string, profile: any) {
         if (cancelled) return;
         setSteps(founderSteps({ hasStartup: !!id, roles, updates, teamSize: Math.max(members, startup?.team_size ?? 0) }));
       } else if (role === "investor") {
-        const [{ data: ip }, shortlisted, rsvped] = await Promise.all([
+        const [{ data: ip }, shortlisted, rsvped, openCohorts] = await Promise.all([
           supabase.from("investor_profiles").select("investment_thesis, preferred_industries, preferred_stages").eq("user_id", profile.id).maybeSingle(),
           count(supabase.from("saved_startups").select("id", { count: "exact", head: true }).eq("user_id", profile.id)),
           count(supabase.from("demo_day_rsvps").select("id", { count: "exact", head: true }).eq("profile_id", profile.id)),
+          count(supabase.from("cohorts").select("id", { count: "exact", head: true }).eq("slug", COHORT_SLUG).or("applications_open.eq.true,starts_on.not.is.null")),
         ]);
         if (cancelled) return;
         setSteps(
@@ -59,6 +61,7 @@ export function useSetupSteps(role: string, profile: any) {
               hasPreferences: (ip?.preferred_industries?.length ?? 0) > 0 || (ip?.preferred_stages?.length ?? 0) > 0,
               shortlisted,
               rsvped: rsvped > 0,
+              demoDayOpen: openCohorts > 0,
             },
             profile.id
           )

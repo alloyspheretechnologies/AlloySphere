@@ -34,6 +34,8 @@ export interface InvestorFacts {
   hasPreferences: boolean;
   shortlisted: number;
   rsvped: boolean;
+  /** Demo day has a date, so people can RSVP. */
+  demoDayOpen: boolean;
 }
 
 /** The shortest way to a first teammate. Fundraising, the data room and the cohort keep their own pages. */
@@ -63,7 +65,10 @@ export function investorSteps(i: InvestorFacts, profileId: string): ChecklistSte
     { key: "thesis", label: "Write your investment thesis", hint: "Founders read it before requesting an intro.", action: "Write your thesis", href: mine, done: i.hasThesis },
     { key: "prefs", label: "Pick your sectors and stages", hint: "Your weekly digest only shows matching startups.", action: "Pick sectors", href: mine, done: i.hasPreferences },
     { key: "shortlist", label: "Shortlist a startup", hint: "Track deals from first look to decision.", action: "Browse startups", href: "/discover", done: i.shortlisted > 0 },
-    { key: "rsvp", label: "RSVP for Cohort 1 demo day", hint: "See founders pitch, with profiles a week before.", action: "RSVP", href: "/cohort", done: i.rsvped },
+    // Left out while the cohort is postponed: the step could never be finished.
+    ...(i.demoDayOpen || i.rsvped
+      ? [{ key: "rsvp", label: "RSVP for demo day", hint: "See founders pitch, with profiles a week before.", action: "RSVP", href: "/cohort", done: i.rsvped }]
+      : []),
   ];
 }
 
